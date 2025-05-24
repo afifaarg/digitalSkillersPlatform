@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0ab8f7;
+  --color-secondary: #101828;
+}
+.ant-btn-primary {
+    background-color: #0ab8f7 !important;
+
+}
+.ant-btn-color-primary{
+    background-color: #0ab8f7 !important;
+
+}
+
