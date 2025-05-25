@@ -65,7 +65,11 @@ const Navbar = () => {
         <div className="flex justify-between h-16 items-center">
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <NavLink to="/" className="text-primary font-bold text-2xl">
+            <NavLink
+              to="/"
+              className=" font-bold text-2xl"
+              style={{ textDecoration: "none", color: "#0ab8f7" }}
+            >
               DigitalSkillers
             </NavLink>
           </div>
