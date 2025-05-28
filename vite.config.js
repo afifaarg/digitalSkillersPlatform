@@ -7,6 +7,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(),],
   server: {
     port: process.env.PORT || 5173, 
-    host: true, )
+    host: true, 
   },
 })
