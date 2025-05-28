@@ -359,7 +359,7 @@ const FreelancerSignup = () => {
                             ? URL.createObjectURL(profileImage)
                             : null
                         }
-                        className="cursor-pointer border-2 border-dashed border-gray-300 hover:border-blue-500 transition-colors"
+                        className="cursor-pointer border-2 border-dashed border-gray-300 hover:border-primary transition-colors"
                       />
                     </Upload>
                     <Text type="secondary">Cliquez pour télécharger</Text>
@@ -394,7 +394,7 @@ const FreelancerSignup = () => {
       content: (
         <Card bordered={false} className="shadow-none text-center">
           <div className="py-8">
-            <LockOutlined className="text-5xl text-blue-500 mb-4" />
+            <LockOutlined className="text-5xl text-primary mb-4" />
             <Title level={3} className="mb-2">
               Finalisation de Votre Compte
             </Title>

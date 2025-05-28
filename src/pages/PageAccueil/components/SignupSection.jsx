@@ -6,6 +6,7 @@ import {
   TeamOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons";
+import { NavLink } from "react-router-dom";
 
 const SignupSection = () => {
   return (
@@ -53,7 +54,12 @@ const SignupSection = () => {
                 type="primary"
                 class="mt-auto px-5 py-3 bg-primary hover:shadow-2xl text-white rounded-xl font-bold text-center transition duration-200"
               >
-                Create Profile
+                <NavLink
+                  to="/login"
+                  class="inline-flex items-center text-primary hover:text-secondary font-medium transition duration-200"
+                >
+                  Prendre votre premier projet
+                </NavLink>
               </Button>
             </div>
           </div>
@@ -86,16 +92,21 @@ const SignupSection = () => {
                 type="primary"
                 class="mt-auto  px-5 py-3 bg-primary hover:shadow-2xl text-white rounded-xl font-bold text-center transition duration-200"
               >
-                Post a Job
+                <NavLink
+                  to="/login"
+                  class="inline-flex items-center text-primary hover:text-secondary font-medium transition duration-200"
+                >
+                  Poster un offre
+                </NavLink>
               </Button>
             </div>
           </div>
         </div>
 
-        <div class="text-center mt-12">
+        {/* <div class="text-center mt-12">
           <p class="text-gray-500 mb-3">Already have an account?</p>
-          <a
-            href="#"
+          <NavLink
+            to="/login"
             class="inline-flex items-center text-primary hover:text-secondary font-medium transition duration-200"
           >
             Sign In
@@ -112,8 +123,8 @@ const SignupSection = () => {
                 d="M9 5l7 7-7 7"
               ></path>
             </svg>
-          </a>
-        </div>
+          </NavLink>
+        </div> */}
       </div>
     </section>
   );
