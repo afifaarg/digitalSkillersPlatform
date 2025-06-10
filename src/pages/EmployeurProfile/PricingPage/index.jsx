@@ -1,14 +1,18 @@
-import React from "react";
-import { Card, Button, Divider, Tag } from "antd";
+import React, { useState } from "react";
+import { Card, Button, Divider, Tag, Modal, message, Row, Col } from "antd";
 import {
   CheckOutlined,
   CrownOutlined,
   RocketOutlined,
   StarOutlined,
+  WhatsAppOutlined,
 } from "@ant-design/icons";
 
 const PricingPage = () => {
-  const primaryColor = " #004792";
+  const primaryColor = "#004792";
+  const [selectedTier, setSelectedTier] = useState(null);
+  const [proofFile, setProofFile] = useState(null);
+  const [customQuoteModalVisible, setCustomQuoteModalVisible] = useState(false);
 
   const pricingTiers = [
     {
@@ -65,6 +69,48 @@ const PricingPage = () => {
     },
   ];
 
+  const handleChoosePlan = (tier) => {
+    setSelectedTier(tier);
+  };
+
+  const handlePaymentProofUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProofFile(file);
+      message.success("Fichier de preuve téléchargé avec succès");
+    }
+  };
+
+  const handleSubmitPayment = () => {
+    if (!proofFile) {
+      message.warning("Veuillez télécharger la preuve de paiement");
+      return;
+    }
+    message.success("Votre paiement est en cours de vérification");
+    setSelectedTier(null);
+    setProofFile(null);
+  };
+
+  const handleWhatsAppRedirect = () => {
+    const phoneNumber = "213123456789";
+    const message = `Bonjour, je suis intéressé par le ${selectedTier?.name} sur votre plateforme. Pouvez-vous m'aider avec le processus d'achat?`;
+    window.open(
+      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+    setSelectedTier(null);
+  };
+
+  const handleCustomQuoteWhatsApp = () => {
+    const phoneNumber = "213123456789";
+    const message = `Bonjour, je suis intéressé par un devis personnalisé pour votre plateforme. Pouvez-vous m'aider?`;
+    window.open(
+      `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+    setCustomQuoteModalVisible(false);
+  };
+
   return (
     <div
       className="pricing-page"
@@ -87,119 +133,245 @@ const PricingPage = () => {
         </p>
       </div>
 
+      {/* Custom Quote Section - Moved before plans */}
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "20px",
-          justifyContent: "center",
+          textAlign: "center",
+          marginBottom: "30px",
+          padding: "20px",
+          backgroundColor: "#f9f9f9",
+          borderRadius: "8px",
         }}
       >
-        {pricingTiers.map((tier) => (
-          <Card
-            key={tier.name}
-            style={{
-              width: "350px",
-              borderColor: tier.featured ? tier.color : "#f0f0f0",
-              borderWidth: tier.featured ? "2px" : "1px",
-              boxShadow: tier.featured
-                ? `0 4px 12px ${tier.color}40`
-                : "0 2px 8px rgba(0,0,0,0.1)",
-              position: "relative",
-              overflow: "hidden",
-            }}
-            hoverable
+        <p style={{ fontSize: "18px", marginBottom: "10px" }}>
+          Vous voulez un devis personnalisé?{" "}
+          <a
+            onClick={() => setCustomQuoteModalVisible(true)}
+            style={{ color: primaryColor, cursor: "pointer" }}
           >
-            {tier.featured && (
-              <Tag
-                color={tier.color}
-                style={{
-                  position: "absolute",
-                  top: "10px",
-                  right: "-30px",
-                  transform: "rotate(45deg)",
-                  width: "120px",
-                  textAlign: "center",
-                  fontWeight: "bold",
-                }}
-              >
-                Recommandé
-              </Tag>
-            )}
+            Contactez notre service commercial
+          </a>
+        </p>
+      </div>
 
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <div style={{ marginBottom: "10px" }}>{tier.icon}</div>
-              <h2
-                style={{
-                  fontSize: "24px",
-                  fontWeight: "600",
-                  color: tier.color,
-                }}
-              >
-                {tier.name}
-              </h2>
-              <p style={{ color: "#666", marginBottom: "5px" }}>
-                {tier.description}
-              </p>
-            </div>
-
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <div
-                style={{ fontSize: "28px", fontWeight: "700", color: "#333" }}
-              >
-                {tier.priceMonthly}
-              </div>
-              {tier.priceYearly && (
-                <div
-                  style={{ fontSize: "16px", color: "#666", marginTop: "5px" }}
+      {/* Pricing Cards */}
+      <Row gutter={[24, 24]} justify="center">
+        {pricingTiers.map((tier) => (
+          <Col xs={24} sm={12} lg={8} key={tier.name}>
+            <Card
+              style={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                borderColor: tier.featured ? tier.color : "#f0f0f0",
+                borderWidth: tier.featured ? "2px" : "1px",
+                boxShadow: tier.featured
+                  ? `0 4px 12px ${tier.color}40`
+                  : "0 2px 8px rgba(0,0,0,0.1)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+              hoverable
+            >
+              {tier.featured && (
+                <Tag
+                  color={tier.color}
+                  style={{
+                    position: "absolute",
+                    top: "10px",
+                    right: "-30px",
+                    transform: "rotate(45deg)",
+                    width: "120px",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                  }}
                 >
-                  {tier.priceYearly}
-                </div>
+                  Recommandé
+                </Tag>
               )}
+
+              <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                <div style={{ marginBottom: "10px" }}>{tier.icon}</div>
+                <h2
+                  style={{
+                    fontSize: "24px",
+                    fontWeight: "600",
+                    color: tier.color,
+                  }}
+                >
+                  {tier.name}
+                </h2>
+                <p style={{ color: "#666", marginBottom: "5px" }}>
+                  {tier.description}
+                </p>
+              </div>
+
+              <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                <div
+                  style={{ fontSize: "28px", fontWeight: "700", color: "#333" }}
+                >
+                  {tier.priceMonthly}
+                </div>
+                {tier.priceYearly && (
+                  <div
+                    style={{ fontSize: "16px", color: "#666", marginTop: "5px" }}
+                  >
+                    {tier.priceYearly}
+                  </div>
+                )}
+              </div>
+
+              <Divider />
+
+              <div style={{ flex: 1, marginBottom: "20px" }}>
+                <ul style={{ paddingLeft: "20px" }}>
+                  {tier.features.map((feature, index) => (
+                    <li
+                      key={index}
+                      style={{
+                        marginBottom: "10px",
+                        listStyleType: "none",
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <CheckOutlined
+                        style={{
+                          color: tier.color,
+                          marginRight: "8px",
+                          marginTop: "4px",
+                        }}
+                      />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div style={{ marginTop: "auto" }}>
+                <Button
+                  type="primary"
+                  size="large"
+                  block
+                  style={{
+                    backgroundColor: tier.color,
+                    borderColor: tier.color,
+                    height: "45px",
+                    fontSize: "16px",
+                    fontWeight: "500",
+                  }}
+                  onClick={() => handleChoosePlan(tier)}
+                >
+                  Choisir ce forfait
+                </Button>
+              </div>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+      {/* Payment Modal */}
+      <Modal
+        title={`Acheter ${selectedTier?.name}`}
+        open={!!selectedTier}
+        onCancel={() => setSelectedTier(null)}
+       footer={null}
+      >
+        {selectedTier && (
+          <div>
+            <div style={{ marginBottom: "24px" }}>
+              <h4 style={{ marginBottom: "12px", color: primaryColor }}>
+                Informations de paiement
+              </h4>
+              <div style={{ marginBottom: "8px" }}>
+                <strong>Montant:</strong> {selectedTier.priceMonthly}
+              </div>
+              <div style={{ marginBottom: "8px" }}>
+                <strong>Titulaire du compte:</strong> VOTRE NOM D'ENTREPRISE
+              </div>
+              <div style={{ marginBottom: "8px" }}>
+                <strong>RIB:</strong> XXXX XXXX XXXX XXXX
+              </div>
+              <div>
+                <strong>Banque:</strong> VOTRE BANQUE
+              </div>
             </div>
 
             <Divider />
 
-            <ul style={{ marginBottom: "25px", paddingLeft: "20px" }}>
-              {tier.features.map((feature, index) => (
-                <li
-                  key={index}
-                  style={{
-                    marginBottom: "10px",
-                    listStyleType: "none",
-                    display: "flex",
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <CheckOutlined
-                    style={{
-                      color: tier.color,
-                      marginRight: "8px",
-                      marginTop: "4px",
-                    }}
-                  />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h4 style={{ marginBottom: "12px", color: primaryColor }}>
+                Téléverser la preuve de paiement
+              </h4>
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                onChange={handlePaymentProofUpload}
+                style={{ display: "block", marginBottom: "8px" }}
+              />
+              {proofFile && (
+                <p style={{ color: "#666", fontSize: "14px" }}>
+                  Fichier sélectionné: {proofFile.name}
+                </p>
+              )}
+            </div>
+            <Divider />
+            <div className="flex align-center gap-3">
+               <Button key="back" onClick={() => setSelectedTier(null)}>
+                Annuler
+              </Button>
+              <Button
+                key="whatsapp"
+                icon={<WhatsAppOutlined />}
+                onClick={handleWhatsAppRedirect}
+                style={{ backgroundColor: "#25D366", color: "white" }}
+              >
+                Contacter sur WhatsApp
+              </Button>
+              <Button
+                key="submit"
+                type="primary"
+                onClick={handleSubmitPayment}
+                style={{ backgroundColor: primaryColor }}
+              >
+                Soumettre le paiement
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
-            <Button
-              type="primary"
-              size="large"
-              block
-              style={{
-                backgroundColor: tier.color,
-                borderColor: tier.color,
-                height: "45px",
-                fontSize: "16px",
-                fontWeight: "500",
-              }}
-            >
-              Choisir ce forfait
-            </Button>
-          </Card>
-        ))}
-      </div>
+      {/* Custom Quote Modal */}
+      <Modal
+        title="Devis personnalisé"
+        open={customQuoteModalVisible}
+        onCancel={() => setCustomQuoteModalVisible(false)}
+        footer={[
+          <Button key="back" onClick={() => setCustomQuoteModalVisible(false)}>
+            Annuler
+          </Button>,
+          <Button
+            key="whatsapp"
+            type="primary"
+            icon={<WhatsAppOutlined />}
+            onClick={handleCustomQuoteWhatsApp}
+            style={{ backgroundColor: "#25D366", color: "white" }}
+          >
+            Contact commercial sur WhatsApp
+          </Button>,
+        ]}
+      >
+        <div style={{ marginBottom: "16px" }}>
+          <p>
+            Vous serez redirigé vers WhatsApp pour discuter de votre besoin
+            spécifique avec notre service commercial.
+          </p>
+          <p>
+            Notre équipe vous préparera un devis personnalisé selon vos
+            exigences.
+          </p>
+        </div>
+      </Modal>
     </div>
   );
 };

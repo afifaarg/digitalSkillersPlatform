@@ -25,16 +25,29 @@ const LoginPage = () => {
 
   const onFinish = (values) => {
     console.log("Login values:", values);
-    const user = {
-      id: 1,
-      name: "John Doe",
-      email: "john@example.com",
-      role: "employer",
-      token: "fake-jwt-token",
-    };
-    localStorage.setItem("user", JSON.stringify(user));
-
-    navigate("/pricing");
+    if (values.userType === "serviceSeeker") {
+       const user = {
+        id: 1,
+        name: "John Doe",
+        email: "john@example.com",
+        role: "employer",
+        token: "fake-jwt-token",
+      };
+      localStorage.setItem("user", JSON.stringify(user));
+  
+      navigate("/pricing");
+     
+    }else if (values.userType === "freelancer") {
+      const user = {
+        id: 2,
+        name: "Jane Smith",
+        email: "jane@gmail.com",
+        role: "freelancer",
+        token: "fake-jwt-token-freelancer",
+      };
+      localStorage.setItem("user", JSON.stringify(user));
+      navigate("/profile");
+    }
   };
 
   const handleForgotPassword = () => {
@@ -103,7 +116,7 @@ const LoginPage = () => {
                 placeholder="Sélectionnez votre profil"
               >
                 <Option value="serviceSeeker">Service Seeker </Option>
-                <Option value="serviceProvider">Service Provider</Option>
+                <Option value="freelancer">Service Provider</Option>
               </Select>
             </Form.Item>
 

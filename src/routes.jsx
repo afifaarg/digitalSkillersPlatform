@@ -6,6 +6,7 @@ import PageAccueil from "./pages/PageAccueil";
 import PrivateRoute from "./components/PrivateRoute";
 
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
+import FreelancerProfile from "./pages/FreelancerProfile";
 
 export const routes = [
   {
@@ -32,6 +33,11 @@ export const routes = [
     name: "PricingPage",
     path: "pricing",
     element: <PrivateRoute element={<PricingPage />} role="employer" />,
+  },
+  {
+    name: "profile",
+    path: "profile",
+    element: <PrivateRoute element={<FreelancerProfile />} role="freelancer" />,
   },
 ];
 
