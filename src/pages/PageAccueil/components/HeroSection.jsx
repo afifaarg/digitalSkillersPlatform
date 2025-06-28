@@ -1,75 +1,115 @@
 // components/HeroSection.js
 import React from "react";
-import { Row, Col, Card, Button, Space } from "antd";
-import { SearchOutlined, FileTextOutlined } from "@ant-design/icons";
+import {
+  SearchOutlined,
+  FileTextOutlined,
+  SafetyOutlined,
+  RobotOutlined,
+  FileDoneOutlined,
+  FileProtectOutlined,
+  TeamOutlined,
+  UsergroupAddOutlined,
+  ReconciliationOutlined,
+} from "@ant-design/icons";
 
 const HeroSection = () => {
-  const stats = [
-    { value: "5,000+", label: "Freelancers" },
-    { value: "1,200+", label: "Companies" },
-    { value: "8,500+", label: "Projects Completed" },
-    { value: "95%", label: "Success Rate" },
+  const features = [
+    {
+      icon: <SafetyOutlined className="text-3xl text-blue-600" />,
+      title: "Résolution de litiges",
+      description: "Gestion simplifiée et sécurisée des conflits",
+    },
+    {
+      icon: <RobotOutlined className="text-3xl text-blue-600" />,
+      title: "Matching par IA",
+      description: "Notre intelligence artificielle trouve le profil idéal",
+    },
+    {
+      icon: <ReconciliationOutlined className="text-3xl text-blue-600" />,
+      title: "Facturation",
+      description: "Système de paiement automatisé et transparent",
+    },
+    {
+      icon: <FileProtectOutlined className="text-3xl text-blue-600" />,
+      title: "Contrats en ligne",
+      description: "Documents juridiques sécurisés et signables en ligne",
+    },
+    {
+      icon: <FileDoneOutlined className="text-3xl text-blue-600" />,
+      title: "Génération de contrats",
+      description: "Créez des contrats personnalisés en quelques clics",
+    },
+    {
+      icon: <TeamOutlined className="text-3xl text-blue-600" />,
+      title: "Confidentialité",
+      description: "Protection absolue de vos données sensibles",
+    },
+    {
+      icon: <UsergroupAddOutlined className="text-3xl text-blue-600" />,
+      title: "Partenariats",
+      description: "Étendez votre réseau professionnel",
+    },
   ];
 
   return (
-    <section className="relative bg-gray-900 text-white overflow-hidden h-[90vh]">
-      <div class="absolute inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80"
-          alt="Team collaboration"
-          className="w-full h-full object-cover opacity-50"
-        />
-        <div className="absolute inset-0 bg-black/50 "></div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 mt-12 md:py-32 relative z-10 h-full">
-        <Row gutter={[24, 24]} align="middle" className="h-full">
-          <Col xs={24} md={12}>
+    <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white">
+      {/* Section Hero */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+        <div className="flex flex-col md:flex-row items-center">
+          <div className="md:w-1/2 mb-10 md:mb-0">
             <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Connect with Top <span className="text-primary">Freelancers</span>{" "}
-              & <span className="text-primary">Employers</span>
+              Connectez-vous avec les meilleurs{" "}
+              <span className="text-yellow-400">Freelances</span> et{" "}
+              <span className="text-yellow-400">Employeurs</span>
             </h1>
             <p className="text-xl mb-8 opacity-90">
-              DigitalSkillers bridges the gap between talented freelancers and
-              businesses looking for top-tier digital skills.
+              DigitalSkillers crée le lien entre les talents indépendants et les
+              entreprises à la recherche de compétences digitales d'exception.
             </p>
-            <Space size={16}>
-              <Button
-                type="primary"
-                size="large"
-                icon={<SearchOutlined />}
-                className="flex items-center"
-              >
-                Find Talent
-              </Button>
-              <Button
-                type="default"
-                size="large"
-                icon={<FileTextOutlined />}
-                className="flex items-center bg-accent text-white border-white/20"
-              >
-                Find Work
-              </Button>
-            </Space>
-          </Col>
+            <div className="flex flex-wrap gap-4">
+              <button className="flex items-center bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-3 px-6 rounded-lg transition duration-300">
+                <SearchOutlined className="mr-2" />
+                Trouver un talent
+              </button>
+              <button className="flex items-center bg-white hover:bg-gray-100 text-blue-600 font-medium py-3 px-6 rounded-lg transition duration-300">
+                <FileTextOutlined className="mr-2" />
+                Trouver un projet
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <Col xs={24} md={12}>
-            <Row gutter={[16, 16]}>
-              {stats.map((stat, index) => (
-                <Col key={index} xs={24} sm={12}>
-                  <Card className="bg-white bg-opacity-10 backdrop-blur-sm border-white border-opacity-10">
-                    <div className="text-4xl font-bold text-primary mb-2">
-                      {stat.value}
-                    </div>
-                    <div className="text-lg opacity-80">{stat.label}</div>
-                  </Card>
-                </Col>
-              ))}
-            </Row>
-          </Col>
-        </Row>
-      </div>
-    </section>
+      {/* Section Fonctionnalités */}
+      <section className="bg-white py-16 text-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-center mb-4">
+            Nos fonctionnalités
+          </h2>
+          <p className="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-12">
+            Découvrez tout ce que notre plateforme offre pour faciliter votre
+            collaboration
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="bg-gray-50 hover:bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100"
+              >
+                <div className="flex justify-center mb-4">{feature.icon}</div>
+                <h3 className="text-xl font-semibold text-center mb-2">
+                  {feature.title}
+                </h3>
+                <p className="text-gray-600 text-center">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
   );
 };
 
