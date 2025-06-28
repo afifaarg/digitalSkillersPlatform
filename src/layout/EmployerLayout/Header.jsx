@@ -1,0 +1,76 @@
+// components/Layout/Header.jsx
+import { Layout, Dropdown, Avatar, Badge, Space } from 'antd';
+import { 
+  BellOutlined, 
+  MailOutlined, 
+  UserOutlined, 
+  LogoutOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+
+const { Header } = Layout;
+
+const AppHeader = ({ collapsed, toggleCollapse }) => {
+  const navigate = useNavigate();
+  
+  const items = [
+    {
+      key: 'profile',
+      label: 'My Profile',
+      icon: <UserOutlined />
+    },
+    {
+      key: 'settings',
+      label: 'Settings',
+      icon: <UserOutlined />
+    },
+    {
+      type: 'divider',
+    },
+    {
+      key: 'logout',
+      label: 'Logout',
+      icon: <LogoutOutlined />,
+      onClick: () => navigate('/login')
+    }
+  ];
+
+  return (
+    <Header className="bg-white shadow-sm z-10 w-full flex items-center justify-between px-4">
+      <div className="flex items-center">
+        <Button
+          type="text"
+          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          onClick={toggleCollapse}
+          className="mr-4"
+        />
+        <h1 className="text-lg font-semibold hidden md:block">JobConnect Platform</h1>
+      </div>
+      
+      <Space size="large">
+        <Badge count={5} className="cursor-pointer">
+          <BellOutlined className="text-gray-500 text-xl" />
+        </Badge>
+        
+        <Badge count={2} className="cursor-pointer">
+          <MailOutlined className="text-gray-500 text-xl" />
+        </Badge>
+        
+        <Dropdown menu={{ items }} placement="bottomRight">
+          <Space className="cursor-pointer">
+            <Avatar 
+              size="default" 
+              icon={<UserOutlined />} 
+              className="bg-primary"
+            />
+            <span className="hidden md:inline font-medium">Admin</span>
+          </Space>
+        </Dropdown>
+      </Space>
+    </Header>
+  );
+};
+
+export default AppHeader;

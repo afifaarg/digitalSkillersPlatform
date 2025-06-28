@@ -347,7 +347,7 @@ const FreelancerProfile = () => {
                       <br />
                       <Text type="secondary">
                         {new Date(exp.startDate).toLocaleDateString()} - {new Date(exp.endDate).toLocaleDateString()}
-                      </Text>
+                    </Text>
                       {exp.description && (
                         <>
                           <br />
