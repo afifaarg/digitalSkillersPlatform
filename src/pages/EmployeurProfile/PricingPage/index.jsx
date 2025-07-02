@@ -7,6 +7,7 @@ import {
   StarOutlined,
   WhatsAppOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 
 const PricingPage = () => {
   const primaryColor = "#004792";
@@ -110,7 +111,7 @@ const PricingPage = () => {
     );
     setCustomQuoteModalVisible(false);
   };
-
+  const navigate = useNavigate();
   return (
     <div
       className="pricing-page"
@@ -214,7 +215,11 @@ const PricingPage = () => {
                 </div>
                 {tier.priceYearly && (
                   <div
-                    style={{ fontSize: "16px", color: "#666", marginTop: "5px" }}
+                    style={{
+                      fontSize: "16px",
+                      color: "#666",
+                      marginTop: "5px",
+                    }}
                   >
                     {tier.priceYearly}
                   </div>
@@ -269,13 +274,20 @@ const PricingPage = () => {
           </Col>
         ))}
       </Row>
+      <Button
+        onClick={() => {
+          navigate("/employer/dashboard");
+        }}
+      >
+        Acces to dashboard
+      </Button>
 
       {/* Payment Modal */}
       <Modal
         title={`Acheter ${selectedTier?.name}`}
         open={!!selectedTier}
         onCancel={() => setSelectedTier(null)}
-       footer={null}
+        footer={null}
       >
         {selectedTier && (
           <div>
@@ -317,7 +329,7 @@ const PricingPage = () => {
             </div>
             <Divider />
             <div className="flex align-center gap-3">
-               <Button key="back" onClick={() => setSelectedTier(null)}>
+              <Button key="back" onClick={() => setSelectedTier(null)}>
                 Annuler
               </Button>
               <Button
