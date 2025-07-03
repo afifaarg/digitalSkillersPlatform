@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import { Button, Row, Col, Input, Select, Space, Table } from 'antd';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
-import MainLayout from '../../components/Layout/MainLayout';
+
 
 import { Space, Tag, message, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, TeamOutlined } from '@ant-design/icons';
+import MainLayout from '../../../../layout/EmployerLayout/MainLayout';
 
 // Mock data for offers
 const mockOfferData = [
