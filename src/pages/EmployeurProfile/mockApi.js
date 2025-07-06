@@ -1,89 +1,68 @@
-// Mock data for offers
-const mockOffers = {
-  '1': {
-    id: '1',
-    title: 'Senior React Developer',
-    company: 'Tech Corp Inc.',
-    location: 'Remote',
-    salary: '$120,000 - $150,000',
-    description: 'We are looking for an experienced React developer...',
-    skills: ['React', 'TypeScript', 'Redux', 'Node.js'],
-    createdAt: '2023-05-15'
-  },
-  '2': {
-    id: '2',
-    title: 'UX/UI Designer',
-    company: 'Creative Solutions',
-    location: 'New York, NY',
-    salary: '$90,000 - $110,000',
-    description: 'Join our design team to create beautiful interfaces...',
-    skills: ['Figma', 'Adobe XD', 'User Research', 'Prototyping'],
-    createdAt: '2023-06-01'
-  }
-};
-
-// Mock data for matching profiles
-const mockProfiles = {
-  '1': [
-    {
-      id: '101',
-      name: 'John Doe',
-      title: 'Frontend Developer',
-      skills: ['React', 'TypeScript', 'Redux', 'JavaScript'],
-      matchScore: 95
-    },
-    {
-      id: '102',
-      name: 'Jane Smith',
-      title: 'Full Stack Developer',
-      skills: ['React', 'Node.js', 'Express', 'MongoDB'],
-      matchScore: 85
-    },
-    {
-      id: '103',
-      name: 'Alex Johnson',
-      title: 'JavaScript Developer',
-      skills: ['React', 'JavaScript', 'HTML', 'CSS'],
-      matchScore: 75
-    }
-  ],
-  '2': [
-    {
-      id: '201',
-      name: 'Emily Chen',
-      title: 'UI Designer',
-      skills: ['Figma', 'Adobe XD', 'User Research'],
-      matchScore: 92
-    },
-    {
-      id: '202',
-      name: 'Michael Brown',
-      title: 'UX Researcher',
-      skills: ['User Research', 'Prototyping', 'Usability Testing'],
-      matchScore: 88
-    }
-  ]
-};
-
-// Mock API functions
+// mockApi.js
 export const getOffer = async (id) => {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  if (mockOffers[id]) {
-    return mockOffers[id];
-  } else {
-    throw new Error('Offer not found');
-  }
+  return {
+    id,
+    title: "Frontend Developer for React App",
+    status: "active",
+    scope: "ongoing",
+    duration: 12,
+    grade: "intermediate",
+    budgetType: "hourly",
+    budget: 30,
+    createdAt: "2024-06-01T12:00:00Z",
+    skills: ["React", "JavaScript", "HTML", "CSS", "API Integration"],
+    description: `We are looking for a skilled frontend developer to build and maintain a modern React application.
+
+Responsibilities:
+- Implement UI components using React and TailwindCSS.
+- Collaborate with backend developers.
+- Optimize for performance and accessibility.
+
+Must have:
+- At least 2 years of React experience.
+- Good understanding of REST APIs.
+- Familiarity with Git.
+
+Nice to have:
+- Experience with Redux or Zustand.
+- Familiarity with testing libraries like Jest or Cypress.`,
+    attachments: [
+      {
+        name: "project-specifications.pdf",
+        size: 1048576, // 1 MB in bytes
+        url: "/files/project-specifications.pdf"
+      },
+      {
+        name: "wireframes.png",
+        size: 512000, // 500 KB in bytes
+        url: "/files/wireframes.png"
+      }
+    ]
+  };
 };
 
 export const getMatchingProfiles = async (offerId) => {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 800));
-  
-  if (mockProfiles[offerId]) {
-    return mockProfiles[offerId];
-  } else {
-    throw new Error('No matching profiles found');
-  }
+  return [
+    {
+      id: "p1",
+      name: "Sami Khaled",
+      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+      matchScore: 87,
+      skills: ["React", "JavaScript", "Redux", "TailwindCSS", "Jest"]
+    },
+    {
+      id: "p2",
+      name: "Lina Zahra",
+      avatar: "https://randomuser.me/api/portraits/women/45.jpg",
+      matchScore: 75,
+      skills: ["HTML", "CSS", "React", "REST API", "Git"]
+    },
+    {
+      id: "p3",
+      name: "Youssef Belkacem",
+      avatar: "https://randomuser.me/api/portraits/men/75.jpg",
+      matchScore: 92,
+      skills: ["React", "Next.js", "TypeScript", "TailwindCSS", "GraphQL"]
+    }
+  ];
 };
