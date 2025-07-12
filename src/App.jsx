@@ -13,11 +13,11 @@ import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/EmployeurProfile/Dashboard";
 import OffersPage from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OffersPage";
 import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
-import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
 import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
+import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
 
 function App() {
   const { i18n } = useTranslation();
