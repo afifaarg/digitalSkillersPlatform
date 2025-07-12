@@ -38,7 +38,10 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
   ];
 
   return (
-    <Header className="bg-white shadow-sm z-10 w-full flex items-center justify-between px-4">
+    <Header
+      className="bg-white  z-10 w-full flex items-center shadow-2xl justify-between px-4"
+      style={{ backgroundColor: "white" }}
+    >
       <div className="flex items-center">
         <Button
           type="text"

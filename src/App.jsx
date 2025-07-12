@@ -17,6 +17,7 @@ import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/De
 import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
+import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
 
 function App() {
   const { i18n } = useTranslation();
@@ -58,6 +59,12 @@ function App() {
               path="employer/offers/:id"
               element={
                 <PrivateRoute role="employer" element={<DetailsOffre />} />
+              }
+            />
+            <Route
+              path="contractWorkSpaceEmployeur"
+              element={
+                <PrivateRoute role="employer" element={<ContractWorkSpace />} />
               }
             />
           </Route>
