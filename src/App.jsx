@@ -20,8 +20,6 @@ import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWo
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 
 function App() {
-  const { i18n } = useTranslation();
-
   return (
     <ConfigProvider
       theme={{
