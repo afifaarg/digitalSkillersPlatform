@@ -17,7 +17,7 @@ import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
-import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
+import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 
 function App() {
   const { i18n } = useTranslation();
