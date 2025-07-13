@@ -12,6 +12,19 @@ import {
   List,
   Avatar,
   Card,
+  Badge,
+  Progress,
+  Typography,
+  Dropdown,
+  Menu,
+  Modal,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  DatePicker,
+  Upload,
+  Spin,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -19,27 +32,69 @@ import {
   FileTextOutlined,
   TeamOutlined,
   DownloadOutlined,
+  EllipsisOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  CloseCircleOutlined,
+  PlusOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 
 import { getMatchingProfiles, getOffer } from "../../mockApi";
-import MainLayout from "../../../../layout/EmployerLayout/MainLayout";
+import UpdateOfferModal from "./UpdateOffre/UpdateOfferModal";
+import ListeProfileMatched from "./MatchingProfiles/ListeProfileMatched";
 
 const { TabPane } = Tabs;
+const { Text, Title } = Typography;
+const { TextArea } = Input;
+const { Option } = Select;
+
+const statusConfig = {
+  draft: {
+    color: "default",
+    icon: <ClockCircleOutlined />,
+    text: "Draft",
+  },
+  published: {
+    color: "processing",
+    icon: <CheckCircleOutlined />,
+    text: "Published",
+  },
+  closed: {
+    color: "error",
+    icon: <CloseCircleOutlined />,
+    text: "Closed",
+  },
+};
 
 const DetailsOffre = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [form] = Form.useForm();
 
   const [offer, setOffer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [matchingProfiles, setMatchingProfiles] = useState([]);
   const [profilesLoading, setProfilesLoading] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [fileList, setFileList] = useState([]);
 
   useEffect(() => {
     const fetchOffer = async () => {
       try {
         const data = await getOffer(id);
         setOffer(data);
+        if (data.attachments) {
+          setFileList(
+            data.attachments.map((file, index) => ({
+              uid: index,
+              name: file.name,
+              status: "done",
+              url: file.url,
+            }))
+          );
+        }
       } catch (error) {
         message.error("Failed to load offer details");
         navigate("/offers");
@@ -49,7 +104,7 @@ const DetailsOffre = () => {
     };
 
     fetchOffer();
-  }, [id, getOffer, navigate]);
+  }, [id]);
 
   const handleMatchProfiles = async () => {
     setProfilesLoading(true);
@@ -64,57 +119,131 @@ const DetailsOffre = () => {
     }
   };
 
-  if (loading || !offer) {
-    return <MainLayout>Loading...</MainLayout>;
-  }
-
   const downloadAttachment = (file) => {
     console.log("Downloading:", file);
   };
 
-  return (
-    <MainLayout>
-      <div className="offer-details">
-        <Button
-          icon={<ArrowLeftOutlined />}
-          onClick={() => navigate("/offers")}
-          className="mb-4"
-        >
-          Back to Offers
-        </Button>
+  const handleStatusChange = (newStatus) => {
+    setOffer({ ...offer, status: newStatus });
+    message.success(`Offer status updated to ${newStatus}`);
+  };
 
-        <div className="flex justify-between items-start mb-6">
-          <h1 className="text-2xl font-semibold">{offer.title}</h1>
-          <Space>
-            <Button
-              icon={<EditOutlined />}
-              onClick={() => navigate(`/offers/edit/${id}`)}
-            >
-              Edit
-            </Button>
-            <Button
-              type="primary"
-              icon={<TeamOutlined />}
-              loading={profilesLoading}
-              onClick={handleMatchProfiles}
-            >
-              Get Matching Profiles
-            </Button>
-          </Space>
+  const showEditModal = () => {
+    form.setFieldsValue({
+      title: offer.title,
+      description: offer.description,
+      scope: offer.scope,
+      duration: offer.duration,
+      grade: offer.grade,
+      budgetType: offer.budgetType,
+      budget: offer.budget,
+      skills: offer.skills,
+    });
+    setEditModalVisible(true);
+  };
+
+  const handleEditSubmit = async () => {
+    try {
+      setEditLoading(true);
+      const values = await form.validateFields();
+      // const updatedOffer = await updateOffer(id, {
+      //   ...values,
+      //   attachments: fileList,
+      // });
+      setOffer({});
+      message.success("Offer updated successfully");
+      setEditModalVisible(false);
+    } catch (error) {
+      message.error("Failed to update offer");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleFileChange = ({ fileList: newFileList }) => {
+    setFileList(newFileList);
+  };
+
+  const statusMenu = (
+    <Menu onClick={({ key }) => handleStatusChange(key)}>
+      <Menu.Item key="draft" icon={<ClockCircleOutlined />}>
+        Mark as Draft
+      </Menu.Item>
+      <Menu.Item key="published" icon={<CheckCircleOutlined />}>
+        Publish Offer
+      </Menu.Item>
+      <Menu.Item key="closed" icon={<CloseCircleOutlined />} danger>
+        Close Offer
+      </Menu.Item>
+    </Menu>
+  );
+
+  if (loading || !offer) {
+    return <Spin spinning={loading}>Loading...</Spin>;
+  }
+
+  const currentStatus = statusConfig[offer.status] || statusConfig.draft;
+
+  return (
+    <div className="offer-details w-full mx-auto px-4 py-6">
+      <Button
+        icon={<ArrowLeftOutlined />}
+        onClick={() => navigate("/offers")}
+        className="mb-6"
+        type="text"
+      >
+        Back to Offers
+      </Button>
+
+      <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-8">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <Badge
+              status={currentStatus.color}
+              text={
+                <Text type="secondary" className="text-sm">
+                  {currentStatus.text}
+                </Text>
+              }
+            />
+            <Dropdown overlay={statusMenu} trigger={["click"]}>
+              <Button type="text" size="small" icon={<EllipsisOutlined />} />
+            </Dropdown>
+          </div>
+          <Title level={2} className="!mb-0">
+            {offer.title}
+          </Title>
+          <Text type="secondary">
+            Posted {new Date(offer.createdAt).toLocaleDateString()}
+          </Text>
         </div>
 
-        <Tabs defaultActiveKey="1">
-          <TabPane tab="Overview" key="1">
-            <Descriptions bordered column={2} className="mb-6">
-              <Descriptions.Item label="Status">
-                <Tag color={offer.status === "active" ? "green" : "orange"}>
-                  {offer.status.toUpperCase()}
-                </Tag>
-              </Descriptions.Item>
+        <Space>
+          <Button icon={<EditOutlined />} onClick={showEditModal}>
+            Edit
+          </Button>
+          <Button
+            type="primary"
+            icon={<TeamOutlined />}
+            loading={profilesLoading}
+            onClick={handleMatchProfiles}
+            disabled={offer.status !== "published"}
+          >
+            Find Candidates
+          </Button>
+        </Space>
+      </div>
+
+      <Tabs defaultActiveKey="1" className="custom-tabs">
+        <TabPane tab="Overview" key="1">
+          <Card className="mb-6">
+            <Descriptions column={{ xs: 1, sm: 2 }} size="middle">
               <Descriptions.Item label="Scope">
-                {offer.scope === "one-time"
-                  ? "One-time Mission"
-                  : "Ongoing Project"}
+                <Tag color="geekblue">
+                  {offer.scope === "one-time"
+                    ? "One-time Mission"
+                    : "Ongoing Project"}
+                </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Duration">
                 {offer.duration} weeks
@@ -123,115 +252,72 @@ const DetailsOffre = () => {
                 <Tag color="blue">{offer.grade.toUpperCase()}</Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Budget">
-                {offer.budgetType === "fixed" ? "$" : "$/hour"} {offer.budget}
-              </Descriptions.Item>
-              <Descriptions.Item label="Created At">
-                {new Date(offer.createdAt).toLocaleDateString()}
+                <Text strong>
+                  {offer.budgetType === "fixed" ? "$" : "$/hour"} {offer.budget}
+                </Text>
               </Descriptions.Item>
             </Descriptions>
+          </Card>
 
-            <Divider orientation="left">Skills Required</Divider>
-            <div className="mb-6">
+          <Card title="Skills Required" className="mb-6">
+            <div className="flex flex-wrap gap-2">
               {offer.skills.map((skill) => (
-                <Tag key={skill} color="geekblue">
+                <Tag key={skill} color="geekblue" className="py-1 px-3">
                   {skill}
                 </Tag>
               ))}
             </div>
+          </Card>
 
-            <Divider orientation="left">Job Description</Divider>
-            <div className="mb-6 whitespace-pre-line">{offer.description}</div>
+          <Card title="Job Description" className="mb-6">
+            <div className="whitespace-pre-line text-gray-800">
+              {offer.description}
+            </div>
+          </Card>
 
-            {offer.attachments?.length > 0 && (
-              <>
-                <Divider orientation="left">Attachments</Divider>
-                <List
-                  dataSource={offer.attachments}
-                  renderItem={(file) => (
-                    <List.Item>
-                      <List.Item.Meta
-                        avatar={<FileTextOutlined />}
-                        title={file.name}
-                        description={`${(file.size / 1024).toFixed(2)} KB`}
-                      />
-                      <Button
-                        icon={<DownloadOutlined />}
-                        onClick={() => downloadAttachment(file)}
-                      >
-                        Download
-                      </Button>
-                    </List.Item>
-                  )}
-                />
-              </>
-            )}
-          </TabPane>
-
-          <TabPane tab="Matching Profiles" key="2">
-            <Card
-              title={`Matching Profiles (${matchingProfiles.length})`}
-              extra={
-                <Button
-                  type="primary"
-                  icon={<TeamOutlined />}
-                  loading={profilesLoading}
-                  onClick={handleMatchProfiles}
-                >
-                  Refresh Matches
-                </Button>
-              }
-            >
-              {matchingProfiles.length > 0 ? (
-                <List
-                  itemLayout="horizontal"
-                  dataSource={matchingProfiles}
-                  renderItem={(profile) => (
-                    <List.Item
-                      actions={[
-                        <Button type="link">View Profile</Button>,
-                        <Button type="primary">Contact</Button>,
-                      ]}
+          {offer.attachments?.length > 0 && (
+            <Card title="Attachments">
+              <List
+                dataSource={offer.attachments}
+                renderItem={(file) => (
+                  <List.Item className="!px-0">
+                    <List.Item.Meta
+                      avatar={<FileTextOutlined className="text-lg" />}
+                      title={<Text strong>{file.name}</Text>}
+                      description={`${(file.size / 1024).toFixed(2)} KB`}
+                    />
+                    <Button
+                      icon={<DownloadOutlined />}
+                      onClick={() => downloadAttachment(file)}
+                      type="text"
                     >
-                      <List.Item.Meta
-                        avatar={<Avatar src={profile.avatar} />}
-                        title={profile.name}
-                        description={
-                          <>
-                            <div>
-                              Match Score:{" "}
-                              <Tag color="green">{profile.matchScore}%</Tag>
-                            </div>
-                            <div>
-                              {profile.skills.slice(0, 5).map((skill) => (
-                                <Tag key={skill}>{skill}</Tag>
-                              ))}
-                            </div>
-                          </>
-                        }
-                      />
-                    </List.Item>
-                  )}
-                />
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-gray-500">
-                    No matching profiles found yet.
-                  </p>
-                  <Button
-                    type="primary"
-                    className="mt-4"
-                    onClick={handleMatchProfiles}
-                    loading={profilesLoading}
-                  >
-                    Find Matching Profiles
-                  </Button>
-                </div>
-              )}
+                      Download
+                    </Button>
+                  </List.Item>
+                )}
+              />
             </Card>
-          </TabPane>
-        </Tabs>
-      </div>
-    </MainLayout>
+          )}
+        </TabPane>
+
+        <TabPane
+          tab="Candidates"
+          key="2"
+          disabled={offer.status !== "published"}
+        >
+          <ListeProfileMatched matchingProfiles={matchingProfiles} />
+        </TabPane>
+      </Tabs>
+
+      {/* Edit Offer Modal */}
+      {editModalVisible && (
+        <UpdateOfferModal
+          offer={offer}
+          editModalVisible={editModalVisible}
+          setEditModalVisible={setEditModalVisible}
+        />
+      )}
+    </div>
   );
 };
 
