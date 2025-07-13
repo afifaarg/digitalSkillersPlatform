@@ -26,7 +26,7 @@ const LoginPage = () => {
   const onFinish = (values) => {
     console.log("Login values:", values);
     if (values.userType === "serviceSeeker") {
-       const user = {
+      const user = {
         id: 1,
         name: "John Doe",
         email: "john@example.com",
@@ -34,10 +34,9 @@ const LoginPage = () => {
         token: "fake-jwt-token",
       };
       localStorage.setItem("user", JSON.stringify(user));
-  
+
       navigate("/pricing");
-     
-    }else if (values.userType === "freelancer") {
+    } else if (values.userType === "freelancer") {
       const user = {
         id: 2,
         name: "Jane Smith",

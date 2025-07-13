@@ -6,6 +6,17 @@ import Page404 from "./global/ErrorTemplates/Page404";
 import { ConfigProvider } from "antd";
 import MainLayout from "./layout/EmployerLayout/MainLayout";
 import PrivateRoute from "./components/PrivateRoute";
+import PageAccueil from "./pages/PageAccueil";
+import EmployerSignup from "./pages/SignUp/EmployerSignup";
+import FreelancerSignup from "./pages/SignUp/FreelancerSignup";
+import LoginPage from "./pages/LoginPage";
+import Dashboard from "./pages/EmployeurProfile/Dashboard";
+import OffersPage from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OffersPage";
+import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
+import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
+import FreelancerProfile from "./pages/FreelancerProfile";
+import PricingPage from "./pages/EmployeurProfile/PricingPage";
+import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 
 function App() {
   const { i18n } = useTranslation();
@@ -20,34 +31,45 @@ function App() {
     >
       <BrowserRouter>
         <Routes>
-          {/* Public routes with AppLayout */}
           <Route element={<AppLayout />}>
             <Route path="/" element={<PageAccueil />} />
             <Route path="EmployerSignUp" element={<EmployerSignup />} />
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
+            <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
-            
-            {/* Add other public routes here */}
           </Route>
 
-          {/* Employer dashboard routes with MainLayout */}
-          <Route element={
-            <PrivateRoute role="employer">
-              <MainLayout />
-            </PrivateRoute>
-          }>
-            <Route path="employer/dashboard" element={<DashboardPage />} />
-            <Route path="employer/offers" element={<OffersPage />} />
-            <Route path="employer/offers/create" element={<CreateOfferPage />} />
-            <Route path="employer/offers/:id" element={<OfferDetailsPage />} />
-            
-            
-            {/* Add other employer routes here */}
+          <Route element={<MainLayout />}>
+            <Route
+              path="employer/dashboard"
+              element={<PrivateRoute role="employer" element={<Dashboard />} />}
+            />
+            <Route
+              path="employer/offers"
+              element={<PrivateRoute role="employer" element={<OfferList />} />}
+            />
+            <Route
+              path="employer/offers/create"
+              element={
+                <PrivateRoute role="employer" element={<CreateOfferForm />} />
+              }
+            />
+            <Route
+              path="employer/offers/:id"
+              element={
+                <PrivateRoute role="employer" element={<DetailsOffre />} />
+              }
+            />
           </Route>
 
-          <Route element={<PrivateRoute role="freelancer" />}>
-            <Route path="profile" element={<FreelancerProfile />} />
-          </Route>
+          <Route
+            path="profile"
+            element={
+              <PrivateRoute role="freelancer">
+                <FreelancerProfile />
+              </PrivateRoute>
+            }
+          />
 
           <Route path="404" element={<Page404 />} />
           <Route path="*" element={<Navigate to="/404" replace />} />

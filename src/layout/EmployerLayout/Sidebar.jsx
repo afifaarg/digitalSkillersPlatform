@@ -1,16 +1,15 @@
 // components/Layout/Sidebar.jsx
-import { Layout, Menu, theme } from 'antd';
-import { 
+import { Layout, Menu, theme } from "antd";
+import {
   DashboardOutlined,
   FileAddOutlined,
   UnorderedListOutlined,
   TeamOutlined,
   SettingOutlined,
   UserOutlined,
-  ProjectOutlined
-} from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
-
+  ProjectOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const { Sider } = Layout;
 
@@ -23,48 +22,48 @@ const AppSidebar = ({ collapsed }) => {
 
   const items = [
     {
-      key: '/dashboard',
+      key: "employer/dashboard",
       icon: <DashboardOutlined />,
-      label: 'Dashboard',
+      label: "Dashboard",
     },
     {
-      key: '/offers',
+      key: "employer/offers",
       icon: <ProjectOutlined />,
-      label: 'Job Offers',
+      label: "Job Offers",
       children: [
         {
-          key: '/offers',
+          key: "employer/offers",
           icon: <UnorderedListOutlined />,
-          label: 'All Offers',
+          label: "All Offers",
         },
         {
-          key: '/offers/create',
+          key: "employer/offers/create",
           icon: <FileAddOutlined />,
-          label: 'Create Offer',
+          label: "Create Offer",
         },
       ],
     },
     {
-      key: '/candidates',
+      key: "/candidates",
       icon: <TeamOutlined />,
-      label: 'Candidates',
+      label: "Candidates",
     },
     {
-      key: '/clients',
+      key: "/clients",
       icon: <UserOutlined />,
-      label: 'Clients',
+      label: "Clients",
     },
     {
-      key: '/settings',
+      key: "/settings",
       icon: <SettingOutlined />,
-      label: 'Settings',
+      label: "Settings",
     },
   ];
 
   return (
-    <Sider 
-      trigger={null} 
-      collapsible 
+    <Sider
+      trigger={null}
+      collapsible
       collapsed={collapsed}
       width={250}
       style={{ background: colorBgContainer }}
@@ -77,12 +76,12 @@ const AppSidebar = ({ collapsed }) => {
           <h1 className="text-xl font-bold text-primary">DigitalSkillers</h1>
         )}
       </div>
-      
+
       <Menu
         theme="light"
         mode="inline"
         selectedKeys={[location.pathname]}
-        defaultOpenKeys={['/offers']}
+        defaultOpenKeys={["/offers"]}
         items={items}
         onSelect={({ key }) => navigate(key)}
         className="border-r-0"
