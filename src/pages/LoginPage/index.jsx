@@ -96,8 +96,7 @@ const LoginPage = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            layout="vertical"
-          >
+            layout="vertical">
             <Form.Item
               name="userType"
               label="Vous êtes"
@@ -107,13 +106,11 @@ const LoginPage = () => {
                   required: true,
                   message: "Veuillez sélectionner votre profil!",
                 },
-              ]}
-            >
+              ]}>
               <Select
                 size="large"
                 onChange={handleUserTypeChange}
-                placeholder="Sélectionnez votre profil"
-              >
+                placeholder="Sélectionnez votre profil">
                 <Option value="serviceSeeker">Service Seeker </Option>
                 <Option value="freelancer">Service Provider</Option>
               </Select>
@@ -131,8 +128,7 @@ const LoginPage = () => {
                   type: "email",
                   message: "Veuillez entrer une adresse email valide!",
                 },
-              ]}
-            >
+              ]}>
               <Input
                 prefix={<MailOutlined className="text-gray-400" />}
                 placeholder="votre@email.com"
@@ -149,8 +145,7 @@ const LoginPage = () => {
                   required: true,
                   message: "Veuillez entrer votre mot de passe!",
                 },
-              ]}
-            >
+              ]}>
               <Input.Password
                 prefix={<LockOutlined className="text-gray-400" />}
                 type="password"
@@ -171,8 +166,7 @@ const LoginPage = () => {
                 type="button"
                 onClick={handleForgotPassword}
                 className="text-primary hover:underline text-sm font-medium cursor-pointer"
-                disabled={fieldsDisabled}
-              >
+                disabled={fieldsDisabled}>
                 Mot de passe oublié?
               </button>
             </div>
@@ -184,8 +178,7 @@ const LoginPage = () => {
                 size="large"
                 block
                 style={{ backgroundColor: "#004792", borderColor: "#004792" }}
-                disabled={fieldsDisabled}
-              >
+                disabled={fieldsDisabled}>
                 Se connecter
               </Button>
             </Form.Item>
@@ -197,8 +190,7 @@ const LoginPage = () => {
                 Vous n'avez pas de compte?{" "}
                 <Link
                   to="/signup"
-                  className="text-primary hover:text-[#003366] font-medium"
-                >
+                  className="text-primary hover:text-[#003366] font-medium">
                   S'inscrire
                 </Link>
               </p>
@@ -223,14 +215,12 @@ const LoginPage = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+                xmlns="http://www.w3.org/2000/svg">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                ></path>
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
               </svg>
             </div>
           </div>
@@ -241,13 +231,11 @@ const LoginPage = () => {
         title="Réinitialisation du mot de passe"
         visible={forgotPasswordModalVisible}
         onCancel={handleCancelForgotPassword}
-        footer={null}
-      >
+        footer={null}>
         <Form
           form={forgotPasswordForm}
           layout="vertical"
-          onFinish={handleForgotPasswordSubmit}
-        >
+          onFinish={handleForgotPasswordSubmit}>
           <p className="mb-4">
             Veuillez sélectionner votre profil et entrer votre adresse email.
             Nous vous enverrons un lien pour réinitialiser votre mot de passe.
@@ -265,8 +253,7 @@ const LoginPage = () => {
                 type: "email",
                 message: "Veuillez entrer une adresse email valide!",
               },
-            ]}
-          >
+            ]}>
             <Input
               prefix={<MailOutlined className="text-gray-400" />}
               placeholder="votre@email.com"

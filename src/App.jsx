@@ -26,8 +26,7 @@ function App() {
         token: {
           colorPrimary: "#004792",
         },
-      }}
-    >
+      }}>
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -36,6 +35,7 @@ function App() {
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
+            <Route path="profile" element={<FreelancerProfile />} />
           </Route>
 
           <Route element={<MainLayout />}>
