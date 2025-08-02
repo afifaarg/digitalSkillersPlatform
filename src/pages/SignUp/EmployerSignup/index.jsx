@@ -9,6 +9,8 @@ import GeneralInfoStep from "./components/GeneralInfoStep";
 import ContactInfoStep from "./components/ContactInfoStep";
 import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
+import { useDispatch } from "react-redux";
+import { signUpEmployeurAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 
 const { Step } = Steps;
 const { Title, Text } = Typography;
@@ -21,11 +23,10 @@ const EmployerSignup = () => {
 
   const next = () => setCurrent(current + 1);
   const prev = () => setCurrent(current - 1);
-
+  const dispatch = useDispatch();
   const onFinish = (values) => {
-    console.log("Received values:", values);
-    message.success("Account created successfully!");
-    // Submit to backend
+    const payload = values;
+    dispatch(signUpEmployeurAsync(payload));
   };
 
   const steps = [
@@ -33,10 +34,10 @@ const EmployerSignup = () => {
       title: "Information",
       icon: <SolutionOutlined />,
       content: (
-        <GeneralInfoStep 
-          form={form} 
-          accountType={accountType} 
-          setAccountType={setAccountType} 
+        <GeneralInfoStep
+          form={form}
+          accountType={accountType}
+          setAccountType={setAccountType}
         />
       ),
     },
@@ -72,12 +73,12 @@ const EmployerSignup = () => {
 
         <div className="steps-content px-4">{steps[current].content}</div>
 
-        <ProgressControls 
-          current={current} 
-          steps={steps} 
-          prev={prev} 
-          next={next} 
-          onFinish={onFinish} 
+        <ProgressControls
+          current={current}
+          steps={steps}
+          prev={prev}
+          next={next}
+          onFinish={onFinish}
         />
       </div>
     </div>
