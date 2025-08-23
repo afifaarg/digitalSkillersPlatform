@@ -6,7 +6,14 @@ import { Typography } from "antd";
 const { Title } = Typography;
 const { Option } = Select;
 
-const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
+const GeneralInfoStep = ({
+  form,
+  accountType,
+  setAccountType,
+  initialValues,
+  onFormChange,
+  formValues,
+}) => {
   return (
     <Card bordered={false} className="shadow-none">
       <Title level={4} className="mb-6">
@@ -16,10 +23,16 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
         name="accountType"
         label="Account Type"
         rules={[{ required: true }]}
-        initialValue="company"
+        initialValue={initialValues.accountType}
       >
         <Radio.Group
-          onChange={(e) => setAccountType(e.target.value)}
+          onChange={(e) => {
+            setAccountType(e.target.value);
+            onFormChange(
+              [{ name: ["accountType"], value: e.target.value }],
+              form.getFieldsValue()
+            );
+          }}
           buttonStyle="solid"
         >
           <Radio.Button value="company">Company</Radio.Button>
@@ -45,11 +58,18 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
                 message: "Please enter your company name!",
               },
             ]}
+            initialValue={initialValues.companyName}
           >
             <Input
               prefix={<BankOutlined className="text-gray-400" />}
               placeholder="Your company name"
               size="large"
+              onChange={(e) =>
+                onFormChange(
+                  [{ name: ["companyName"], value: e.target.value }],
+                  form.getFieldsValue()
+                )
+              }
             />
           </Form.Item>
 
@@ -62,8 +82,18 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
                 message: "Please enter your register number!",
               },
             ]}
+            initialValue={initialValues.commerceRegisterNumber}
           >
-            <Input placeholder="RC123456789" size="large" />
+            <Input
+              placeholder="RC123456789"
+              size="large"
+              onChange={(e) =>
+                onFormChange(
+                  [{ name: ["commerceRegisterNumber"], value: e.target.value }],
+                  form.getFieldsValue()
+                )
+              }
+            />
           </Form.Item>
         </>
       )}
@@ -80,11 +110,18 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
                   message: "Please enter your first name!",
                 },
               ]}
+              initialValue={initialValues.firstName}
             >
               <Input
                 prefix={<UserOutlined className="text-gray-400" />}
                 placeholder="John"
                 size="large"
+                onChange={(e) =>
+                  onFormChange(
+                    [{ name: ["firstName"], value: e.target.value }],
+                    form.getFieldsValue()
+                  )
+                }
               />
             </Form.Item>
           </Col>
@@ -98,11 +135,18 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
                   message: "Please enter your last name!",
                 },
               ]}
+              initialValue={initialValues.lastName}
             >
               <Input
                 prefix={<UserOutlined className="text-gray-400" />}
                 placeholder="Doe"
                 size="large"
+                onChange={(e) =>
+                  onFormChange(
+                    [{ name: ["lastName"], value: e.target.value }],
+                    form.getFieldsValue()
+                  )
+                }
               />
             </Form.Item>
           </Col>
@@ -120,8 +164,15 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
             message: "Please select your sector!",
           },
         ]}
+        initialValue={initialValues.industry}
       >
-        <Select placeholder="Select your sector" size="large">
+        <Select
+          placeholder="Select your sector"
+          size="large"
+          onChange={(value) =>
+            onFormChange([{ name: ["industry"], value }], form.getFieldsValue())
+          }
+        >
           <Option value="technology">Technology</Option>
           <Option value="finance">Finance</Option>
           <Option value="healthcare">Healthcare</Option>
@@ -142,8 +193,18 @@ const GeneralInfoStep = ({ form, accountType, setAccountType }) => {
               message: "Please select your company size!",
             },
           ]}
+          initialValue={initialValues.companySize}
         >
-          <Select placeholder="Select company size" size="large">
+          <Select
+            placeholder="Select company size"
+            size="large"
+            onChange={(value) =>
+              onFormChange(
+                [{ name: ["companySize"], value }],
+                form.getFieldsValue()
+              )
+            }
+          >
             <Option value="1-10">1-10 employees</Option>
             <Option value="11-50">11-50 employees</Option>
             <Option value="51-200">51-200 employees</Option>

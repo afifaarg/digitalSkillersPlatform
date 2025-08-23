@@ -17,15 +17,59 @@ const { Title, Text } = Typography;
 
 const EmployerSignup = () => {
   const [current, setCurrent] = useState(0);
-  const [form] = Form.useForm();
   const [accountType, setAccountType] = useState("company");
   const [loading, setLoading] = useState(false);
+  const [formValues, setFormValues] = useState({});
   const dispatch = useDispatch();
+
+  // Centralized initial values
+  const initialValues = {
+    accountType: "company",
+    companyName: "",
+    commerceRegisterNumber: "",
+    firstName: "",
+    lastName: "",
+    industry: "",
+    companySize: "",
+    contactPerson: "",
+    email: "",
+    phone: "",
+    address: "",
+    website: "",
+    username: "",
+    password: "",
+    confirmPassword: "",
+    terms: false,
+    dataUsage: false,
+  };
+
+  const [form] = Form.useForm();
+
+  // Handle form field changes
+  const handleFormChange = (changedFields, allFields) => {
+    const updatedValues = {};
+    allFields.forEach((field) => {
+      updatedValues[field.name[0]] = field.value;
+    });
+
+    setFormValues((prev) => ({
+      ...prev,
+      ...updatedValues,
+    }));
+  };
 
   const next = async () => {
     try {
       // Validate current step fields
       await form.validateFields();
+
+      // Update form values with current step data
+      const currentValues = form.getFieldsValue(true);
+      setFormValues((prev) => ({
+        ...prev,
+        ...currentValues,
+      }));
+
       setCurrent(current + 1);
     } catch (error) {
       console.error("Validation failed:", error);
@@ -33,7 +77,16 @@ const EmployerSignup = () => {
     }
   };
 
-  const prev = () => setCurrent(current - 1);
+  const prev = () => {
+    // Update form values before going back
+    const currentValues = form.getFieldsValue(true);
+    setFormValues((prev) => ({
+      ...prev,
+      ...currentValues,
+    }));
+
+    setCurrent(current - 1);
+  };
 
   const onFinish = async () => {
     setLoading(true);
@@ -41,17 +94,18 @@ const EmployerSignup = () => {
       // Validate all fields
       await form.validateFields();
 
-      // Get all form values
-      const values = form.getFieldsValue(true);
+      // Get the final values from the form
+      const finalValues = form.getFieldsValue(true);
 
-      // Prepare payload
+      // Prepare payload with all collected values
       const payload = {
-        ...values,
-        accountType: values.accountType || accountType, // Fallback to state if not in form
+        ...formValues,
+        ...finalValues,
+        accountType: finalValues.accountType || accountType,
       };
 
       console.log("Submitting form data:", payload);
-      await dispatch(signUpEmployeurAsync(payload));
+      dispatch(signUpEmployeurAsync(payload));
       message.success("Registration successful!");
     } catch (error) {
       console.error("Submission error:", error);
@@ -70,18 +124,36 @@ const EmployerSignup = () => {
           form={form}
           accountType={accountType}
           setAccountType={setAccountType}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
         />
       ),
     },
     {
       title: "Contact Details",
       icon: <ContactsOutlined />,
-      content: <ContactInfoStep form={form} accountType={accountType} />,
+      content: (
+        <ContactInfoStep
+          form={form}
+          accountType={accountType}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
     },
     {
       title: "Account Creation",
       icon: <LockOutlined />,
-      content: <AccountStep form={form} />,
+      content: (
+        <AccountStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
     },
   ];
 
@@ -107,8 +179,9 @@ const EmployerSignup = () => {
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          preserve={false} // Important for multi-step forms
-          initialValues={{ accountType: "company" }} // Set default account type
+          preserve={false}
+          initialValues={{ ...initialValues, ...formValues }}
+          onFieldsChange={handleFormChange}
         >
           {steps[current].content}
 

@@ -10,7 +10,13 @@ import { Typography } from "antd";
 
 const { Title } = Typography;
 
-const ContactInfoStep = ({ form, accountType }) => {
+const ContactInfoStep = ({
+  form,
+  accountType,
+  initialValues,
+  onFormChange,
+  formValues,
+}) => {
   return (
     <Card bordered={false} className="shadow-none">
       <Title level={4} className="mb-6">
@@ -27,11 +33,18 @@ const ContactInfoStep = ({ form, accountType }) => {
               message: "Please enter contact person name!",
             },
           ]}
+          initialValue={initialValues.contactPerson}
         >
           <Input
             placeholder="Full name"
             size="large"
             prefix={<UserOutlined className="text-gray-400" />}
+            onChange={(e) =>
+              onFormChange(
+                [{ name: ["contactPerson"], value: e.target.value }],
+                form.getFieldsValue()
+              )
+            }
           />
         </Form.Item>
       )}
@@ -43,11 +56,18 @@ const ContactInfoStep = ({ form, accountType }) => {
           { required: true, message: "Please enter your email!" },
           { type: "email", message: "Please enter a valid email!" },
         ]}
+        initialValue={initialValues.email}
       >
         <Input
           prefix={<MailOutlined className="text-gray-400" />}
           placeholder="contact@company.com"
           size="large"
+          onChange={(e) =>
+            onFormChange(
+              [{ name: ["email"], value: e.target.value }],
+              form.getFieldsValue()
+            )
+          }
         />
       </Form.Item>
 
@@ -60,11 +80,18 @@ const ContactInfoStep = ({ form, accountType }) => {
             message: "Please enter your phone number!",
           },
         ]}
+        initialValue={initialValues.phone}
       >
         <Input
           prefix={<PhoneOutlined className="text-gray-400" />}
           placeholder="+1 123 456 7890"
           size="large"
+          onChange={(e) =>
+            onFormChange(
+              [{ name: ["phone"], value: e.target.value }],
+              form.getFieldsValue()
+            )
+          }
         />
       </Form.Item>
 
@@ -77,11 +104,18 @@ const ContactInfoStep = ({ form, accountType }) => {
             message: "Please enter your address!",
           },
         ]}
+        initialValue={initialValues.address}
       >
         <Input
           prefix={<EnvironmentOutlined className="text-gray-400" />}
           placeholder="123 Business Avenue, New York"
           size="large"
+          onChange={(e) =>
+            onFormChange(
+              [{ name: ["address"], value: e.target.value }],
+              form.getFieldsValue()
+            )
+          }
         />
       </Form.Item>
 
@@ -89,8 +123,18 @@ const ContactInfoStep = ({ form, accountType }) => {
         name="website"
         label="Website (Optional)"
         rules={[{ type: "url", message: "Please enter a valid URL!" }]}
+        initialValue={initialValues.website}
       >
-        <Input placeholder="https://www.yourcompany.com" size="large" />
+        <Input
+          placeholder="https://www.yourcompany.com"
+          size="large"
+          onChange={(e) =>
+            onFormChange(
+              [{ name: ["website"], value: e.target.value }],
+              form.getFieldsValue()
+            )
+          }
+        />
       </Form.Item>
     </Card>
   );

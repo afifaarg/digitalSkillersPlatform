@@ -5,7 +5,7 @@ import { Typography } from "antd";
 
 const { Title, Text } = Typography;
 
-const AccountStep = ({ form }) => {
+const AccountStep = ({ form, initialValues, onFormChange, formValues }) => {
   return (
     <Card bordered={false} className="shadow-none text-center">
       <div className="py-8">
@@ -22,11 +22,18 @@ const AccountStep = ({ form }) => {
             name="username"
             label="Username"
             rules={[{ required: true, message: "Please enter a username!" }]}
+            initialValue={initialValues.username}
           >
             <Input
               prefix={<UserOutlined className="text-gray-400" />}
               placeholder="johnemployer2024"
               size="large"
+              onChange={(e) =>
+                onFormChange(
+                  [{ name: ["username"], value: e.target.value }],
+                  form.getFieldsValue()
+                )
+              }
             />
           </Form.Item>
 
@@ -45,10 +52,17 @@ const AccountStep = ({ form }) => {
                     message: "Password must be at least 8 characters!",
                   },
                 ]}
+                initialValue={initialValues.password}
               >
                 <Input.Password
                   placeholder="Minimum 8 characters"
                   size="large"
+                  onChange={(e) =>
+                    onFormChange(
+                      [{ name: ["password"], value: e.target.value }],
+                      form.getFieldsValue()
+                    )
+                  }
                 />
               </Form.Item>
             </Col>
@@ -68,10 +82,17 @@ const AccountStep = ({ form }) => {
                     },
                   }),
                 ]}
+                initialValue={initialValues.confirmPassword}
               >
                 <Input.Password
                   placeholder="Confirm your password"
                   size="large"
+                  onChange={(e) =>
+                    onFormChange(
+                      [{ name: ["confirmPassword"], value: e.target.value }],
+                      form.getFieldsValue()
+                    )
+                  }
                 />
               </Form.Item>
             </Col>
@@ -88,8 +109,16 @@ const AccountStep = ({ form }) => {
                     : Promise.reject("You must accept the terms"),
               },
             ]}
+            initialValue={initialValues.terms}
           >
-            <Checkbox>
+            <Checkbox
+              onChange={(e) =>
+                onFormChange(
+                  [{ name: ["terms"], value: e.target.checked }],
+                  form.getFieldsValue()
+                )
+              }
+            >
               I accept the <a href="#">terms and conditions</a> and the{" "}
               <a href="#">privacy policy</a>
             </Checkbox>
@@ -106,8 +135,16 @@ const AccountStep = ({ form }) => {
                     : Promise.reject("You must consent to data usage"),
               },
             ]}
+            initialValue={initialValues.dataUsage}
           >
-            <Checkbox>
+            <Checkbox
+              onChange={(e) =>
+                onFormChange(
+                  [{ name: ["dataUsage"], value: e.target.checked }],
+                  form.getFieldsValue()
+                )
+              }
+            >
               I accept that my information may be used in the context of this
               platform
             </Checkbox>
