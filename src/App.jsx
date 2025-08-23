@@ -16,19 +16,16 @@ import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
-import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
+import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 
 function App() {
-  const { i18n } = useTranslation();
-
   return (
     <ConfigProvider
       theme={{
         token: {
           colorPrimary: "#004792",
         },
-      }}
-    >
+      }}>
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -37,6 +34,7 @@ function App() {
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
+            <Route path="profile" element={<FreelancerProfile />} />
           </Route>
 
           <Route element={<MainLayout />}>

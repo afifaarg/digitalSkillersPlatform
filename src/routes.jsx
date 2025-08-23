@@ -11,7 +11,7 @@ import FreelancerProfile from "./pages/FreelancerProfile";
 import Dashboard from "./pages/EmployeurProfile/Dashboard";
 import OffersPage from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OffersPage";
 import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
-import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/detailsOffre/DetailsOffre";
+import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 
 export const publicRoutes = [
   {
