@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Steps, Card, Typography, Divider, Form, message } from "antd";
+import { Steps, Typography, Form, message } from "antd";
 import {
   SolutionOutlined,
   ContactsOutlined,
@@ -18,15 +18,47 @@ const { Title, Text } = Typography;
 const EmployerSignup = () => {
   const [current, setCurrent] = useState(0);
   const [form] = Form.useForm();
-  const [idFileList, setIdFileList] = useState([]);
   const [accountType, setAccountType] = useState("company");
-
-  const next = () => setCurrent(current + 1);
-  const prev = () => setCurrent(current - 1);
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
-  const onFinish = (values) => {
-    const payload = values;
-    dispatch(signUpEmployeurAsync(payload));
+
+  const next = async () => {
+    try {
+      // Validate current step fields
+      await form.validateFields();
+      setCurrent(current + 1);
+    } catch (error) {
+      console.error("Validation failed:", error);
+      message.error("Please complete all required fields correctly");
+    }
+  };
+
+  const prev = () => setCurrent(current - 1);
+
+  const onFinish = async () => {
+    setLoading(true);
+    try {
+      // Validate all fields
+      await form.validateFields();
+
+      // Get all form values
+      const values = form.getFieldsValue(true);
+
+      // Prepare payload
+      const payload = {
+        ...values,
+        accountType: values.accountType || accountType, // Fallback to state if not in form
+      };
+
+      console.log("Submitting form data:", payload);
+      await dispatch(signUpEmployeurAsync(payload));
+      message.success("Registration successful!");
+    } catch (error) {
+      console.error("Submission error:", error);
+      message.error("Registration failed. Please check your information.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const steps = [
@@ -71,15 +103,24 @@ const EmployerSignup = () => {
           ))}
         </Steps>
 
-        <div className="steps-content px-4">{steps[current].content}</div>
-
-        <ProgressControls
-          current={current}
-          steps={steps}
-          prev={prev}
-          next={next}
+        <Form
+          form={form}
+          layout="vertical"
           onFinish={onFinish}
-        />
+          preserve={false} // Important for multi-step forms
+          initialValues={{ accountType: "company" }} // Set default account type
+        >
+          {steps[current].content}
+
+          <ProgressControls
+            current={current}
+            steps={steps}
+            prev={prev}
+            next={next}
+            onFinish={onFinish}
+            loading={loading}
+          />
+        </Form>
       </div>
     </div>
   );

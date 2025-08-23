@@ -1,49 +1,38 @@
 import React from "react";
-import { Button } from "antd";
-import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
-  CheckOutlined,
-} from "@ant-design/icons";
+import { Button, Space } from "antd";
 
-const ProgressControls = ({ current, steps, prev, next, onFinish }) => {
+const ProgressControls = ({
+  current,
+  steps,
+  prev,
+  next,
+  onFinish,
+  loading,
+}) => {
   return (
-    <div className="steps-action mt-8 flex justify-between">
-      <div>
+    <div className="mt-8 text-right">
+      <Space>
         {current > 0 && (
-          <Button
-            onClick={prev}
-            size="large"
-            className="rounded-lg"
-            icon={<ArrowLeftOutlined />}
-          >
+          <Button onClick={prev} size="large">
             Previous
           </Button>
         )}
-      </div>
-      <div>
-        {current < steps.length - 1 ? (
-          <Button
-            type="primary"
-            onClick={next}
-            size="large"
-            className="rounded-lg"
-            icon={<ArrowRightOutlined />}
-          >
+        {current < steps.length - 1 && (
+          <Button type="primary" onClick={next} size="large">
             Next
           </Button>
-        ) : (
+        )}
+        {current === steps.length - 1 && (
           <Button
             type="primary"
             onClick={onFinish}
             size="large"
-            className="rounded-lg"
-            icon={<CheckOutlined />}
+            loading={loading}
           >
-            Complete Registration
+            Submit
           </Button>
         )}
-      </div>
+      </Space>
     </div>
   );
 };

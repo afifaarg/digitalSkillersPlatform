@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import  userReducer  from './features/gestionUtilisateurs/gestionUsersSlice';
+import logger from "redux-logger";
 export const store = configureStore({
   reducer: {
     utilisateur : userReducer
