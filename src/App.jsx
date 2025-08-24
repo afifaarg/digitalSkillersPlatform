@@ -11,7 +11,6 @@ import EmployerSignup from "./pages/SignUp/EmployerSignup";
 import FreelancerSignup from "./pages/SignUp/FreelancerSignup";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/EmployeurProfile/Dashboard";
-import OffersPage from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OffersPage";
 import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
 import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";

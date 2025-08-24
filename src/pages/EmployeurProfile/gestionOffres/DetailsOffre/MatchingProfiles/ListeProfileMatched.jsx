@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Button,
@@ -10,11 +10,6 @@ import {
   Progress,
   Typography,
   Modal,
-  Divider,
-  Row,
-  Col,
-  Descriptions,
-  Space,
   Empty,
 } from "antd";
 import {
@@ -22,11 +17,6 @@ import {
   MailOutlined,
   PhoneOutlined,
   EnvironmentOutlined,
-  UserOutlined,
-  CalendarOutlined,
-  BookOutlined,
-  StarOutlined,
-  BankOutlined,
 } from "@ant-design/icons";
 import { getMatchingProfiles } from "../../../mockApi";
 
@@ -49,7 +39,6 @@ const ProfileModal = ({ profile, visible, onClose }) => {
       centered
       className="rounded-lg">
       <div className="p-4">
-        {/* Header Section */}
         <div className="flex flex-col sm:flex-row gap-6 items-center mb-6">
           <div className="relative">
             <Avatar

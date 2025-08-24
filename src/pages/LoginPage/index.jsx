@@ -24,7 +24,6 @@ const LoginPage = () => {
   const [modalFieldsDisabled, setModalFieldsDisabled] = useState(true);
 
   const onFinish = (values) => {
-    console.log("Login values:", values);
     if (values.userType === "serviceSeeker") {
       const user = {
         id: 1,
@@ -81,7 +80,6 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-50">
-      {/* Right Section - Form */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
@@ -198,7 +196,6 @@ const LoginPage = () => {
           </Form>
         </div>
       </div>
-      {/* Left Section - Image/Animation */}
       <div className="w-full md:w-1/2 bg-gradient-to-br from-primary to-[#002d5a] flex items-center justify-center p-8">
         <div className="max-w-md text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
@@ -226,7 +223,6 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
-      {/* Forgot Password Modal */}
       <Modal
         title="Réinitialisation du mot de passe"
         visible={forgotPasswordModalVisible}

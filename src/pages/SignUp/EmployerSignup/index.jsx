@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Steps, Card, Typography, Divider, Form, message } from "antd";
+import { Steps, Typography, Form, message } from "antd";
 import {
   SolutionOutlined,
   ContactsOutlined,
@@ -9,23 +9,113 @@ import GeneralInfoStep from "./components/GeneralInfoStep";
 import ContactInfoStep from "./components/ContactInfoStep";
 import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
+import { useDispatch } from "react-redux";
+import { signUpEmployeurAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 
 const { Step } = Steps;
 const { Title, Text } = Typography;
 
 const EmployerSignup = () => {
   const [current, setCurrent] = useState(0);
-  const [form] = Form.useForm();
-  const [idFileList, setIdFileList] = useState([]);
   const [accountType, setAccountType] = useState("company");
+  const [loading, setLoading] = useState(false);
+  const [formValues, setFormValues] = useState({});
+  const dispatch = useDispatch();
 
-  const next = () => setCurrent(current + 1);
-  const prev = () => setCurrent(current - 1);
+  // Centralized initial values
+  const initialValues = {
+    accountType: "company",
+    companyName: "",
+    commerceRegisterNumber: "",
+    firstName: "",
+    lastName: "",
+    industry: "",
+    companySize: "",
+    contactPerson: "",
+    email: "",
+    phone: "",
+    address: "",
+    website: "",
+    username: "",
+    password: "",
+    confirmPassword: "",
+    terms: false,
+    dataUsage: false,
+  };
 
-  const onFinish = (values) => {
-    console.log("Received values:", values);
-    message.success("Account created successfully!");
-    // Submit to backend
+  const [form] = Form.useForm();
+
+  // Handle form field changes
+  const handleFormChange = (changedFields, allFields) => {
+    const updatedValues = {};
+    allFields.forEach((field) => {
+      updatedValues[field.name[0]] = field.value;
+    });
+
+    setFormValues((prev) => ({
+      ...prev,
+      ...updatedValues,
+    }));
+  };
+
+  const next = async () => {
+    try {
+      // Validate current step fields
+      await form.validateFields();
+
+      // Update form values with current step data
+      const currentValues = form.getFieldsValue(true);
+      setFormValues((prev) => ({
+        ...prev,
+        ...currentValues,
+      }));
+
+      setCurrent(current + 1);
+    } catch (error) {
+      console.error("Validation failed:", error);
+      message.error("Please complete all required fields correctly");
+    }
+  };
+
+  const prev = () => {
+    // Update form values before going back
+    const currentValues = form.getFieldsValue(true);
+    setFormValues((prev) => ({
+      ...prev,
+      ...currentValues,
+    }));
+
+    setCurrent(current - 1);
+  };
+
+  const onFinish = async () => {
+    setLoading(true);
+    try {
+      // Validate all fields
+      await form.validateFields();
+
+      // Get the final values from the form
+      const finalValues = form.getFieldsValue(true);
+
+      console.log("Submitting form data:", {
+        ...formValues,
+        ...finalValues,
+        accountType: finalValues.accountType || accountType,
+      });
+      dispatch(
+        signUpEmployeurAsync({
+          ...formValues,
+          ...finalValues,
+          accountType: finalValues.accountType || accountType,
+        })
+      );
+      message.success("Registration successful!");
+    } catch (error) {
+      console.error("Submission error:", error);
+      message.error("Registration failed. Please check your information.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const steps = [
@@ -37,18 +127,36 @@ const EmployerSignup = () => {
           form={form}
           accountType={accountType}
           setAccountType={setAccountType}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
         />
       ),
     },
     {
       title: "Contact Details",
       icon: <ContactsOutlined />,
-      content: <ContactInfoStep form={form} accountType={accountType} />,
+      content: (
+        <ContactInfoStep
+          form={form}
+          accountType={accountType}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
     },
     {
       title: "Account Creation",
       icon: <LockOutlined />,
-      content: <AccountStep form={form} />,
+      content: (
+        <AccountStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
     },
   ];
 
@@ -70,15 +178,24 @@ const EmployerSignup = () => {
           ))}
         </Steps>
 
-        <div className="steps-content px-4">{steps[current].content}</div>
-
-        <ProgressControls
-          current={current}
-          steps={steps}
-          prev={prev}
-          next={next}
+        <Form
+          form={form}
+          layout="vertical"
           onFinish={onFinish}
-        />
+          preserve={false}
+          initialValues={{ ...initialValues, ...formValues }}
+          onFieldsChange={handleFormChange}>
+          {steps[current].content}
+
+          <ProgressControls
+            current={current}
+            steps={steps}
+            prev={prev}
+            next={next}
+            onFinish={onFinish}
+            loading={loading}
+          />
+        </Form>
       </div>
     </div>
   );
