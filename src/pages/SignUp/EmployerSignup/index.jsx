@@ -33,10 +33,10 @@ const EmployerSignup = () => {
       title: "Information",
       icon: <SolutionOutlined />,
       content: (
-        <GeneralInfoStep 
-          form={form} 
-          accountType={accountType} 
-          setAccountType={setAccountType} 
+        <GeneralInfoStep
+          form={form}
+          accountType={accountType}
+          setAccountType={setAccountType}
         />
       ),
     },
@@ -72,12 +72,12 @@ const EmployerSignup = () => {
 
         <div className="steps-content px-4">{steps[current].content}</div>
 
-        <ProgressControls 
-          current={current} 
-          steps={steps} 
-          prev={prev} 
-          next={next} 
-          onFinish={onFinish} 
+        <ProgressControls
+          current={current}
+          steps={steps}
+          prev={prev}
+          next={next}
+          onFinish={onFinish}
         />
       </div>
     </div>
