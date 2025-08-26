@@ -1,2 +1,2 @@
 //urls in heere
-export const signupEmployeurUrl = "/signup/";
+export const signupEmployeurUrl = "/employers/register/";

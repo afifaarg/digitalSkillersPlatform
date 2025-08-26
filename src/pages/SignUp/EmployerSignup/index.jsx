@@ -11,6 +11,7 @@ import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
 import { useDispatch } from "react-redux";
 import { signUpEmployeurAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { redirect, useNavigate } from "react-router-dom";
 
 const { Step } = Steps;
 const { Title, Text } = Typography;
@@ -22,23 +23,21 @@ const EmployerSignup = () => {
   const [formValues, setFormValues] = useState({});
   const dispatch = useDispatch();
 
-  // Centralized initial values
   const initialValues = {
-    accountType: "company",
-    companyName: "",
+    account_type: "company",
+    company_name: "",
     commerceRegisterNumber: "",
     firstName: "",
     lastName: "",
     industry: "",
-    companySize: "",
-    contactPerson: "",
+    company_size: "",
+    contact_person: "",
     email: "",
     phone: "",
     address: "",
     website: "",
     username: "",
     password: "",
-    confirmPassword: "",
     terms: false,
     dataUsage: false,
   };
@@ -60,10 +59,7 @@ const EmployerSignup = () => {
 
   const next = async () => {
     try {
-      // Validate current step fields
       await form.validateFields();
-
-      // Update form values with current step data
       const currentValues = form.getFieldsValue(true);
       setFormValues((prev) => ({
         ...prev,
@@ -100,14 +96,17 @@ const EmployerSignup = () => {
       console.log("Submitting form data:", {
         ...formValues,
         ...finalValues,
-        accountType: finalValues.accountType || accountType,
+        account_type: finalValues.account_type || accountType,
       });
       dispatch(
-        signUpEmployeurAsync({
-          ...formValues,
-          ...finalValues,
-          accountType: finalValues.accountType || accountType,
-        })
+        signUpEmployeurAsync(
+          {
+            ...formValues,
+            ...finalValues,
+            account_type: finalValues.account_type || accountType,
+          },
+          handleResponseSignUp
+        )
       );
       message.success("Registration successful!");
     } catch (error) {
@@ -117,7 +116,15 @@ const EmployerSignup = () => {
       setLoading(false);
     }
   };
-
+  const navigate = useNavigate();
+  const handleResponseSignUp = (isError) => {
+    if (isError) {
+      message.error("Registration failed. Please check your information.");
+    } else {
+      message.success("Registration successful!");
+      navigate("/login");
+    }
+  };
   const steps = [
     {
       title: "Information",
