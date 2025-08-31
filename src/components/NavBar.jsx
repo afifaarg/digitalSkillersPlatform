@@ -8,6 +8,9 @@ import {
   TeamOutlined,
   MenuOutlined,
   DownOutlined,
+  UserOutlined,
+  DashboardOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
 import { NavLink } from "react-router-dom";
 import { Button, Dropdown, Space, Menu } from "antd";
@@ -64,6 +67,26 @@ const Navbar = () => {
     "Authenticated User:",
     authenticatedUser && authenticatedUser.role
   );
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    window.location.href = "/login"; // Redirect to login page after logout
+  };
+  const menu = (
+    <Menu>
+      <Menu.Item key="profile" icon={<UserOutlined />}>
+        <NavLink to="/profile">Profile</NavLink>
+      </Menu.Item>
+      <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
+        <NavLink to="/dashboard">Dashboard</NavLink>
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Item key="logout" icon={<LogoutOutlined />}>
+        <Button type="text" onClick={handleLogout}>
+          Logout
+        </Button>
+      </Menu.Item>
+    </Menu>
+  );
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,7 +111,8 @@ const Navbar = () => {
                         activeItem === item.key
                           ? " text-gray-600 border-b-2 border-primary"
                           : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                      }`}>
+                      }`}
+                    >
                       {item.label}
                     </span>
                   </a>
@@ -99,20 +123,20 @@ const Navbar = () => {
 
           {/* Auth Buttons - Desktop */}
           {authenticatedUser ? (
-            <div className="hidden md:flex items-center space-x-4">
-              <NavLink to="/freelancer/profile">
-                <Button type="primary">Profile</Button>
-              </NavLink>
-              <NavLink to="/freelancer/dashboard">
-                <Button type="primary">Dashboard</Button>
-              </NavLink>
-            </div>
+            <Dropdown overlay={menu} trigger={["click"]}>
+              <Button style={{ padding: "0 16px", height: "40px" }}>
+                <Space>
+                  <UserOutlined />
+                </Space>
+              </Button>
+            </Dropdown>
           ) : (
             <div className="hidden md:flex items-center space-x-4">
               <Dropdown overlay={signUpMenu} trigger={["click"]}>
                 <Button
                   type="text"
-                  className="flex items-center text-gray-600 hover:text-primary">
+                  className="flex items-center text-gray-600 hover:text-primary"
+                >
                   Sign Up <DownOutlined className="ml-1" />
                 </Button>
               </Dropdown>
@@ -126,7 +150,8 @@ const Navbar = () => {
             <button
               onClick={toggleMobileMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-expanded={mobileMenuOpen}>
+              aria-expanded={mobileMenuOpen}
+            >
               <span className="sr-only">Open main menu</span>
               <MenuOutlined className="h-6 w-6" />
             </button>
@@ -148,7 +173,8 @@ const Navbar = () => {
                     ? "bg-blue-50 text-black border-l-4 border-primary"
                     : "text-gray-600 hover:bg-gray-50 hover:text-primary"
                 }`
-              }>
+              }
+            >
               {item.label}
             </NavLink>
           ))}

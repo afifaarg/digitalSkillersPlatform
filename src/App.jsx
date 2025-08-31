@@ -19,7 +19,8 @@ import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWo
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 import MesOffres from "./pages/FreelancerProfile/GestionOffres/MesOffres";
 import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsOffreFreelancer";
-import FreelancerDashboard from "./pages/EmployeurProfile/Dashboard";
+import FreelancerDashboard from "./pages/FreelancerProfile/FreelancerDashboard";
+import FreelancerLayout from "./layout/FreelancerLayout/FreelancerLayout";
 
 function App() {
   return (
@@ -28,7 +29,8 @@ function App() {
         token: {
           colorPrimary: "#004792",
         },
-      }}>
+      }}
+    >
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -72,7 +74,10 @@ function App() {
             />
           </Route>
 
-          <Route
+          {/* <Route element={<FreelancerLayout />}> */}
+
+          {/* </Route> */}
+          {/* <Route
             path="/freelancer/profile"
             element={
               <PrivateRoute role="freelancer">
@@ -87,7 +92,7 @@ function App() {
                 <MesOffres />
               </PrivateRoute>
             }
-          />
+          /> */}
 
           <Route path="404" element={<Page404 />} />
           <Route path="*" element={<Navigate to="/404" replace />} />

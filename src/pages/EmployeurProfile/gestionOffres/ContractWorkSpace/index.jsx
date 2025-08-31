@@ -54,11 +54,6 @@ const ContractWorkSpace = () => {
   const [loading, setLoading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [activeTab, setActiveTab] = useState("messages");
-  const [devisForm] = Form.useForm();
-  const [showDevisModal, setShowDevisModal] = useState(false);
-  const [invoiceItems, setInvoiceItems] = useState([
-    { description: "", quantity: 1, rate: 0, amount: 0 },
-  ]);
 
   // Mock data - replace with your API calls
   useEffect(() => {
@@ -129,88 +124,6 @@ const ContractWorkSpace = () => {
 
     setMessages([...messages, newMsg]);
     setNewMessage("");
-  };
-
-  const handleAddInvoiceItem = () => {
-    setInvoiceItems([
-      ...invoiceItems,
-      { description: "", quantity: 1, rate: 0, amount: 0 },
-    ]);
-  };
-
-  const handleRemoveInvoiceItem = (index) => {
-    const newItems = [...invoiceItems];
-    newItems.splice(index, 1);
-    setInvoiceItems(newItems);
-  };
-
-  const handleInvoiceItemChange = (index, field, value) => {
-    const newItems = [...invoiceItems];
-    newItems[index][field] = value;
-
-    // Calculate amount if quantity or rate changes
-    if (field === "quantity" || field === "rate") {
-      newItems[index].amount = newItems[index].quantity * newItems[index].rate;
-    }
-
-    setInvoiceItems(newItems);
-  };
-
-  const calculateTotal = () => {
-    return invoiceItems.reduce((sum, item) => sum + item.amount, 0);
-  };
-
-  const handleDevisSubmit = (values) => {
-    const totalAmount = calculateTotal();
-    const devisData = {
-      ...values,
-      items: invoiceItems,
-      total: totalAmount,
-      submittedDate: new Date().toISOString(),
-    };
-
-    setContract({
-      ...contract,
-      status: "devis_submitted",
-      budget: totalAmount,
-      deadline: values.deadline,
-      devis: devisData,
-      currentStep: 4,
-    });
-
-    setShowDevisModal(false);
-    message.success("Invoice submitted successfully!");
-  };
-
-  const handleAcceptDevis = () => {
-    setContract({
-      ...contract,
-      status: "in_progress",
-      currentStep: 5,
-    });
-    message.success("Invoice accepted! Contract is now in progress.");
-  };
-
-  const handleRejectDevis = () => {
-    setContract({
-      ...contract,
-      status: "rejected",
-      currentStep: 7,
-    });
-    message.info("Invoice has been rejected.");
-  };
-
-  const handleWorkSubmit = () => {
-    setContract({
-      ...contract,
-      status: "work_submitted",
-      workSubmission: {
-        date: new Date().toISOString(),
-        files: fileList,
-      },
-      currentStep: 6,
-    });
-    message.success("Work submitted for review!");
   };
 
   const handleApproveWork = () => {
@@ -293,20 +206,10 @@ const ContractWorkSpace = () => {
           </Button>
         );
       case "waiting_devis":
-        return contract.freelancer.id === "free1" ? (
-          <Button
-            type="primary"
-            onClick={() => setShowDevisModal(true)}
-            icon={<FileTextOutlined />}
-            size="large"
-          >
-            Create Invoice
-          </Button>
-        ) : (
-          <Button type="primary" disabled size="large">
-            Waiting for Invoice
-          </Button>
-        );
+        <Button type="primary" disabled size="large">
+          Waiting for Invoice
+        </Button>;
+
       case "devis_submitted":
         return (
           <Space>
@@ -755,175 +658,6 @@ const ContractWorkSpace = () => {
           {renderActionButtons()}
         </div>
       </Card>
-
-      {/* Invoice/Proposal Modal */}
-      <Modal
-        title="Create Invoice"
-        visible={showDevisModal}
-        onCancel={() => setShowDevisModal(false)}
-        footer={null}
-        width={800}
-        destroyOnClose
-      >
-        <Form form={devisForm} onFinish={handleDevisSubmit} layout="vertical">
-          <Card
-            title="Invoice Items"
-            bodyStyle={{ padding: 0 }}
-            style={{ marginBottom: 24 }}
-          >
-            <table style={{ width: "100%" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid #f0f0f0" }}>
-                  <th style={{ textAlign: "left", padding: "8px 16px" }}>
-                    Description
-                  </th>
-                  <th style={{ textAlign: "right", padding: "8px 16px" }}>
-                    Quantity
-                  </th>
-                  <th style={{ textAlign: "right", padding: "8px 16px" }}>
-                    Rate ($)
-                  </th>
-                  <th style={{ textAlign: "right", padding: "8px 16px" }}>
-                    Amount ($)
-                  </th>
-                  <th style={{ width: 50 }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {invoiceItems.map((item, index) => (
-                  <tr key={index} style={{ borderBottom: "1px solid #f0f0f0" }}>
-                    <td style={{ padding: "8px 16px" }}>
-                      <Form.Item
-                        name={["items", index, "description"]}
-                        style={{ margin: 0 }}
-                        rules={[{ required: true, message: "Required" }]}
-                      >
-                        <Input
-                          placeholder="Item description"
-                          value={item.description}
-                          onChange={(e) =>
-                            handleInvoiceItemChange(
-                              index,
-                              "description",
-                              e.target.value
-                            )
-                          }
-                        />
-                      </Form.Item>
-                    </td>
-                    <td style={{ padding: "8px 16px", textAlign: "right" }}>
-                      <Form.Item
-                        name={["items", index, "quantity"]}
-                        style={{ margin: 0 }}
-                        rules={[{ required: true, message: "Required" }]}
-                      >
-                        <InputNumber
-                          min={1}
-                          value={item.quantity}
-                          onChange={(value) =>
-                            handleInvoiceItemChange(index, "quantity", value)
-                          }
-                          style={{ width: "100%" }}
-                        />
-                      </Form.Item>
-                    </td>
-                    <td style={{ padding: "8px 16px", textAlign: "right" }}>
-                      <Form.Item
-                        name={["items", index, "rate"]}
-                        style={{ margin: 0 }}
-                        rules={[{ required: true, message: "Required" }]}
-                      >
-                        <InputNumber
-                          min={0}
-                          step={10}
-                          value={item.rate}
-                          onChange={(value) =>
-                            handleInvoiceItemChange(index, "rate", value)
-                          }
-                          style={{ width: "100%" }}
-                        />
-                      </Form.Item>
-                    </td>
-                    <td style={{ padding: "8px 16px", textAlign: "right" }}>
-                      ${item.amount.toLocaleString()}
-                    </td>
-                    <td style={{ textAlign: "center" }}>
-                      {invoiceItems.length > 1 && (
-                        <Button
-                          type="text"
-                          danger
-                          icon={<DeleteOutlined />}
-                          onClick={() => handleRemoveInvoiceItem(index)}
-                        />
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={5} style={{ padding: "8px 16px" }}>
-                    <Button
-                      type="dashed"
-                      onClick={handleAddInvoiceItem}
-                      block
-                      icon={<PlusOutlined />}
-                    >
-                      Add Item
-                    </Button>
-                  </td>
-                </tr>
-                <tr>
-                  <td
-                    colSpan={3}
-                    style={{ textAlign: "right", padding: "16px" }}
-                  >
-                    <Text strong>Total:</Text>
-                  </td>
-                  <td style={{ textAlign: "right", padding: "16px" }}>
-                    <Text strong>${calculateTotal().toLocaleString()}</Text>
-                  </td>
-                  <td></td>
-                </tr>
-              </tfoot>
-            </table>
-          </Card>
-
-          <Form.Item
-            name="description"
-            label="Work Proposal"
-            rules={[{ required: true }]}
-          >
-            <TextArea
-              rows={4}
-              placeholder="Describe your approach to this project..."
-              style={{ borderRadius: 8 }}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="deadline"
-            label="Estimated Completion Date"
-            rules={[{ required: true }]}
-          >
-            <DatePicker
-              style={{ width: "100%" }}
-              disabledDate={(current) =>
-                current && current < dayjs().startOf("day")
-              }
-            />
-          </Form.Item>
-
-          <Form.Item style={{ textAlign: "right", marginBottom: 0 }}>
-            <Space>
-              <Button onClick={() => setShowDevisModal(false)}>Cancel</Button>
-              <Button type="primary" htmlType="submit">
-                Submit Invoice
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 };

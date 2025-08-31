@@ -1,71 +1,109 @@
 // components/MesOffres.js
 import React, { useState } from "react";
-import { Table, Avatar, Progress, Button, Tag, Space } from "antd";
+import {
+  Table,
+  Avatar,
+  Progress,
+  Button,
+  Tag,
+  Space,
+  Card,
+  Row,
+  Col,
+  Statistic,
+  Input,
+  Badge,
+  Dropdown,
+  Menu,
+} from "antd";
 import {
   EyeOutlined,
+  SearchOutlined,
+  FilterOutlined,
+  SortAscendingOutlined,
+  MoreOutlined,
   CheckCircleOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
   CloseCircleOutlined,
-  MessageOutlined,
 } from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
 import { freelancerOffers } from "../mockData";
 
-const MesOffres = ({ setCurrentView, setSelectedOffer }) => {
+const { Search } = Input;
+
+const MesOffres = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const navigate = useNavigate();
 
   const renderStatus = (status) => {
     const statusConfig = {
-      active: {
-        color: "blue",
-        text: "Active",
-      },
+      active: { color: "blue", text: "Active", icon: <ClockCircleOutlined /> },
       pending: {
         color: "orange",
         text: "Pending",
+        icon: <ClockCircleOutlined />,
       },
       completed: {
         color: "green",
         text: "Completed",
+        icon: <CheckCircleOutlined />,
       },
       negotiation: {
         color: "purple",
         text: "Negotiation",
+        icon: <DollarOutlined />,
       },
       declined: {
         color: "red",
         text: "Declined",
+        icon: <CloseCircleOutlined />,
       },
     };
 
     const config = statusConfig[status] || statusConfig.pending;
 
     return (
-      <Tag color={config.color} className="flex items-center">
-        {config.text}
-      </Tag>
+      <Badge
+        color={config.color}
+        text={config.text}
+        className="flex items-center gap-1"
+      >
+        {config.icon}
+      </Badge>
     );
   };
 
   const handleViewDetails = (offer) => {
-    setSelectedOffer(offer);
-    setCurrentView("detailsOffreFreelancer");
+    navigate(`/MesOffres/${offer.id}`);
   };
 
-  const handleRespondToOffer = (offer, response) => {
-    // In a real app, this would make an API call
-    console.log(`Responding to offer ${offer.id} with: ${response}`);
+  const filteredOffers = freelancerOffers.filter((offer) => {
+    const matchesSearch =
+      offer.title.toLowerCase().includes(searchText.toLowerCase()) ||
+      offer.employer.toLowerCase().includes(searchText.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" || offer.status === statusFilter;
 
-    if (response === "accept") {
-      setSelectedOffer({ ...offer, status: "active" });
-      setCurrentView("detailsOffreFreelancer");
-    } else {
-      // Update the offer status to declined
-      const updatedOffers = freelancerOffers.map((o) =>
-        o.id === offer.id ? { ...o, status: "declined" } : o
-      );
-      // In a real app, we would set state with updatedOffers
-      console.log("Offer declined", updatedOffers);
-    }
-  };
+    return matchesSearch && matchesStatus;
+  });
+
+  const statusMenu = (
+    <Menu
+      selectedKeys={[statusFilter]}
+      onClick={({ key }) => setStatusFilter(key)}
+      items={[
+        { key: "all", label: "All Statuses" },
+        { key: "active", label: "Active" },
+        { key: "pending", label: "Pending" },
+        { key: "completed", label: "Completed" },
+        { key: "negotiation", label: "Negotiation" },
+        { key: "declined", label: "Declined" },
+      ]}
+    />
+  );
 
   const columns = [
     {
@@ -74,40 +112,38 @@ const MesOffres = ({ setCurrentView, setSelectedOffer }) => {
       key: "title",
       render: (text, record) => (
         <div className="flex items-center">
-          <Avatar src={record.employerAvatar} className="mr-3" />
+          <Avatar src={record.employerAvatar} size="large" className="mr-3" />
           <div>
-            <div className="font-medium">{text}</div>
+            <div className="font-semibold text-gray-900">{text}</div>
             <div className="text-sm text-gray-500">{record.employer}</div>
           </div>
         </div>
       ),
     },
     {
-      title: "Description",
-      dataIndex: "description",
-      key: "description",
-      ellipsis: true,
-    },
-    {
       title: "Budget",
       dataIndex: "budget",
       key: "budget",
-      render: (budget) => `$${budget}`,
+      render: (budget) => (
+        <div className="font-medium text-blue-600">
+          ${budget.toLocaleString()}
+        </div>
+      ),
       sorter: (a, b) => a.budget - b.budget,
+      responsive: ["lg"],
+    },
+    {
+      title: "Timeline",
+      dataIndex: "timeline",
+      key: "timeline",
+      responsive: ["lg"],
     },
     {
       title: "Status",
       dataIndex: "status",
       key: "status",
       render: (status) => renderStatus(status),
-      filters: [
-        { text: "Active", value: "active" },
-        { text: "Pending", value: "pending" },
-        { text: "Completed", value: "completed" },
-        { text: "Negotiation", value: "negotiation" },
-        { text: "Declined", value: "declined" },
-      ],
-      onFilter: (value, record) => record.status === value,
+      responsive: ["md"],
     },
     {
       title: "Progress",
@@ -121,97 +157,165 @@ const MesOffres = ({ setCurrentView, setSelectedOffer }) => {
               size="small"
               className="w-20 mr-2"
               showInfo={false}
+              strokeColor={{
+                "0%": "#108ee9",
+                "100%": "#87d068",
+              }}
             />
-            <span className="text-xs">{progress}%</span>
+            <span className="text-xs text-gray-500">{progress}%</span>
           </div>
         ) : (
-          "-"
+          <span className="text-gray-400">-</span>
         ),
-    },
-    {
-      title: "Timeline",
-      dataIndex: "timeline",
-      key: "timeline",
+      responsive: ["lg"],
     },
     {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
-        <Space size="middle">
+        <Space>
           <Button
-            icon={<EyeOutlined />}
+            type="primary"
             size="small"
-            onClick={() => handleViewDetails(record)}>
+            icon={<EyeOutlined />}
+            onClick={() => handleViewDetails(record)}
+            className="bg-blue-600 hover:bg-blue-700 border-blue-600"
+          >
             View Details
           </Button>
-
-          {record.status === "pending" && (
-            <>
-              <Button
-                type="primary"
-                size="small"
-                icon={<CheckCircleOutlined />}
-                onClick={() => handleRespondToOffer(record, "accept")}>
-                Accept
-              </Button>
-              <Button
-                danger
-                size="small"
-                icon={<CloseCircleOutlined />}
-                onClick={() => handleRespondToOffer(record, "decline")}>
-                Decline
-              </Button>
-            </>
-          )}
-
-          {record.status === "negotiation" && (
-            <Button
-              type="primary"
-              size="small"
-              icon={<MessageOutlined />}
-              onClick={() => handleViewDetails(record)}>
-              Negotiate
-            </Button>
-          )}
+          <Dropdown
+            overlay={
+              <Menu
+                items={[
+                  {
+                    key: "1",
+                    label: "Export Details",
+                  },
+                  {
+                    key: "2",
+                    label: "Message Client",
+                  },
+                ]}
+              />
+            }
+            trigger={["click"]}
+          >
+            <Button size="small" icon={<MoreOutlined />} />
+          </Dropdown>
         </Space>
       ),
     },
   ];
 
-  const onSelectChange = (newSelectedRowKeys) => {
-    setSelectedRowKeys(newSelectedRowKeys);
-  };
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: onSelectChange,
-  };
+  const stats = [
+    {
+      title: "Total Offers",
+      value: freelancerOffers.length,
+      suffix: "",
+      prefix: null,
+    },
+    {
+      title: "Active Projects",
+      value: freelancerOffers.filter((o) => o.status === "active").length,
+      suffix: "",
+      prefix: null,
+    },
+    {
+      title: "Pending Offers",
+      value: freelancerOffers.filter((o) => o.status === "pending").length,
+      suffix: "",
+      prefix: null,
+    },
+    {
+      title: "Total Earnings",
+      value: freelancerOffers
+        .filter((o) => o.status === "completed")
+        .reduce((sum, o) => sum + o.budget, 0),
+      suffix: "",
+      prefix: "$",
+    },
+  ];
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">My Offers</h2>
-        <div>
-          <span className="mr-2 text-sm text-gray-600">
-            {selectedRowKeys.length} selected
-          </span>
-          <Button disabled={selectedRowKeys.length === 0} className="mr-2">
-            Export Selected
-          </Button>
+    <>
+      <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">My Offers</h2>
+          <p className="text-gray-600">
+            Manage your project offers and ongoing work
+          </p>
         </div>
-      </div>
 
-      <Table
-        rowSelection={rowSelection}
-        columns={columns}
-        dataSource={freelancerOffers.map((offer) => ({
-          ...offer,
-          key: offer.id,
-        }))}
-        pagination={{ pageSize: 10 }}
-        scroll={{ x: 1000 }}
-      />
-    </div>
+        {/* Stats Overview */}
+        <Row gutter={16} className="mb-6">
+          {stats.map((stat, index) => (
+            <Col xs={12} sm={12} md={6} key={index}>
+              <Card className="border-0 shadow-sm rounded-xl h-full">
+                <Statistic
+                  title={stat.title}
+                  value={stat.value}
+                  prefix={stat.prefix}
+                  suffix={stat.suffix}
+                  valueStyle={{ color: "#3f51b5" }}
+                />
+              </Card>
+            </Col>
+          ))}
+        </Row>
+
+        {/* Filters and Search */}
+        <Card className="mb-6 border-0 shadow-sm rounded-xl">
+          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+            <Search
+              placeholder="Search projects or clients..."
+              allowClear
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 300 }}
+              className="rounded-lg"
+              prefix={<SearchOutlined className="text-gray-400" />}
+            />
+
+            <Space wrap>
+              <Dropdown overlay={statusMenu} trigger={["click"]}>
+                <Button icon={<FilterOutlined />} className="flex items-center">
+                  Status: {statusFilter === "all" ? "All" : statusFilter}
+                </Button>
+              </Dropdown>
+
+              {selectedRowKeys.length > 0 && (
+                <span className="text-sm text-gray-600">
+                  {selectedRowKeys.length} selected
+                </span>
+              )}
+            </Space>
+          </div>
+        </Card>
+
+        {/* Projects Table */}
+        <Card
+          className="border-0 shadow-sm rounded-xl overflow-hidden"
+          bodyStyle={{ padding: 0 }}
+        >
+          <Table
+            columns={columns}
+            dataSource={filteredOffers.map((offer) => ({
+              ...offer,
+              key: offer.id,
+            }))}
+            pagination={{
+              pageSize: 10,
+              showSizeChanger: true,
+              showTotal: (total, range) =>
+                `${range[0]}-${range[1]} of ${total} offers`,
+              className: "px-4 py-2",
+            }}
+            scroll={{ x: 800 }}
+            size="middle"
+          />
+        </Card>
+      </div>
+    </>
   );
 };
 

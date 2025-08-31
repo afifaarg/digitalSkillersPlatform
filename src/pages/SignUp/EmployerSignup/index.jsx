@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { Steps, Typography, Form, message } from "antd";
+import { Steps, Typography, Form, Modal } from "antd";
 import {
   SolutionOutlined,
   ContactsOutlined,
   LockOutlined,
+  CheckCircleOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import GeneralInfoStep from "./components/GeneralInfoStep";
 import ContactInfoStep from "./components/ContactInfoStep";
@@ -21,6 +23,9 @@ const EmployerSignup = () => {
   const [accountType, setAccountType] = useState("company");
   const [loading, setLoading] = useState(false);
   const [formValues, setFormValues] = useState({});
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState(""); // 'success' or 'error'
+  const [modalMessage, setModalMessage] = useState("");
   const dispatch = useDispatch();
 
   const initialValues = {
@@ -69,7 +74,7 @@ const EmployerSignup = () => {
       setCurrent(current + 1);
     } catch (error) {
       console.error("Validation failed:", error);
-      message.error("Please complete all required fields correctly");
+      showModal("error", "Please complete all required fields correctly");
     }
   };
 
@@ -85,12 +90,8 @@ const EmployerSignup = () => {
   };
 
   const onFinish = async () => {
-    setLoading(true);
     try {
-      // Validate all fields
       await form.validateFields();
-
-      // Get the final values from the form
       const finalValues = form.getFieldsValue(true);
 
       console.log("Submitting form data:", {
@@ -98,6 +99,8 @@ const EmployerSignup = () => {
         ...finalValues,
         account_type: finalValues.account_type || accountType,
       });
+
+      setLoading(true);
       dispatch(
         signUpEmployeurAsync(
           {
@@ -108,23 +111,39 @@ const EmployerSignup = () => {
           handleResponseSignUp
         )
       );
-      message.success("Registration successful!");
     } catch (error) {
-      console.error("Submission error:", error);
-      message.error("Registration failed. Please check your information.");
-    } finally {
-      setLoading(false);
+      console.error("Validation failed:", error);
+      showModal("error", "Please complete all required fields correctly");
     }
   };
+
   const navigate = useNavigate();
+
   const handleResponseSignUp = (isError) => {
+    setLoading(false);
     if (isError) {
-      message.error("Registration failed. Please check your information.");
+      showModal("error", "Registration failed. Please check your information.");
     } else {
-      message.success("Registration successful!");
+      showModal(
+        "success",
+        "Registration successful! You can now login with your credentials."
+      );
+    }
+  };
+
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const handleModalOk = () => {
+    setModalVisible(false);
+    if (modalType === "success") {
       navigate("/login");
     }
   };
+
   const steps = [
     {
       title: "Information",
@@ -191,7 +210,8 @@ const EmployerSignup = () => {
           onFinish={onFinish}
           preserve={false}
           initialValues={{ ...initialValues, ...formValues }}
-          onFieldsChange={handleFormChange}>
+          onFieldsChange={handleFormChange}
+        >
           {steps[current].content}
 
           <ProgressControls
@@ -203,6 +223,39 @@ const EmployerSignup = () => {
             loading={loading}
           />
         </Form>
+
+        <Modal
+          visible={modalVisible}
+          onOk={handleModalOk}
+          onCancel={() => setModalVisible(false)}
+          cancelButtonProps={
+            modalType === "success" ? { style: { display: "none" } } : {}
+          }
+          okText={modalType === "success" ? "Go to Login" : "Try Again"}
+          closable={false}
+          maskClosable={false}
+        >
+          <div style={{ textAlign: "center", padding: "20px 0" }}>
+            {modalType === "success" ? (
+              <CheckCircleOutlined
+                style={{
+                  fontSize: "48px",
+                  color: "#52c41a",
+                  marginBottom: "16px",
+                }}
+              />
+            ) : (
+              <ExclamationCircleOutlined
+                style={{
+                  fontSize: "48px",
+                  color: "#ff4d4f",
+                  marginBottom: "16px",
+                }}
+              />
+            )}
+            <p>{modalMessage}</p>
+          </div>
+        </Modal>
       </div>
     </div>
   );
