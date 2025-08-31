@@ -8,7 +8,7 @@ import {
 } from "@ant-design/icons";
 import MainLayout from "../../../layout/EmployerLayout/MainLayout";
 
-const Dashboard = () => {
+const FreelancerDashboard = () => {
   const stats = [
     {
       title: "Active Offers",
@@ -55,8 +55,7 @@ const Dashboard = () => {
                   style={{
                     backgroundColor: `${stat.color}20`,
                     color: stat.color,
-                  }}
-                >
+                  }}>
                   {stat.icon}
                 </div>
                 <div className="flex-1">
@@ -80,4 +79,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default FreelancerDashboard;

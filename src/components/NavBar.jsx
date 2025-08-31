@@ -48,6 +48,8 @@ const Navbar = () => {
     setMobileMenuOpen(false);
   };
 
+  const authenticatedUser = localStorage.getItem("user");
+
   const signUpMenu = (
     <Menu>
       <Menu.Item key="0">
@@ -58,7 +60,10 @@ const Navbar = () => {
       </Menu.Item>
     </Menu>
   );
-
+  console.log(
+    "Authenticated User:",
+    authenticatedUser && authenticatedUser.role
+  );
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -83,8 +88,7 @@ const Navbar = () => {
                         activeItem === item.key
                           ? " text-gray-600 border-b-2 border-primary"
                           : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                      }`}
-                    >
+                      }`}>
                       {item.label}
                     </span>
                   </a>
@@ -94,27 +98,35 @@ const Navbar = () => {
           </nav>
 
           {/* Auth Buttons - Desktop */}
-          <div className="hidden md:flex items-center space-x-4">
-            <Dropdown overlay={signUpMenu} trigger={["click"]}>
-              <Button
-                type="text"
-                className="flex items-center text-gray-600 hover:text-primary"
-              >
-                Sign Up <DownOutlined className="ml-1" />
-              </Button>
-            </Dropdown>
-            <NavLink to="/login">
-              <Button type="primary">Login</Button>
-            </NavLink>
-          </div>
-
+          {authenticatedUser ? (
+            <div className="hidden md:flex items-center space-x-4">
+              <NavLink to="/freelancer/profile">
+                <Button type="primary">Profile</Button>
+              </NavLink>
+              <NavLink to="/freelancer/dashboard">
+                <Button type="primary">Dashboard</Button>
+              </NavLink>
+            </div>
+          ) : (
+            <div className="hidden md:flex items-center space-x-4">
+              <Dropdown overlay={signUpMenu} trigger={["click"]}>
+                <Button
+                  type="text"
+                  className="flex items-center text-gray-600 hover:text-primary">
+                  Sign Up <DownOutlined className="ml-1" />
+                </Button>
+              </Dropdown>
+              <NavLink to="/login">
+                <Button type="primary">Login</Button>
+              </NavLink>
+            </div>
+          )}
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center">
             <button
               onClick={toggleMobileMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-expanded={mobileMenuOpen}
-            >
+              aria-expanded={mobileMenuOpen}>
               <span className="sr-only">Open main menu</span>
               <MenuOutlined className="h-6 w-6" />
             </button>
@@ -136,8 +148,7 @@ const Navbar = () => {
                     ? "bg-blue-50 text-black border-l-4 border-primary"
                     : "text-gray-600 hover:bg-gray-50 hover:text-primary"
                 }`
-              }
-            >
+              }>
               {item.label}
             </NavLink>
           ))}

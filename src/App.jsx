@@ -17,6 +17,9 @@ import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
+import MesOffres from "./pages/FreelancerProfile/GestionOffres/MesOffres";
+import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsOffreFreelancer";
+import FreelancerDashboard from "./pages/EmployeurProfile/Dashboard";
 
 function App() {
   return (
@@ -35,6 +38,9 @@ function App() {
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route path="profile" element={<FreelancerProfile />} />
+            <Route path="dashboard" element={<FreelancerDashboard />} />
+            <Route path="MesOffres" element={<MesOffres />} />
+            <Route path="MesOffres/:id" element={<DetailsOffreFreelancer />} />
           </Route>
 
           <Route element={<MainLayout />}>
@@ -67,10 +73,18 @@ function App() {
           </Route>
 
           <Route
-            path="profile"
+            path="/freelancer/profile"
             element={
               <PrivateRoute role="freelancer">
                 <FreelancerProfile />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/freelancer/dashboard"
+            element={
+              <PrivateRoute role="freelancer">
+                <MesOffres />
               </PrivateRoute>
             }
           />
