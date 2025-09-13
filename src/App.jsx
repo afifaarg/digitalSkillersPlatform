@@ -39,12 +39,29 @@ function App() {
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
+          </Route>
+          <Route element={<FreelancerLayout />}>
+            <Route
+              path="/freelancer/profile"
+              element={
+                <PrivateRoute role="freelancer">
+                  <FreelancerProfile />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/freelancer/dashboard"
+              element={
+                <PrivateRoute role="freelancer">
+                  <MesOffres />
+                </PrivateRoute>
+              }
+            />
             <Route path="profile" element={<FreelancerProfile />} />
             <Route path="dashboard" element={<FreelancerDashboard />} />
             <Route path="MesOffres" element={<MesOffres />} />
             <Route path="MesOffres/:id" element={<DetailsOffreFreelancer />} />
           </Route>
-
           <Route element={<MainLayout />}>
             <Route
               path="employer/dashboard"
@@ -73,27 +90,6 @@ function App() {
               }
             />
           </Route>
-
-          {/* <Route element={<FreelancerLayout />}> */}
-
-          {/* </Route> */}
-          {/* <Route
-            path="/freelancer/profile"
-            element={
-              <PrivateRoute role="freelancer">
-                <FreelancerProfile />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/freelancer/dashboard"
-            element={
-              <PrivateRoute role="freelancer">
-                <MesOffres />
-              </PrivateRoute>
-            }
-          /> */}
-
           <Route path="404" element={<Page404 />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
         </Routes>

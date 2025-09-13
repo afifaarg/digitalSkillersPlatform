@@ -1,11 +1,11 @@
 import React from "react";
-import { Form, Input, Checkbox, Card, Row, Col, Divider } from "antd";
+import { Form, Input, Checkbox, Card, Row, Col } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { Typography } from "antd";
 
 const { Title, Text } = Typography;
 
-const AccountStep = ({ form }) => {
+const AccountStep = ({ form, initialValues, onFormChange, formValues }) => {
   return (
     <Card bordered={false} className="shadow-none text-center">
       <div className="py-8">
@@ -18,13 +18,16 @@ const AccountStep = ({ form }) => {
         </Text>
 
         <div className="mt-8 max-w-md mx-auto">
-          <Form form={form} layout="vertical">
+          <Form
+            form={form}
+            layout="vertical"
+            initialValues={initialValues}
+            onFieldsChange={onFormChange}
+          >
             <Form.Item
               name="username"
               label="Username"
-              rules={[
-                { required: true, message: "Username is required!" },
-              ]}
+              rules={[{ required: true, message: "Username is required!" }]}
             >
               <Input
                 prefix={<UserOutlined className="text-gray-400" />}
@@ -53,6 +56,7 @@ const AccountStep = ({ form }) => {
                   <Input.Password
                     placeholder="Minimum 8 characters"
                     size="large"
+                    prefix={<LockOutlined className="text-gray-400" />}
                   />
                 </Form.Item>
               </Col>
@@ -68,9 +72,7 @@ const AccountStep = ({ form }) => {
                         if (!value || getFieldValue("password") === value) {
                           return Promise.resolve();
                         }
-                        return Promise.reject(
-                          "The passwords don't match!"
-                        );
+                        return Promise.reject("The passwords don't match!");
                       },
                     }),
                   ]}
@@ -78,11 +80,11 @@ const AccountStep = ({ form }) => {
                   <Input.Password
                     placeholder="Confirm your password"
                     size="large"
+                    prefix={<LockOutlined className="text-gray-400" />}
                   />
                 </Form.Item>
               </Col>
             </Row>
-
 
             <Form.Item
               name="terms"
@@ -110,14 +112,24 @@ const AccountStep = ({ form }) => {
                   validator: (_, value) =>
                     value
                       ? Promise.resolve()
-                      : Promise.reject(
-                          "You must consent to data usage"
-                        ),
+                      : Promise.reject("You must consent to data usage"),
                 },
               ]}
             >
               <Checkbox>
-                I accept that my information may be used in the context of this platform
+                I accept that my information may be used in the context of this
+                platform
+              </Checkbox>
+            </Form.Item>
+
+            <Form.Item
+              name="newsletter"
+              valuePropName="checked"
+              initialValue={true}
+            >
+              <Checkbox>
+                I want to receive newsletters and updates about new
+                opportunities
               </Checkbox>
             </Form.Item>
           </Form>

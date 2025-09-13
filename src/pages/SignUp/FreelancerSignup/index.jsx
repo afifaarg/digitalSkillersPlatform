@@ -1,30 +1,98 @@
 import React, { useState } from "react";
-import { Steps, Card, Typography, Divider, Form, message } from "antd";
+import { Steps, Typography, Form, Modal } from "antd";
 import {
+  UserOutlined,
   SolutionOutlined,
-  ProfileOutlined,
+  BookOutlined,
+  BriefcaseOutlined,
+  DollarOutlined,
+  GlobalOutlined,
   LockOutlined,
+  CheckCircleOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
-import GeneralInfoStep from "./components/GeneralInfoStep";
-import ProfileStep from "./components/ProfileStep";
+import PersonalInfoStep from "./components/PersonalInfoStep";
+import ProfessionalProfileStep from "./components/ProfessionalProfileStep";
+import EducationExperienceStep from "./components/EducationExperienceStep";
+import RateAvailabilityStep from "./components/RateAvailabilityStep";
+import ReferencesStep from "./components/ReferencesStep";
 import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
+import { useDispatch } from "react-redux";
+import { signUpFreelancerAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { useNavigate } from "react-router-dom";
 
 const { Step } = Steps;
 const { Title, Text } = Typography;
 
 const FreelancerSignup = () => {
   const [current, setCurrent] = useState(0);
-  const [form] = Form.useForm();
-  const [userType, setUserType] = useState("freelancer");
+  const [loading, setLoading] = useState(false);
+  const [formValues, setFormValues] = useState({});
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState(""); // 'success' or 'error'
+  const [modalMessage, setModalMessage] = useState("");
   const [portfolioFiles, setPortfolioFiles] = useState([]);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const next = () => setCurrent(current + 1);
-  const prev = () => setCurrent(current - 1);
+  const initialValues = {
+    // Personal Info
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    location: "",
+
+    // Professional Profile
+    jobTitle: "",
+    jobCategory: "",
+    skills: [],
+    summary: "",
+    experienceLevel: "",
+
+    // Education & Experience
+    education: [],
+    certifications: [],
+    workExperience: [],
+
+    // Rate & Availability
+    hourlyRate: "",
+    availability: "",
+    timezone: "",
+    languages: [],
+
+    // References
+    references: [],
+    portfolioFiles: [],
+    portfolioLinks: [],
+
+    // Account
+    username: "",
+    password: "",
+    confirmPassword: "",
+    terms: false,
+    dataUsage: false,
+  };
+
+  const [form] = Form.useForm();
+
+  // Handle form field changes
+  const handleFormChange = (changedFields, allFields) => {
+    const updatedValues = {};
+    allFields.forEach((field) => {
+      updatedValues[field.name[0]] = field.value;
+    });
+
+    setFormValues((prev) => ({
+      ...prev,
+      ...updatedValues,
+    }));
+  };
 
   const generateUsername = (firstName, lastName) => {
-    const cleanFirst = firstName.toLowerCase().replace(/\s+/g, '');
-    const cleanLast = lastName.toLowerCase().replace(/\s+/g, '');
+    const cleanFirst = firstName.toLowerCase().replace(/\s+/g, "");
+    const cleanLast = lastName.toLowerCase().replace(/\s+/g, "");
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     return `${cleanFirst}.${cleanLast}${randomNum}`;
   };
@@ -33,46 +101,167 @@ const FreelancerSignup = () => {
     if (changedValues.firstName || changedValues.lastName) {
       if (allValues.firstName && allValues.lastName) {
         form.setFieldsValue({
-          username: generateUsername(allValues.firstName, allValues.lastName)
+          username: generateUsername(allValues.firstName, allValues.lastName),
         });
       }
     }
   };
 
-  const onFinish = (values) => {
-    console.log("Received values:", values);
-    message.success("Account created successfully!");
-    // Submit to backend
+  const next = async () => {
+    try {
+      await form.validateFields();
+      const currentValues = form.getFieldsValue(true);
+      setFormValues((prev) => ({
+        ...prev,
+        ...currentValues,
+      }));
+
+      setCurrent(current + 1);
+    } catch (error) {
+      console.error("Validation failed:", error);
+      showModal("error", "Please complete all required fields correctly");
+    }
+  };
+
+  const prev = () => {
+    // Update form values before going back
+    const currentValues = form.getFieldsValue(true);
+    setFormValues((prev) => ({
+      ...prev,
+      ...currentValues,
+    }));
+
+    setCurrent(current - 1);
+  };
+
+  const onFinish = async () => {
+    try {
+      await form.validateFields();
+      const finalValues = form.getFieldsValue(true);
+
+      console.log("Submitting form data:", {
+        ...formValues,
+        ...finalValues,
+        portfolioFiles,
+      });
+
+      setLoading(true);
+      dispatch(
+        signUpFreelancerAsync(
+          {
+            ...formValues,
+            ...finalValues,
+            portfolioFiles,
+          },
+          handleResponseSignUp
+        )
+      );
+    } catch (error) {
+      console.error("Validation failed:", error);
+      showModal("error", "Please complete all required fields correctly");
+    }
+  };
+
+  const handleResponseSignUp = (isError) => {
+    setLoading(false);
+    if (isError) {
+      showModal("error", "Registration failed. Please check your information.");
+    } else {
+      showModal(
+        "success",
+        "Registration successful! You can now login with your credentials."
+      );
+    }
+  };
+
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const handleModalOk = () => {
+    setModalVisible(false);
+    if (modalType === "success") {
+      navigate("/login");
+    }
   };
 
   const steps = [
     {
-      title: "General Information",
-      icon: <SolutionOutlined />,
+      title: "Personal Info",
+      icon: <UserOutlined />,
       content: (
-        <GeneralInfoStep 
-          form={form} 
-          userType={userType} 
-          setUserType={setUserType} 
+        <PersonalInfoStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
           onValuesChange={onValuesChange}
         />
       ),
     },
     {
       title: "Professional Profile",
-      icon: <ProfileOutlined />,
+      icon: <SolutionOutlined />,
       content: (
-        <ProfileStep 
-          form={form} 
-          portfolioFiles={portfolioFiles} 
-          setPortfolioFiles={setPortfolioFiles} 
+        <ProfessionalProfileStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
         />
       ),
     },
     {
-      title: "Account Creation",
+      title: "Education & Experience",
+      icon: <BookOutlined />,
+      content: (
+        <EducationExperienceStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
+    },
+    {
+      title: "Rate & Availability",
+      icon: <DollarOutlined />,
+      content: (
+        <RateAvailabilityStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
+    },
+    {
+      title: "References",
+      icon: <BriefcaseOutlined />,
+      content: (
+        <ReferencesStep
+          form={form}
+          portfolioFiles={portfolioFiles}
+          setPortfolioFiles={setPortfolioFiles}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
+    },
+    {
+      title: "Account",
       icon: <LockOutlined />,
-      content: <AccountStep form={form} />,
+      content: (
+        <AccountStep
+          form={form}
+          initialValues={initialValues}
+          onFormChange={handleFormChange}
+          formValues={formValues}
+        />
+      ),
     },
   ];
 
@@ -81,10 +270,10 @@ const FreelancerSignup = () => {
       <div className="max-w-5xl mx-auto bg-white rounded-xl shadow-sm p-6">
         <div className="text-center mb-8">
           <Title level={2} className="mb-2">
-            Professional Registration
+            Freelancer Registration
           </Title>
           <Text type="secondary">
-            Complete your profile to start receiving projects
+            Complete your profile to start getting projects
           </Text>
         </div>
 
@@ -94,15 +283,59 @@ const FreelancerSignup = () => {
           ))}
         </Steps>
 
-        <div className="steps-content px-4">{steps[current].content}</div>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          preserve={false}
+          initialValues={{ ...initialValues, ...formValues }}
+          onFieldsChange={handleFormChange}
+          onValuesChange={onValuesChange}
+        >
+          {steps[current].content}
 
-        <ProgressControls 
-          current={current} 
-          steps={steps} 
-          prev={prev} 
-          next={next} 
-          onFinish={onFinish} 
-        />
+          <ProgressControls
+            current={current}
+            steps={steps}
+            prev={prev}
+            next={next}
+            onFinish={onFinish}
+            loading={loading}
+          />
+        </Form>
+
+        <Modal
+          visible={modalVisible}
+          onOk={handleModalOk}
+          onCancel={() => setModalVisible(false)}
+          cancelButtonProps={
+            modalType === "success" ? { style: { display: "none" } } : {}
+          }
+          okText={modalType === "success" ? "Go to Login" : "Try Again"}
+          closable={false}
+          maskClosable={false}
+        >
+          <div style={{ textAlign: "center", padding: "20px 0" }}>
+            {modalType === "success" ? (
+              <CheckCircleOutlined
+                style={{
+                  fontSize: "48px",
+                  color: "#52c41a",
+                  marginBottom: "16px",
+                }}
+              />
+            ) : (
+              <ExclamationCircleOutlined
+                style={{
+                  fontSize: "48px",
+                  color: "#ff4d4f",
+                  marginBottom: "16px",
+                }}
+              />
+            )}
+            <p>{modalMessage}</p>
+          </div>
+        </Modal>
       </div>
     </div>
   );

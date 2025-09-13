@@ -81,7 +81,7 @@ const ContractWorkSpace = () => {
           deadline: null,
           matchScore: 87,
           skills: ["React", "Node.js", "MongoDB", "TypeScript"],
-          currentStep: 3,
+          currentStep: 5,
           devis: null,
           workSubmission: null,
         };
@@ -183,6 +183,22 @@ const ContractWorkSpace = () => {
     payment_received: 9,
     closed: 9,
     rejected: 7,
+  };
+  const handleAcceptDevis = () => {
+    setContract({
+      ...contract,
+      status: "in_progress",
+      currentStep: 5,
+    });
+    message.success("Invoice accepted! Contract is now in progress.");
+  };
+  const handleRejectDevis = () => {
+    setContract({
+      ...contract,
+      status: "rejected",
+      currentStep: 7,
+    });
+    message.info("Invoice has been rejected.");
   };
 
   const renderActionButtons = () => {

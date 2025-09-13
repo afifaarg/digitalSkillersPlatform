@@ -7,21 +7,33 @@ import {
   IdcardOutlined,
 } from "@ant-design/icons";
 
-const GeneralInfoStep = ({ form, userType, setUserType, onValuesChange }) => {
+const { Option } = Select;
+
+const GeneralInfoStep = ({
+  form,
+  initialValues,
+  onFormChange,
+  formValues,
+  onValuesChange,
+}) => {
+  const userType =
+    formValues?.userType || initialValues?.userType || "freelancer";
+
   return (
     <Card bordered={false} className="shadow-none">
-      <Form form={form} layout="vertical" onValuesChange={onValuesChange}>
+      <Form
+        form={form}
+        layout="vertical"
+        onValuesChange={onValuesChange}
+        initialValues={initialValues}
+      >
         <Divider orientation="left">Professional Information</Divider>
         <Form.Item
           name="userType"
           label="Account Type"
           rules={[{ required: true }]}
-          initialValue="freelancer"
         >
-          <Radio.Group
-            onChange={(e) => setUserType(e.target.value)}
-            buttonStyle="solid"
-          >
+          <Radio.Group buttonStyle="solid">
             <Radio.Button value="freelancer">Freelancer</Radio.Button>
             <Radio.Button value="soleProprietor">Sole Proprietor</Radio.Button>
             <Radio.Button value="company">Company/Startup</Radio.Button>
