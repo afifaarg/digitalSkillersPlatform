@@ -1,4 +1,5 @@
 import {
+  signInService,
   signUpEmployeurService,
   signUpFreelancerService,
 } from "../../services/gestionUsersServices";
@@ -9,6 +10,9 @@ import {
   signUpFreelancerPending,
   signUpFreelancerFulfilled,
   signUpFreelancerRejected,
+  signInAuthPending,
+  signInAuthFulfilled,
+  signInAuthRejected,
 } from "./gestionUsersSlice";
 
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
@@ -30,6 +34,27 @@ export const signUpEmployeurAsync = (params, handleResponse = false) => {
     }
   };
 };
+
+export const signInAuthAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(signInAuthPending());
+    try {
+      const response = await signInService(params);
+      const data = await response.data;
+      dispatch(signInAuthFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(signInAuthRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
 export const signUpFreelancerAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(signUpFreelancerPending());

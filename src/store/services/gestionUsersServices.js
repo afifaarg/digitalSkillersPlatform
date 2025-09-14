@@ -1,6 +1,7 @@
 import {
   signupEmployeurUrl,
   signUpFreelancerUrl,
+  signInUrl
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -14,3 +15,9 @@ export const signUpFreelancerService = (parametres) => {
     ...parametres,
   });
 };
+
+export const signInService = (parametres) => {
+  return axiosInstance.post(signInUrl, {
+    ...parametres,
+  });
+}

@@ -11,6 +11,12 @@ const initialState = {
     isError: false,
     loading: false,
   },
+  signInAuth: {
+    data: null,
+    isError: false,
+    loading: false,
+    success:false
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
@@ -30,6 +36,7 @@ export const gestionUtilisateursSlice = createSlice({
       state.signUpEmployeur.loading = false;
       state.signUpEmployeur.isError = true;
     },
+
     // Freelancer SignUp part
     signUpFreelancerPending: (state) => {
       state.signUpFreelancer.loading = true;
@@ -44,6 +51,24 @@ export const gestionUtilisateursSlice = createSlice({
       state.signUpFreelancer.loading = false;
       state.signUpFreelancer.isError = true;
     },
+
+    // SignIn Part
+    signInAuthPending: (state) => {
+      state.signInAuth.loading = true;
+      state.signInAuth.isError = false;
+      state.signInAuth.success = false;
+    },
+    signInAuthFulfilled: (state, action) => {
+      state.signInAuth.data = action.payload;
+      state.signInAuth.loading = false;
+      state.signInAuth.isError = false;
+      state.signInAuth.success = true;
+    },
+    signInAuthRejected: (state, action) => {
+      state.signInAuth.loading = false;
+      state.signInAuth.isError = true;
+      state.signInAuth.success = false;
+    },
   },
 });
 
@@ -55,6 +80,10 @@ export const {
   signUpFreelancerPending,
   signUpFreelancerFulfilled,
   signUpFreelancerRejected,
+
+  signInAuthPending,
+  signInAuthFulfilled,
+  signInAuthRejected,
 } = gestionUtilisateursSlice.actions;
 
 export const selectsignUpEmployeur = (state) =>
@@ -62,5 +91,8 @@ export const selectsignUpEmployeur = (state) =>
 
 export const selectSignUpFreelancer = (state) =>
   state.gestionUtilisateurs.signUpFreelancer;
+
+export const selectSignInAuth = (state) =>
+  state.gestionUtilisateurs.signInAuth;
 
 export default gestionUtilisateursSlice.reducer;
