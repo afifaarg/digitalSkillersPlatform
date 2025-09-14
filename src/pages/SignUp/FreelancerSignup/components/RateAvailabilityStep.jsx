@@ -20,8 +20,7 @@ const RateAvailabilityStep = ({
         form={form}
         layout="vertical"
         initialValues={initialValues}
-        onFieldsChange={onFormChange}
-      >
+        onFieldsChange={onFormChange}>
         <Divider orientation="left">Rate & Availability</Divider>
 
         <Row gutter={16}>
@@ -38,8 +37,7 @@ const RateAvailabilityStep = ({
                   pattern: /^[0-9]+$/,
                   message: "Please enter a valid number!",
                 },
-              ]}
-            >
+              ]}>
               <Input
                 type="number"
                 min="5"
@@ -49,29 +47,6 @@ const RateAvailabilityStep = ({
                 addonBefore="$"
                 prefix={<DollarOutlined className="text-gray-400" />}
               />
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              name="availability"
-              label="Availability"
-              rules={[
-                {
-                  required: true,
-                  message: "Please select your availability!",
-                },
-              ]}
-            >
-              <Select
-                placeholder="Select availability"
-                size="large"
-                suffixIcon={<ClockCircleOutlined />}
-              >
-                <Option value="full-time">Full-Time (40+ hrs/week)</Option>
-                <Option value="part-time">Part-Time (20-30 hrs/week)</Option>
-                <Option value="less-than-20">Less than 20 hrs/week</Option>
-                <Option value="as-needed">As Needed (Project Basis)</Option>
-              </Select>
             </Form.Item>
           </Col>
         </Row>
@@ -84,14 +59,12 @@ const RateAvailabilityStep = ({
               required: true,
               message: "Please select your timezone!",
             },
-          ]}
-        >
+          ]}>
           <Select
             placeholder="Select your timezone"
             size="large"
             suffixIcon={<GlobalOutlined />}
-            showSearch
-          >
+            showSearch>
             <Option value="est">EST (Eastern Time)</Option>
             <Option value="pst">PST (Pacific Time)</Option>
             <Option value="cst">CST (Central Time)</Option>
@@ -112,13 +85,11 @@ const RateAvailabilityStep = ({
               required: true,
               message: "Please select at least one language!",
             },
-          ]}
-        >
+          ]}>
           <Select
             mode="multiple"
             placeholder="Select languages you're fluent in"
-            size="large"
-          >
+            size="large">
             <Option value="english">English</Option>
             <Option value="spanish">Spanish</Option>
             <Option value="french">French</Option>
@@ -141,8 +112,7 @@ const RateAvailabilityStep = ({
           <Select
             mode="multiple"
             placeholder="Select your work preferences"
-            size="large"
-          >
+            size="large">
             <Option value="remote">Remote Work</Option>
             <Option value="onsite">On-site</Option>
             <Option value="hybrid">Hybrid</Option>
@@ -156,8 +126,7 @@ const RateAvailabilityStep = ({
           <Select
             mode="multiple"
             placeholder="Select project types you prefer"
-            size="large"
-          >
+            size="large">
             <Option value="short-term">Short-term (less than 1 month)</Option>
             <Option value="medium-term">Medium-term (1-6 months)</Option>
             <Option value="long-term">Long-term (6+ months)</Option>

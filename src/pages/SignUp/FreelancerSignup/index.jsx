@@ -4,7 +4,6 @@ import {
   UserOutlined,
   SolutionOutlined,
   BookOutlined,
-  BriefcaseOutlined,
   DollarOutlined,
   GlobalOutlined,
   LockOutlined,
@@ -15,7 +14,7 @@ import PersonalInfoStep from "./components/PersonalInfoStep";
 import ProfessionalProfileStep from "./components/ProfessionalProfileStep";
 import EducationExperienceStep from "./components/EducationExperienceStep";
 import RateAvailabilityStep from "./components/RateAvailabilityStep";
-import ReferencesStep from "./components/ReferencesStep";
+// import ReferencesStep from "./components/ReferencesStep";
 import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
 import { useDispatch } from "react-redux";
@@ -58,7 +57,6 @@ const FreelancerSignup = () => {
 
     // Rate & Availability
     hourlyRate: "",
-    availability: "",
     timezone: "",
     languages: [],
 
@@ -237,20 +235,20 @@ const FreelancerSignup = () => {
         />
       ),
     },
-    {
-      title: "References",
-      icon: <BriefcaseOutlined />,
-      content: (
-        <ReferencesStep
-          form={form}
-          portfolioFiles={portfolioFiles}
-          setPortfolioFiles={setPortfolioFiles}
-          initialValues={initialValues}
-          onFormChange={handleFormChange}
-          formValues={formValues}
-        />
-      ),
-    },
+    // {
+    //   title: "References",
+    //   icon: <BriefcaseOutlined />,
+    //   content: (
+    //     <ReferencesStep
+    //       form={form}
+    //       portfolioFiles={portfolioFiles}
+    //       setPortfolioFiles={setPortfolioFiles}
+    //       initialValues={initialValues}
+    //       onFormChange={handleFormChange}
+    //       formValues={formValues}
+    //     />
+    //   ),
+    // },
     {
       title: "Account",
       icon: <LockOutlined />,
@@ -290,8 +288,7 @@ const FreelancerSignup = () => {
           preserve={false}
           initialValues={{ ...initialValues, ...formValues }}
           onFieldsChange={handleFormChange}
-          onValuesChange={onValuesChange}
-        >
+          onValuesChange={onValuesChange}>
           {steps[current].content}
 
           <ProgressControls
@@ -313,8 +310,7 @@ const FreelancerSignup = () => {
           }
           okText={modalType === "success" ? "Go to Login" : "Try Again"}
           closable={false}
-          maskClosable={false}
-        >
+          maskClosable={false}>
           <div style={{ textAlign: "center", padding: "20px 0" }}>
             {modalType === "success" ? (
               <CheckCircleOutlined

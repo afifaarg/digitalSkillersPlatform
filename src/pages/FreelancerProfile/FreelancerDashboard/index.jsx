@@ -151,8 +151,7 @@ const FreelancerDashboard = () => {
             title="Your Profile"
             className="h-full"
             extra={<NavLink to="/profile">View</NavLink>}
-            size="small"
-          >
+            size="small">
             <div className="flex items-center mb-4">
               <Avatar size={64} src={userData.avatar} />
               <div className="ml-4">
@@ -196,8 +195,7 @@ const FreelancerDashboard = () => {
             title="Active Projects"
             className="h-full"
             extra={<NavLink to="/MesOffres">View All</NavLink>}
-            size="small"
-          >
+            size="small">
             {freelancerOffers.filter((offer) => offer.status === "active")
               .length > 0 ? (
               <List
@@ -253,8 +251,7 @@ const FreelancerDashboard = () => {
             title="Recent Activity"
             className="h-full"
             extra={<a href="#activity">View All</a>}
-            size="small"
-          >
+            size="small">
             <List
               itemLayout="horizontal"
               dataSource={recentActivity}

@@ -1,8 +1,14 @@
-import { signUpEmployeurService } from "../../services/gestionUsersServices";
+import {
+  signUpEmployeurService,
+  signUpFreelancerService,
+} from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
   signUpEmployeurPending,
   signUpEmployeurRejected,
+  signUpFreelancerPending,
+  signUpFreelancerFulfilled,
+  signUpFreelancerRejected,
 } from "./gestionUsersSlice";
 
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
@@ -18,6 +24,25 @@ export const signUpEmployeurAsync = (params, handleResponse = false) => {
     } catch (error) {
       console.log("error", error);
       dispatch(signUpEmployeurRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const signUpFreelancerAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(signUpFreelancerPending());
+    try {
+      const response = await signUpFreelancerService(params);
+      const data = await response.data;
+      dispatch(signUpFreelancerFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(signUpFreelancerRejected(error));
       if (handleResponse) {
         handleResponse(true);
       }

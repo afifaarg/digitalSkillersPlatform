@@ -111,8 +111,7 @@ const Navbar = () => {
                         activeItem === item.key
                           ? " text-gray-600 border-b-2 border-primary"
                           : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                      }`}
-                    >
+                      }`}>
                       {item.label}
                     </span>
                   </a>
@@ -135,8 +134,7 @@ const Navbar = () => {
               <Dropdown overlay={signUpMenu} trigger={["click"]}>
                 <Button
                   type="text"
-                  className="flex items-center text-gray-600 hover:text-primary"
-                >
+                  className="flex items-center text-gray-600 hover:text-primary">
                   Sign Up <DownOutlined className="ml-1" />
                 </Button>
               </Dropdown>
@@ -150,8 +148,7 @@ const Navbar = () => {
             <button
               onClick={toggleMobileMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-expanded={mobileMenuOpen}
-            >
+              aria-expanded={mobileMenuOpen}>
               <span className="sr-only">Open main menu</span>
               <MenuOutlined className="h-6 w-6" />
             </button>
@@ -173,8 +170,7 @@ const Navbar = () => {
                     ? "bg-blue-50 text-black border-l-4 border-primary"
                     : "text-gray-600 hover:bg-gray-50 hover:text-primary"
                 }`
-              }
-            >
+              }>
               {item.label}
             </NavLink>
           ))}

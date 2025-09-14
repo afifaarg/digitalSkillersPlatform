@@ -55,8 +55,7 @@ const Dashboard = () => {
                   style={{
                     backgroundColor: `${stat.color}20`,
                     color: stat.color,
-                  }}
-                >
+                  }}>
                   {stat.icon}
                 </div>
                 <div className="flex-1">
