@@ -79,7 +79,8 @@ const EducationExperienceStep = ({
         form={form}
         layout="vertical"
         initialValues={initialValues}
-        onFieldsChange={onFormChange}>
+        onFieldsChange={onFormChange}
+      >
         <Divider orientation="left">Education</Divider>
 
         <Form.List name="education">
@@ -94,7 +95,8 @@ const EducationExperienceStep = ({
                     padding: 16,
                     border: "1px dashed #d9d9d9",
                     borderRadius: 6,
-                  }}>
+                  }}
+                >
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
@@ -113,7 +115,8 @@ const EducationExperienceStep = ({
                             required: true,
                             message: "Please input institution name!",
                           },
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="University or School name" />
                       </Form.Item>
                     </Col>
@@ -124,7 +127,8 @@ const EducationExperienceStep = ({
                         label="Degree/Certificate"
                         rules={[
                           { required: true, message: "Please select degree!" },
-                        ]}>
+                        ]}
+                      >
                         <Select
                           placeholder="Select degree"
                           showSearch
@@ -133,7 +137,8 @@ const EducationExperienceStep = ({
                             option.children
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
-                          }>
+                          }
+                        >
                           {DEGREE_OPTIONS.map((degree) => (
                             <Option key={degree} value={degree}>
                               {degree}
@@ -149,7 +154,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "field_of_study"]}
-                        label="Field of Study">
+                        label="Field of Study"
+                      >
                         <Select
                           placeholder="Select field of study"
                           showSearch
@@ -158,7 +164,8 @@ const EducationExperienceStep = ({
                             option.children
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
-                          }>
+                          }
+                        >
                           {FIELD_OF_STUDY_OPTIONS.map((field) => (
                             <Option key={field} value={field}>
                               {field}
@@ -171,7 +178,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "start_date"]}
-                        label="Starting Date">
+                        label="Starting Date"
+                      >
                         <DatePicker
                           picker="Year"
                           style={{ width: "100%" }}
@@ -183,7 +191,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "end_date"]}
-                        label="Ending Date">
+                        label="Ending Date"
+                      >
                         <DatePicker
                           picker="Year"
                           style={{ width: "100%" }}
@@ -196,7 +205,8 @@ const EducationExperienceStep = ({
                   <Form.Item
                     {...restField}
                     name={[name, "description"]}
-                    label="Description (Optional)">
+                    label="Description (Optional)"
+                  >
                     <TextArea
                       rows={2}
                       placeholder="Additional details about your education"
@@ -210,7 +220,8 @@ const EducationExperienceStep = ({
                   type="dashed"
                   onClick={() => add()}
                   block
-                  icon={<PlusOutlined />}>
+                  icon={<PlusOutlined />}
+                >
                   Add Education
                 </Button>
               </Form.Item>
@@ -232,7 +243,8 @@ const EducationExperienceStep = ({
                     padding: 16,
                     border: "1px dashed #d9d9d9",
                     borderRadius: 6,
-                  }}>
+                  }}
+                >
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
@@ -251,7 +263,8 @@ const EducationExperienceStep = ({
                             required: true,
                             message: "Please select certification!",
                           },
-                        ]}>
+                        ]}
+                      >
                         <Select
                           placeholder="Select certification"
                           showSearch
@@ -260,7 +273,8 @@ const EducationExperienceStep = ({
                             option.children
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
-                          }>
+                          }
+                        >
                           {CERTIFICATION_OPTIONS.map((cert) => (
                             <Option key={cert} value={cert}>
                               {cert}
@@ -273,7 +287,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "issuing_organization"]}
-                        label="Issuing Organization">
+                        label="Issuing Organization"
+                      >
                         <Input placeholder="e.g., Google, Microsoft, PMI" />
                       </Form.Item>
                     </Col>
@@ -284,19 +299,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "issue_date"]}
-                        label="Issue Date">
-                        <DatePicker
-                          picker="month"
-                          style={{ width: "100%" }}
-                          placeholder="Select month"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                      <Form.Item
-                        {...restField}
-                        name={[name, "expiration_date"]}
-                        label="Expiration Date">
+                        label="Issue Date"
+                      >
                         <DatePicker
                           picker="month"
                           style={{ width: "100%" }}
@@ -309,7 +313,8 @@ const EducationExperienceStep = ({
                   <Form.Item
                     {...restField}
                     name={[name, "credential_url"]}
-                    label="Credential URL (Optional)">
+                    label="Credential URL (Optional)"
+                  >
                     <Input placeholder="Link to your certification" />
                   </Form.Item>
                 </div>
@@ -320,7 +325,8 @@ const EducationExperienceStep = ({
                   type="dashed"
                   onClick={() => add()}
                   block
-                  icon={<PlusOutlined />}>
+                  icon={<PlusOutlined />}
+                >
                   Add Certification
                 </Button>
               </Form.Item>
@@ -342,7 +348,8 @@ const EducationExperienceStep = ({
                     padding: 16,
                     border: "1px dashed #d9d9d9",
                     borderRadius: 6,
-                  }}>
+                  }}
+                >
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
@@ -361,7 +368,8 @@ const EducationExperienceStep = ({
                             required: true,
                             message: "Please input company name!",
                           },
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="Company name" />
                       </Form.Item>
                     </Col>
@@ -372,7 +380,8 @@ const EducationExperienceStep = ({
                         label="Position"
                         rules={[
                           { required: true, message: "Please input position!" },
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="Your role in the company" />
                       </Form.Item>
                     </Col>
@@ -383,7 +392,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "start_date"]}
-                        label="Start Date">
+                        label="Start Date"
+                      >
                         <DatePicker
                           picker="month"
                           style={{ width: "100%" }}
@@ -395,7 +405,8 @@ const EducationExperienceStep = ({
                       <Form.Item
                         {...restField}
                         name={[name, "end_date"]}
-                        label="End Date">
+                        label="End Date"
+                      >
                         <DatePicker
                           picker="month"
                           style={{ width: "100%" }}
@@ -413,7 +424,8 @@ const EducationExperienceStep = ({
                         {...restField}
                         name={[name, "current"]}
                         label="Current Job"
-                        valuePropName="checked">
+                        valuePropName="checked"
+                      >
                         <div style={{ paddingTop: "8px" }}>
                           <input
                             type="checkbox"
@@ -443,7 +455,8 @@ const EducationExperienceStep = ({
                   <Form.Item
                     {...restField}
                     name={[name, "description"]}
-                    label="Description">
+                    label="Description"
+                  >
                     <TextArea
                       rows={3}
                       placeholder="Describe your responsibilities and achievements"
@@ -457,7 +470,8 @@ const EducationExperienceStep = ({
                   type="dashed"
                   onClick={() => add()}
                   block
-                  icon={<PlusOutlined />}>
+                  icon={<PlusOutlined />}
+                >
                   Add Work Experience
                 </Button>
               </Form.Item>

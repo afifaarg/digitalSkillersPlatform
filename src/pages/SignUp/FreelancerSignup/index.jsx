@@ -17,16 +17,16 @@ import RateAvailabilityStep from "./components/RateAvailabilityStep";
 // import ReferencesStep from "./components/ReferencesStep";
 import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { signUpFreelancerAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { useNavigate } from "react-router-dom";
-
+import dayjs from "dayjs";
+import { selectSignUpFreelancer } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 const { Step } = Steps;
 const { Title, Text } = Typography;
 
 const FreelancerSignup = () => {
   const [current, setCurrent] = useState(0);
-  const [loading, setLoading] = useState(false);
   const [formValues, setFormValues] = useState({});
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState(""); // 'success' or 'error'
@@ -35,6 +35,7 @@ const FreelancerSignup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const { isError, loading, success } = useSelector(selectSignUpFreelancer);
   const initialValues = {
     // Personal Info
     firstName: "",
@@ -133,35 +134,49 @@ const FreelancerSignup = () => {
   };
 
   const onFinish = async () => {
-    try {
-      await form.validateFields();
-      const finalValues = form.getFieldsValue(true);
+    await form.validateFields();
+    const finalValues = form.getFieldsValue(true);
 
-      console.log("Submitting form data:", {
-        ...formValues,
-        ...finalValues,
-        portfolioFiles,
-      });
+    const formattedValues = {
+      ...finalValues,
+      education: finalValues.education?.map((edu) => ({
+        ...edu,
+        start_date: edu.start_date
+          ? dayjs(edu.start_date).format("YYYY-MM-DD")
+          : null,
+        end_date: edu.end_date
+          ? dayjs(edu.end_date).format("YYYY-MM-DD")
+          : null,
+      })),
+      certifications: finalValues.certifications?.map((cert) => ({
+        ...cert,
+        issue_date: cert.issue_date
+          ? dayjs(cert.issue_date).format("YYYY-MM-DD")
+          : null,
+      })),
+      workExperience: finalValues.workExperience?.map((work) => ({
+        ...work,
+        start_date: work.start_date
+          ? dayjs(work.start_date).format("YYYY-MM-DD")
+          : null,
+        end_date: work.end_date
+          ? dayjs(work.end_date).format("YYYY-MM-DD")
+          : null,
+      })),
+    };
 
-      setLoading(true);
-      dispatch(
-        signUpFreelancerAsync(
-          {
-            ...formValues,
-            ...finalValues,
-            portfolioFiles,
-          },
-          handleResponseSignUp
-        )
-      );
-    } catch (error) {
-      console.error("Validation failed:", error);
-      showModal("error", "Please complete all required fields correctly");
-    }
+    dispatch(
+      signUpFreelancerAsync(
+        {
+          ...formValues,
+          ...formattedValues, // Use formatted values instead of finalValues
+          portfolioFiles,
+        },
+        handleResponseSignUp
+      )
+    );
   };
-
   const handleResponseSignUp = (isError) => {
-    setLoading(false);
     if (isError) {
       showModal("error", "Registration failed. Please check your information.");
     } else {
@@ -288,7 +303,8 @@ const FreelancerSignup = () => {
           preserve={false}
           initialValues={{ ...initialValues, ...formValues }}
           onFieldsChange={handleFormChange}
-          onValuesChange={onValuesChange}>
+          onValuesChange={onValuesChange}
+        >
           {steps[current].content}
 
           <ProgressControls
@@ -310,7 +326,8 @@ const FreelancerSignup = () => {
           }
           okText={modalType === "success" ? "Go to Login" : "Try Again"}
           closable={false}
-          maskClosable={false}>
+          maskClosable={false}
+        >
           <div style={{ textAlign: "center", padding: "20px 0" }}>
             {modalType === "success" ? (
               <CheckCircleOutlined

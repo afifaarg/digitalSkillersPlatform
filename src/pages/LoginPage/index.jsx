@@ -16,8 +16,9 @@ import {
   Select,
 } from "antd";
 import { useNavigate, Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { signInAuthAsync } from "../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { selectSignInAuth } from "../../store/features/gestionUtilisateurs/gestionUsersSlice";
 
 const { Option } = Select;
 
@@ -33,9 +34,14 @@ const LoginPage = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState(""); // 'success' or 'error'
   const [modalMessage, setModalMessage] = useState("");
-  const handleResponse = (isError) => {
+  const { data: authData, loading, isError } = useSelector(selectSignInAuth);
+  const handleResponse = (isError, error) => {
+    console.log(error);
     if (isError) {
-      showModal("error", "Login failed. Please check your information.");
+      showModal(
+        "error",
+        error || "Login failed. Please check your information."
+      );
     } else {
       showModal(
         "success",
@@ -53,7 +59,17 @@ const LoginPage = () => {
   const handleModalOk = () => {
     setModalVisible(false);
     if (modalType === "success") {
-      navigate("/pricing");
+      if (authData.role === "FREELANCER") {
+        localStorage.setItem("accessToken", authData?.access);
+        localStorage.setItem("refreshToken", authData?.refresh);
+        localStorage.setItem("user_id", authData?.user_id);
+        localStorage.setItem("role", authData?.role);
+        navigate("/profile");
+      } else if (authData.role === "EMPLOYER" || authData.role === "CLIENT") {
+        navigate("/employer/dashboard");
+      } else {
+        navigate("/dashboard");
+      }
     }
   };
   const onFinish = (values) => {
@@ -62,27 +78,6 @@ const LoginPage = () => {
       password: values["password"],
     };
     dispatch(signInAuthAsync(payload, handleResponse));
-    // if (values.userType === "serviceSeeker") {
-    //   const user = {
-    //     id: 1,
-    //     name: "John Doe",
-    //     email: "john@example.com",
-    //     role: "employer",
-    //     token: "fake-jwt-token",
-    //   };
-    //   localStorage.setItem("user", JSON.stringify(user));
-    //   navigate("/pricing");
-    // } else if (values.userType === "freelancer") {
-    //   const user = {
-    //     id: 2,
-    //     name: "Jane Smith",
-    //     email: "jane@gmail.com",
-    //     role: "freelancer",
-    //     token: "fake-jwt-token-freelancer",
-    //   };
-    //   localStorage.setItem("user", JSON.stringify(user));
-    //   navigate("/profile");
-    // }
   };
 
   const handleForgotPassword = () => {
@@ -214,6 +209,7 @@ const LoginPage = () => {
                 htmlType="submit"
                 size="large"
                 block
+                loading={loading}
                 style={{ backgroundColor: "#004792", borderColor: "#004792" }}
                 disabled={fieldsDisabled}
               >

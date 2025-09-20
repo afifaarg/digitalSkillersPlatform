@@ -1,4 +1,5 @@
 import {
+  logoutService,
   signInService,
   signUpEmployeurService,
   signUpFreelancerService,
@@ -13,6 +14,9 @@ import {
   signInAuthPending,
   signInAuthFulfilled,
   signInAuthRejected,
+  logoutPending,
+  logoutFulfilled,
+  logoutRejected
 } from "./gestionUsersSlice";
 
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
@@ -49,7 +53,7 @@ export const signInAuthAsync = (params, handleResponse = false) => {
       console.log("error", error);
       dispatch(signInAuthRejected(error));
       if (handleResponse) {
-        handleResponse(true);
+        handleResponse(true, error?.response?.data?.detail);
       }
     }
   };
@@ -69,7 +73,26 @@ export const signUpFreelancerAsync = (params, handleResponse = false) => {
       console.log("error", error);
       dispatch(signUpFreelancerRejected(error));
       if (handleResponse) {
-        handleResponse(true);
+        handleResponse(true, error);
+      }
+    }
+  };
+};
+
+export const logoutAsync = (refreshToken, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(logoutPending());
+    try {
+      const response = await logoutService(refreshToken);
+      const data = await response.data;
+      dispatch(logoutFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(logoutRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error);
       }
     }
   };

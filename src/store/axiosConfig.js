@@ -4,6 +4,7 @@ import config from "../config/config";
 
 const lang = localStorage.getItem("i18nextLng");
 let userToken = localStorage.getItem("accessToken");
+let refreshToken = localStorage.getItem("refreshToken");
 
 const axiosInstance = axios.create({
   baseURL: config.api.API_ROOT_URL,
@@ -21,7 +22,8 @@ const axiosInstancePublic = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const accessToken = userToken || "";
+
+    const accessToken = refreshToken || "";
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }

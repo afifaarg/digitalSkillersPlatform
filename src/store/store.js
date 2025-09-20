@@ -3,7 +3,7 @@ import  userReducer  from './features/gestionUtilisateurs/gestionUsersSlice';
 import logger from "redux-logger";
 export const store = configureStore({
   reducer: {
-    utilisateur : userReducer
+    gestionUtilisateurs : userReducer
   },
   middleware: (getDefaultMiddleware) => {
     if (process.env.NODE_ENV === "production") {

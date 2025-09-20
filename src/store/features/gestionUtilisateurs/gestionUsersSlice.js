@@ -17,6 +17,11 @@ const initialState = {
     loading: false,
     success:false
   },
+  logout: {
+    isError: false,
+    loading: false,
+    success:false
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
@@ -69,6 +74,24 @@ export const gestionUtilisateursSlice = createSlice({
       state.signInAuth.isError = true;
       state.signInAuth.success = false;
     },
+
+    //logout slices
+    logoutPending: (state) => {
+      state.logout.loading = true;
+      state.logout.isError = false;
+      state.logout.success = false;
+    },
+    logoutFulfilled: (state, action) => {
+      state.signInAuth.data = "";
+      state.logout.loading = false;
+      state.logout.isError = false;
+      state.logout.success = true;
+    },
+    logoutRejected: (state, action) => {
+      state.logout.loading = false;
+      state.logout.isError = true;
+      state.logout.success = false;
+    },
   },
 });
 
@@ -84,6 +107,10 @@ export const {
   signInAuthPending,
   signInAuthFulfilled,
   signInAuthRejected,
+
+  logoutPending,
+  logoutFulfilled,
+  logoutRejected
 } = gestionUtilisateursSlice.actions;
 
 export const selectsignUpEmployeur = (state) =>
@@ -94,5 +121,8 @@ export const selectSignUpFreelancer = (state) =>
 
 export const selectSignInAuth = (state) =>
   state.gestionUtilisateurs.signInAuth;
+
+export const selectLogOut = (state) =>
+  state.gestionUtilisateurs.logout;
 
 export default gestionUtilisateursSlice.reducer;

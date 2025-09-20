@@ -1,5 +1,5 @@
 // components/Navbar.js
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   HomeOutlined,
   InfoCircleOutlined,
@@ -11,13 +11,22 @@ import {
   UserOutlined,
   DashboardOutlined,
   LogoutOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
-import { NavLink } from "react-router-dom";
-import { Button, Dropdown, Space, Menu } from "antd";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Button, Dropdown, Space, Menu, message } from "antd";
+import useToken from "../customHooks/useToken";
+import { logoutService } from "../store/services/gestionUsersServices";
+import { useDispatch, useSelector } from "react-redux";
+import { logoutAsync } from "../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { selectLogOut } from "../store/features/gestionUtilisateurs/gestionUsersSlice";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeItem, setActiveItem] = useState("home");
+  const navigate = useNavigate();
+  const { isAuthenticated, getUserRole, refreshToken, accessToken, authData } =
+    useToken();
 
   const navItems = [
     { key: "home", label: "Home", href: "/", icon: <HomeOutlined /> },
@@ -51,8 +60,6 @@ const Navbar = () => {
     setMobileMenuOpen(false);
   };
 
-  const authenticatedUser = localStorage.getItem("user");
-
   const signUpMenu = (
     <Menu>
       <Menu.Item key="0">
@@ -63,30 +70,61 @@ const Navbar = () => {
       </Menu.Item>
     </Menu>
   );
-  console.log(
-    "Authenticated User:",
-    authenticatedUser && authenticatedUser.role
-  );
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.location.href = "/login"; // Redirect to login page after logout
-  };
-  const menu = (
-    <Menu>
+
+  const getUserMenu = () => {
+    const userRole = getUserRole();
+    const menuItems = [];
+
+    // Common menu items
+    menuItems.push(
       <Menu.Item key="profile" icon={<UserOutlined />}>
         <NavLink to="/profile">Profile</NavLink>
       </Menu.Item>
-      <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
-        <NavLink to="/dashboard">Dashboard</NavLink>
-      </Menu.Item>
-      <Menu.Divider />
-      <Menu.Item key="logout" icon={<LogoutOutlined />}>
-        <Button type="text" onClick={handleLogout}>
-          Logout
+    );
+
+    // Role-specific dashboard
+    if (userRole === "FREELANCER") {
+      menuItems.push(
+        <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
+          <NavLink to="/dashboard">Dashboard</NavLink>
+        </Menu.Item>
+      );
+    } else if (userRole === "EMPLOYER") {
+      menuItems.push(
+        <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
+          <NavLink to="/employer/dashboard">Dashboard</NavLink>
+        </Menu.Item>
+      );
+    }
+
+    // Divider and logout
+    menuItems.push(<Menu.Divider key="divider" />);
+    menuItems.push(
+      <Menu.Item
+        key="logout"
+        icon={logoutLoading ? <LoadingOutlined /> : <LogoutOutlined />}
+        disabled={logoutLoading}
+      >
+        <Button type="text" onClick={handleLogout} loading={logoutLoading}>
+          {logoutLoading ? "Logging out..." : "Logout"}
         </Button>
       </Menu.Item>
-    </Menu>
-  );
+    );
+
+    return <Menu>{menuItems}</Menu>;
+  };
+
+  // Get user display name or email from auth data
+  const getUserDisplayName = () => {
+    if (authData?.user?.username) {
+      return authData.user.username;
+    }
+    if (authData?.user?.email) {
+      return authData.user.email;
+    }
+    return "User";
+  };
+
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,7 +149,8 @@ const Navbar = () => {
                         activeItem === item.key
                           ? " text-gray-600 border-b-2 border-primary"
                           : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                      }`}>
+                      }`}
+                    >
                       {item.label}
                     </span>
                   </a>
@@ -121,11 +160,15 @@ const Navbar = () => {
           </nav>
 
           {/* Auth Buttons - Desktop */}
-          {authenticatedUser ? (
-            <Dropdown overlay={menu} trigger={["click"]}>
+          {isAuthenticated() ? (
+            <Dropdown overlay={getUserMenu()} trigger={["click"]}>
               <Button style={{ padding: "0 16px", height: "40px" }}>
                 <Space>
                   <UserOutlined />
+                  <span className="hidden sm:inline">
+                    {getUserDisplayName()}
+                  </span>
+                  <DownOutlined />
                 </Space>
               </Button>
             </Dropdown>
@@ -134,7 +177,8 @@ const Navbar = () => {
               <Dropdown overlay={signUpMenu} trigger={["click"]}>
                 <Button
                   type="text"
-                  className="flex items-center text-gray-600 hover:text-primary">
+                  className="flex items-center text-gray-600 hover:text-primary"
+                >
                   Sign Up <DownOutlined className="ml-1" />
                 </Button>
               </Dropdown>
@@ -143,12 +187,14 @@ const Navbar = () => {
               </NavLink>
             </div>
           )}
+
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center">
             <button
               onClick={toggleMobileMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-expanded={mobileMenuOpen}>
+              aria-expanded={mobileMenuOpen}
+            >
               <span className="sr-only">Open main menu</span>
               <MenuOutlined className="h-6 w-6" />
             </button>
@@ -160,32 +206,72 @@ const Navbar = () => {
       <div className={`md:hidden ${mobileMenuOpen ? "block" : "hidden"}`}>
         <div className="pt-2 pb-4 px-2 space-y-1 bg-white shadow-lg">
           {navItems.map((item) => (
-            <NavLink
+            <a
               key={item.key}
-              to={item.href}
+              href={item.href}
               onClick={() => handleItemClick(item.key)}
-              className={({ isActive }) =>
-                `block pl-3 pr-4 py-2 text-base font-medium rounded-md transition-colors duration-200 ${
-                  isActive
-                    ? "bg-blue-50 text-black border-l-4 border-primary"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                }`
-              }>
+              className={`block pl-3 pr-4 py-2 text-base font-medium rounded-md transition-colors duration-200 ${
+                activeItem === item.key
+                  ? "bg-blue-50 text-black border-l-4 border-primary"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-primary"
+              }`}
+            >
               {item.label}
-            </NavLink>
+            </a>
           ))}
+
+          {/* Mobile Auth Buttons */}
           <div className="pt-4 border-t border-gray-200">
             <div className="flex flex-col px-2 space-y-2">
-              <Dropdown overlay={signUpMenu} trigger={["click"]}>
-                <Button type="text" className="w-full text-center">
-                  Sign Up <DownOutlined className="ml-1" />
-                </Button>
-              </Dropdown>
-              <NavLink to="/login">
-                <Button type="primary" className="w-full">
-                  Login
-                </Button>
-              </NavLink>
+              {isAuthenticated() ? (
+                <>
+                  <NavLink to="/profile">
+                    <Button type="text" className="w-full text-left">
+                      <UserOutlined className="mr-2" />
+                      Profile
+                    </Button>
+                  </NavLink>
+                  {getUserRole() === "FREELANCER" ? (
+                    <NavLink to="/dashboard">
+                      <Button type="text" className="w-full text-left">
+                        <DashboardOutlined className="mr-2" />
+                        Dashboard
+                      </Button>
+                    </NavLink>
+                  ) : (
+                    <NavLink to="/employer/dashboard">
+                      <Button type="text" className="w-full text-left">
+                        <DashboardOutlined className="mr-2" />
+                        Dashboard
+                      </Button>
+                    </NavLink>
+                  )}
+                  <Button
+                    type="text"
+                    className="w-full text-left"
+                    onClick={handleLogout}
+                    loading={logoutLoading}
+                    icon={
+                      logoutLoading ? <LoadingOutlined /> : <LogoutOutlined />
+                    }
+                  >
+                    {logoutLoading ? "Logging out..." : "Logout"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Dropdown overlay={signUpMenu} trigger={["click"]}>
+                    <Button type="text" className="w-full text-center">
+                      Sign Up <DownOutlined className="ml-1" />
+                    </Button>
+                  </Dropdown>
+                  <NavLink to="/login">
+                    <Button type="primary" className="w-full">
+                      Login
+                    </Button>
+                  </NavLink>
+                </>
+              )}
             </div>
           </div>
         </div>

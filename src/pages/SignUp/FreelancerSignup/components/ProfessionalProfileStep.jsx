@@ -274,12 +274,8 @@ const ProfessionalProfileStep = ({
           label="Professional Summary"
           rules={[
             {
-              required: true,
+              required: false,
               message: "Please write a professional summary!",
-            },
-            {
-              min: 50,
-              message: "Summary should be at least 50 characters long!",
             },
           ]}
         >

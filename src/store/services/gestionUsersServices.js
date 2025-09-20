@@ -1,7 +1,8 @@
 import {
   signupEmployeurUrl,
   signUpFreelancerUrl,
-  signInUrl
+  signInUrl,
+  logoutUrl
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -21,3 +22,9 @@ export const signInService = (parametres) => {
     ...parametres,
   });
 }
+
+export const logoutService = (refreshToken) => {
+  return axiosInstance.post(logoutUrl, {
+    refresh_token: refreshToken 
+  })}
+
