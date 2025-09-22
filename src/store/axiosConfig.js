@@ -22,10 +22,9 @@ const axiosInstancePublic = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-
-    const accessToken = refreshToken || "";
+    const accessToken = userToken || "";
     if (accessToken) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
+      config.headers.Authorization = ``;
     }
     return config;
   },

@@ -303,8 +303,7 @@ const FreelancerSignup = () => {
           preserve={false}
           initialValues={{ ...initialValues, ...formValues }}
           onFieldsChange={handleFormChange}
-          onValuesChange={onValuesChange}
-        >
+          onValuesChange={onValuesChange}>
           {steps[current].content}
 
           <ProgressControls
@@ -326,8 +325,7 @@ const FreelancerSignup = () => {
           }
           okText={modalType === "success" ? "Go to Login" : "Try Again"}
           closable={false}
-          maskClosable={false}
-        >
+          maskClosable={false}>
           <div style={{ textAlign: "center", padding: "20px 0" }}>
             {modalType === "success" ? (
               <CheckCircleOutlined

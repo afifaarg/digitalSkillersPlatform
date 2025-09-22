@@ -11,16 +11,28 @@ const initialState = {
     isError: false,
     loading: false,
   },
+  profileFreelancer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  updateProfileFreelancer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
   signInAuth: {
     data: null,
     isError: false,
     loading: false,
-    success:false
+    success: false,
   },
   logout: {
     isError: false,
     loading: false,
-    success:false
+    success: false,
   },
 };
 
@@ -92,6 +104,43 @@ export const gestionUtilisateursSlice = createSlice({
       state.logout.isError = true;
       state.logout.success = false;
     },
+
+    // Freelancer profile
+    profileFreelancerPending: (state) => {
+      state.profileFreelancer.loading = true;
+      state.profileFreelancer.isError = false;
+      state.profileFreelancer.success = false;
+    },
+    profileFreelancerFulfilled: (state, action) => {
+      state.profileFreelancer.data = action.payload;
+      state.profileFreelancer.loading = false;
+      state.profileFreelancer.isError = false;
+      state.profileFreelancer.success = true;
+    },
+    profileFreelancerRejected: (state, action) => {
+      state.profileFreelancer.data = "";
+      state.profileFreelancer.loading = false;
+      state.profileFreelancer.isError = true;
+      state.profileFreelancer.success = false;
+    },
+    // Freelancer profile
+    updateProfileFreelancerPending: (state) => {
+      state.updateProfileFreelancer.loading = true;
+      state.updateProfileFreelancer.isError = false;
+      state.updateProfileFreelancer.success = false;
+    },
+    updateProfileFreelancerFulfilled: (state, action) => {
+      state.updateProfileFreelancer.data = action.payload;
+      state.updateProfileFreelancer.loading = false;
+      state.updateProfileFreelancer.isError = false;
+      state.updateProfileFreelancer.success = true;
+    },
+    updateProfileFreelancerRejected: (state, action) => {
+      state.updateProfileFreelancer.data = "";
+      state.updateProfileFreelancer.loading = false;
+      state.updateProfileFreelancer.isError = true;
+      state.updateProfileFreelancer.success = false;
+    },
   },
 });
 
@@ -110,7 +159,15 @@ export const {
 
   logoutPending,
   logoutFulfilled,
-  logoutRejected
+  logoutRejected,
+
+  profileFreelancerPending,
+  profileFreelancerFulfilled,
+  profileFreelancerRejected,
+
+  updateProfileFreelancerPending,
+  updateProfileFreelancerFulfilled,
+  updateProfileFreelancerRejected,
 } = gestionUtilisateursSlice.actions;
 
 export const selectsignUpEmployeur = (state) =>
@@ -119,10 +176,14 @@ export const selectsignUpEmployeur = (state) =>
 export const selectSignUpFreelancer = (state) =>
   state.gestionUtilisateurs.signUpFreelancer;
 
-export const selectSignInAuth = (state) =>
-  state.gestionUtilisateurs.signInAuth;
+export const selectFreelancerProfile = (state) =>
+  state.gestionUtilisateurs.profileFreelancer;
 
-export const selectLogOut = (state) =>
-  state.gestionUtilisateurs.logout;
+export const selectUpdateFreelancerProfile = (state) =>
+  state.gestionUtilisateurs.updateProfileFreelancer;
+
+export const selectSignInAuth = (state) => state.gestionUtilisateurs.signInAuth;
+
+export const selectLogOut = (state) => state.gestionUtilisateurs.logout;
 
 export default gestionUtilisateursSlice.reducer;

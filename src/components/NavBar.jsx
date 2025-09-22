@@ -27,7 +27,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { isAuthenticated, getUserRole, refreshToken, accessToken, authData } =
     useToken();
-
+  const { isError, loading: logoutLoading } = useSelector(selectLogOut);
   const navItems = [
     { key: "home", label: "Home", href: "/", icon: <HomeOutlined /> },
     {
@@ -103,9 +103,12 @@ const Navbar = () => {
       <Menu.Item
         key="logout"
         icon={logoutLoading ? <LoadingOutlined /> : <LogoutOutlined />}
-        disabled={logoutLoading}
-      >
-        <Button type="text" onClick={handleLogout} loading={logoutLoading}>
+        disabled={logoutLoading}>
+        <Button
+          type="text"
+          className="w-full text-left"
+          onClick={handleLogout}
+          loading={logoutLoading}>
           {logoutLoading ? "Logging out..." : "Logout"}
         </Button>
       </Menu.Item>
@@ -125,6 +128,23 @@ const Navbar = () => {
     return "User";
   };
 
+  const dispatch = useDispatch();
+  const handleLogout = () => {
+    dispatch(logoutAsync(refreshToken, handleResponse));
+  };
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      console.error("Logout error:", error);
+      alert("Failed to logout. Please try again.");
+    } else {
+      localStorage.removeItem("user_id");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("role");
+      navigate("/login");
+      window.location.reload();
+    }
+  };
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -149,8 +169,7 @@ const Navbar = () => {
                         activeItem === item.key
                           ? " text-gray-600 border-b-2 border-primary"
                           : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                      }`}
-                    >
+                      }`}>
                       {item.label}
                     </span>
                   </a>
@@ -177,8 +196,7 @@ const Navbar = () => {
               <Dropdown overlay={signUpMenu} trigger={["click"]}>
                 <Button
                   type="text"
-                  className="flex items-center text-gray-600 hover:text-primary"
-                >
+                  className="flex items-center text-gray-600 hover:text-primary">
                   Sign Up <DownOutlined className="ml-1" />
                 </Button>
               </Dropdown>
@@ -193,8 +211,7 @@ const Navbar = () => {
             <button
               onClick={toggleMobileMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              aria-expanded={mobileMenuOpen}
-            >
+              aria-expanded={mobileMenuOpen}>
               <span className="sr-only">Open main menu</span>
               <MenuOutlined className="h-6 w-6" />
             </button>
@@ -214,8 +231,7 @@ const Navbar = () => {
                 activeItem === item.key
                   ? "bg-blue-50 text-black border-l-4 border-primary"
                   : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-              }`}
-            >
+              }`}>
               {item.label}
             </a>
           ))}
@@ -250,11 +266,7 @@ const Navbar = () => {
                     type="text"
                     className="w-full text-left"
                     onClick={handleLogout}
-                    loading={logoutLoading}
-                    icon={
-                      logoutLoading ? <LoadingOutlined /> : <LogoutOutlined />
-                    }
-                  >
+                    loading={logoutLoading}>
                     {logoutLoading ? "Logging out..." : "Logout"}
                   </Button>
                 </>

@@ -1,17 +1,19 @@
-import { useSelector } from 'react-redux';
-import { selectSignInAuth } from '../store/features/gestionUtilisateurs/gestionUsersSlice';
+import { useSelector } from "react-redux";
+import { selectSignInAuth } from "../store/features/gestionUtilisateurs/gestionUsersSlice";
 
 const useToken = () => {
-  const {data:authData} = useSelector(selectSignInAuth);
-  
+  const authData = {
+    access: localStorage.getItem("accessToken"),
+    refresh: localStorage.getItem("refreshToken"),
+  };
   const getAuthHeaders = () => {
     if (!authData?.access) {
       return {};
     }
-    
+
     return {
-      'Authorization': `Bearer ${authData.access}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authData.access}`,
+      "Content-Type": "application/json",
     };
   };
 
@@ -19,37 +21,44 @@ const useToken = () => {
     if (!authData?.refresh) {
       return {};
     }
-    
+
     return {
-      'Authorization': `Bearer ${authData.refresh}`,
-      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authData.refresh}`,
+      "Content-Type": "application/json",
     };
   };
 
   const isAuthenticated = () => {
-    return authData?.access;
+    return localStorage.getItem("accessToken");
   };
 
   const getUserRole = () => {
-    return authData?.role || null;
-  };
-
-  const isFreelancer = () => {
-    return authData?.role === 'FREELANCER';
+    try {
+      if (authData?.access) {
+        const payload = JSON.parse(atob(authData.access.split(".")[1]));
+        return payload.role || null;
+      }
+    } catch (error) {
+      console.error("Error decoding token:", error);
+    }
+    return null;
   };
 
   const getUserId = () => {
     try {
       if (authData?.access) {
-        const payload = JSON.parse(atob(authData.access.split('.')[1]));
-        return payload.user_id || null;
+        const payload = JSON.parse(atob(authData.access.split(".")[1]));
+        return payload.id || null;
       }
     } catch (error) {
-      console.error('Error decoding token:', error);
+      console.error("Error decoding token:", error);
     }
     return null;
   };
 
+  const getIdUser = () => {
+    return localStorage.getItem("Userid") || "";
+  };
   return {
     accessToken: authData?.access || null,
     refreshToken: authData?.refresh || null,
@@ -57,9 +66,9 @@ const useToken = () => {
     authData,
     getAuthHeaders,
     getRefreshHeaders,
+    getIdUser,
     isAuthenticated,
     getUserRole,
-    isFreelancer,
     getUserId,
   };
 };
