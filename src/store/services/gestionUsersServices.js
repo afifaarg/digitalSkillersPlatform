@@ -4,7 +4,7 @@ import {
   signInUrl,
   logoutUrl,
   profileFreelancerUrl,
-  updatePprofileFreelancerUrl,
+  updateProfileFreelancerUrl,
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -25,7 +25,7 @@ export const profileFreelancerService = (freelancerId) => {
 };
 
 export const updateProfileFreelancerService = (freelancerId) => {
-  return axiosInstance.post(updatePprofileFreelancerUrl, {
+  return axiosInstance.post(updateProfileFreelancerUrl, {
     ...parametres,
   });
 };

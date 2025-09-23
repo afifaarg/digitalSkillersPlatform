@@ -5,13 +5,11 @@ import LoginPage from "./pages/LoginPage";
 import PageAccueil from "./pages/PageAccueil";
 import PrivateRoute from "./components/PrivateRoute";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
-import FreelancerProfile from "./pages/FreelancerProfile";
-
-
 import Dashboard from "./pages/EmployeurProfile/Dashboard";
 import OffersPage from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OffersPage";
 import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
+import FreelancerProfile from "./pages/FreelancerProfile/Profile";
 
 export const publicRoutes = [
   {
@@ -33,7 +31,7 @@ export const publicRoutes = [
     name: "Login",
     path: "login",
     element: <LoginPage />,
-  }
+  },
 ];
 
 export const freelancerRoutes = [
@@ -41,7 +39,7 @@ export const freelancerRoutes = [
     name: "profile",
     path: "profile",
     element: <PrivateRoute element={<FreelancerProfile />} role="freelancer" />,
-  }
+  },
 ];
 
 export const employerDashboardRoutes = [
@@ -72,8 +70,7 @@ export const employerDashboardRoutes = [
             path: ":id",
             element: <DetailsOffre />,
           },
-         
-        ]
+        ],
       },
       {
         path: "candidates",
@@ -82,16 +79,16 @@ export const employerDashboardRoutes = [
       {
         path: "settings",
         element: <h1>settings</h1>,
-      }
-    ]
-  }
+      },
+    ],
+  },
 ];
 
 // Combine all routes for the Router provider
 export const routes = [
   ...publicRoutes,
   ...freelancerRoutes,
-  ...employerDashboardRoutes
+  ...employerDashboardRoutes,
 ];
 
 export default routes;

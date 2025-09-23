@@ -12,7 +12,6 @@ import FreelancerSignup from "./pages/SignUp/FreelancerSignup";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/EmployeurProfile/Dashboard";
 import CreateOfferForm from "./pages/EmployeurProfile/gestionOffres/CreateOffre/CreateOfferForm";
-import FreelancerProfile from "./pages/FreelancerProfile";
 import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
@@ -21,6 +20,7 @@ import MesOffres from "./pages/FreelancerProfile/GestionOffres/MesOffres";
 import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsOffreFreelancer";
 import FreelancerDashboard from "./pages/FreelancerProfile/FreelancerDashboard";
 import FreelancerLayout from "./layout/FreelancerLayout/FreelancerLayout";
+import FreelancerProfile from "./pages/FreelancerProfile/Profile";
 
 function App() {
   return (
@@ -29,7 +29,8 @@ function App() {
         token: {
           colorPrimary: "#004792",
         },
-      }}>
+      }}
+    >
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
