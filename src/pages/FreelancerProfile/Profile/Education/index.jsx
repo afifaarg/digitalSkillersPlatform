@@ -16,6 +16,9 @@ import {
 } from "../../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import ResultModal from "../../../../components/ResultModal";
 import EducationFormModal from "./components/EducationFormModal";
+import dayjs from "dayjs";
+import { formatDateOnly } from "../../../../global/Utils/helperFunctions";
+import { profileFreelancerAsync } from "../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 
 const { Text } = Typography;
 const Education = () => {
@@ -31,12 +34,12 @@ const Education = () => {
     if (isError) {
       showModal(
         "error",
-        error || "Login failed. Please check your information."
+        error || "Error Occured Please check your information."
       );
     } else {
       showModal(
         "success",
-        "Login successful! You can now login with your credentials."
+        "Operation successful! You can now login with your credentials."
       );
     }
   };
@@ -45,12 +48,18 @@ const Education = () => {
     setModalMessage(message);
     setModalVisible(true);
   };
-
+  const closeModal = () => {
+    dispatch(profileFreelancerAsync(getIdUser()));
+  };
   const handleAdd = (values) => {
+    console.log(values);
+    console.log("date is ", formatDateOnly(values.end_date));
     const user_id = getIdUser();
     const payload = {
       freelancer: user_id,
       ...values,
+      start_date: formatDateOnly(values.start_date),
+      end_date: formatDateOnly(values.end_date),
     };
     dispatch(addEducationAsync(payload, handleResponse));
     setOpenEditModal(false);
@@ -62,6 +71,8 @@ const Education = () => {
       freelancer: user_id,
       id: currentEducation.id,
       ...values,
+      start_date: formatDateOnly(values.start_date),
+      end_date: formatDateOnly(values.end_date),
     };
     dispatch(updateEducationAsync(payload, handleResponse));
     setOpenEditModal(false);
@@ -84,12 +95,10 @@ const Education = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          onClick={() => openModal(null)}
-        >
+          onClick={() => openModal(null)}>
           Ajouter une formation
         </Button>
-      }
-    >
+      }>
       {profileData.educations?.length > 0 ? (
         <Row gutter={[16, 16]}>
           {profileData.educations.map((edu) => (
@@ -100,8 +109,7 @@ const Education = () => {
                 actions={[
                   <EditOutlined onClick={() => openModal(edu)} />,
                   <DeleteOutlined onClick={() => handleDelete(edu.id)} />,
-                ]}
-              >
+                ]}>
                 <Text strong>{edu.degree}</Text>
                 <br />
                 <Text>{edu.institution}</Text>
@@ -125,8 +133,7 @@ const Education = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => openModal(null)}
-            style={{ marginTop: 16 }}
-          >
+            style={{ marginTop: 16 }}>
             Ajouter votre première formation
           </Button>
         </div>
@@ -135,6 +142,7 @@ const Education = () => {
         <ResultModal
           modalVisible={modalVisible}
           modalMessage={modalMessage}
+          closeModal={closeModal}
           setModalVisible={setModalVisible}
           modalType={modalType}
         />

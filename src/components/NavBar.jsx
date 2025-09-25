@@ -152,9 +152,9 @@ const Navbar = () => {
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
             <NavLink to="/">
-              <span className="text-primary font-bold text-2xl">
+              {/* <span className="text-primary font-bold text-2xl">
                 DigitalSkillers
-              </span>
+              </span> */}
             </NavLink>
           </div>
 

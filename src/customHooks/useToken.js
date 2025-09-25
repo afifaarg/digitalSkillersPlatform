@@ -12,7 +12,7 @@ const useToken = () => {
     }
 
     return {
-      Authorization: `Bearer ${authData.access}`,
+      Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
       "Content-Type": "application/json",
     };
   };
@@ -35,8 +35,9 @@ const useToken = () => {
   const getUserRole = () => {
     try {
       if (authData?.access) {
-        const payload = JSON.parse(atob(authData.access.split(".")[1]));
-        return payload.role || null;
+        const payload = localStorage.getItem("role");
+
+        return payload || null;
       }
     } catch (error) {
       console.error("Error decoding token:", error);
@@ -47,7 +48,9 @@ const useToken = () => {
   const getUserId = () => {
     try {
       if (authData?.access) {
-        const payload = JSON.parse(atob(authData.access.split(".")[1]));
+        const payload = JSON.parse(
+          atob(localStorage.getItem("accessToken").split(".")[1])
+        );
         return payload.id || null;
       }
     } catch (error) {

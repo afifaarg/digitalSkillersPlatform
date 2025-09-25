@@ -50,6 +50,8 @@ import CertificationEditModal from "./Modals/CertificationEditModal";
 import ProfileEditModal from "./Modals/ProfileEditModal";
 import Education from "./Education";
 import useToken from "../../../customHooks/useToken";
+import Experience from "./Experience";
+import Certifications from "./Certifications";
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -188,8 +190,7 @@ const FreelancerProfile = () => {
           justifyContent: "center",
           alignItems: "center",
           height: "50vh",
-        }}
-      >
+        }}>
         <Spin size="large" />
       </div>
     );
@@ -213,24 +214,21 @@ const FreelancerProfile = () => {
           borderRadius: 12,
           border: "1px solid #f0f0f0",
         }}
-        bodyStyle={{ padding: "32px" }}
-      >
+        bodyStyle={{ padding: "32px" }}>
         <Row gutter={[32, 32]} align="middle">
           <Col xs={24} sm={8} style={{ textAlign: "center" }}>
             <Badge
               count={
                 <EditOutlined style={{ color: "#fff", fontSize: "12px" }} />
               }
-              offset={[-10, 10]}
-            >
+              offset={[-10, 10]}>
               <Avatar
                 size={120}
                 icon={<UserOutlined />}
                 style={{
                   backgroundColor: "#1890ff",
                   fontSize: "48px",
-                }}
-              >
+                }}>
                 {profileData.username?.charAt(0).toUpperCase()}
               </Avatar>
             </Badge>
@@ -241,8 +239,7 @@ const FreelancerProfile = () => {
                   display: "block",
                   marginTop: 8,
                   color: "rgba(0,0,0,0.45)",
-                }}
-              >
+                }}>
                 12 avis clients
               </Text>
             </div>
@@ -255,8 +252,7 @@ const FreelancerProfile = () => {
                 justifyContent: "space-between",
                 alignItems: "flex-start",
                 marginBottom: 16,
-              }}
-            >
+              }}>
               <div>
                 <Title level={2} style={{ marginBottom: 8 }}>
                   {profileData.username}
@@ -270,8 +266,7 @@ const FreelancerProfile = () => {
                 type="primary"
                 icon={<EditOutlined />}
                 onClick={() => openModal("profile")}
-                style={{ borderRadius: 6 }}
-              >
+                style={{ borderRadius: 6 }}>
                 Modifier le profil
               </Button>
             </div>
@@ -304,8 +299,7 @@ const FreelancerProfile = () => {
               Aperçu
             </span>
           }
-          key="overview"
-        >
+          key="overview">
           <Row gutter={[24, 24]}>
             {/* Skills Section */}
             <Col xs={24} lg={12}>
@@ -318,15 +312,13 @@ const FreelancerProfile = () => {
                     onClick={() => openModal("profile")}
                   />
                 }
-                style={{ borderRadius: 8 }}
-              >
+                style={{ borderRadius: 8 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {profileData.skills?.map((skill, index) => (
                     <Tag
                       key={index}
                       color="blue"
-                      style={{ padding: "4px 12px", borderRadius: 16 }}
-                    >
+                      style={{ padding: "4px 12px", borderRadius: 16 }}>
                       {skill}
                     </Tag>
                   ))}
@@ -344,8 +336,7 @@ const FreelancerProfile = () => {
                         display: "flex",
                         justifyContent: "space-between",
                         marginBottom: 4,
-                      }}
-                    >
+                      }}>
                       <Text strong style={{ textTransform: "capitalize" }}>
                         {lang}
                       </Text>
@@ -377,8 +368,7 @@ const FreelancerProfile = () => {
                       <Tag
                         key={project}
                         color="orange"
-                        style={{ marginTop: 8 }}
-                      >
+                        style={{ marginTop: 8 }}>
                         {project}
                       </Tag>
                     ))}
@@ -396,82 +386,8 @@ const FreelancerProfile = () => {
               Expérience
             </span>
           }
-          key="experience"
-        >
-          <Card
-            title="Expérience Professionnelle"
-            extra={
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => openModal("experience")}
-              >
-                Ajouter une expérience
-              </Button>
-            }
-            style={{ borderRadius: 8 }}
-          >
-            {profileData.work_experiences?.length > 0 ? (
-              <Timeline>
-                {profileData.work_experiences.map((exp) => (
-                  <Timeline.Item
-                    key={exp.id}
-                    dot={<FolderOutlined style={{ color: "#1890ff" }} />}
-                  >
-                    <Card
-                      size="small"
-                      style={{
-                        marginBottom: 16,
-                        borderLeft: "3px solid #1890ff",
-                      }}
-                      actions={[
-                        <EditOutlined
-                          onClick={() => openModal("experience", exp)}
-                        />,
-                        <DeleteOutlined
-                          onClick={() =>
-                            handleDelete("work_experiences", exp.id)
-                          }
-                        />,
-                      ]}
-                    >
-                      <Text strong style={{ fontSize: 16 }}>
-                        {exp.position}
-                      </Text>
-                      <br />
-                      <Text type="secondary">{exp.company}</Text>
-                      <br />
-                      <Text type="secondary">
-                        <CalendarOutlined />{" "}
-                        {new Date(exp.start_date).toLocaleDateString()} -{" "}
-                        {new Date(exp.end_date).toLocaleDateString()}
-                      </Text>
-                      {exp.description && (
-                        <Paragraph style={{ marginTop: 8 }}>
-                          {exp.description}
-                        </Paragraph>
-                      )}
-                    </Card>
-                  </Timeline.Item>
-                ))}
-              </Timeline>
-            ) : (
-              <div style={{ textAlign: "center", padding: "40px" }}>
-                <Text type="secondary">
-                  Aucune expérience professionnelle ajoutée
-                </Text>
-                <br />
-                <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={() => openModal("experience")}
-                  style={{ marginTop: 16 }}
-                >
-                  Ajouter votre première expérience
-                </Button>
-              </div>
-            )}
-          </Card>
+          key="experience">
+          <Experience />
         </TabPane>
 
         <TabPane
@@ -481,8 +397,7 @@ const FreelancerProfile = () => {
               Formation
             </span>
           }
-          key="education"
-        >
+          key="education">
           <Education />
         </TabPane>
 
@@ -493,74 +408,8 @@ const FreelancerProfile = () => {
               Certifications
             </span>
           }
-          key="certifications"
-        >
-          <Card
-            title="Certifications"
-            extra={
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => openModal("certification")}
-              >
-                Ajouter une certification
-              </Button>
-            }
-            style={{ borderRadius: 8 }}
-          >
-            {profileData.certifications?.length > 0 ? (
-              <Row gutter={[16, 16]}>
-                {profileData.certifications.map((cert) => (
-                  <Col xs={24} sm={12} lg={8} key={cert.id}>
-                    <Card
-                      size="small"
-                      style={{ textAlign: "center" }}
-                      actions={[
-                        <EditOutlined
-                          onClick={() => openModal("certification", cert)}
-                        />,
-                        <DeleteOutlined
-                          onClick={() =>
-                            handleDelete("certifications", cert.id)
-                          }
-                        />,
-                      ]}
-                    >
-                      <SafetyCertificateOutlined
-                        style={{
-                          fontSize: "32px",
-                          color: "#1890ff",
-                          marginBottom: 16,
-                        }}
-                      />
-                      <br />
-                      <Text strong>{cert.name}</Text>
-                      <br />
-                      <Text type="secondary">{cert.issuing_organization}</Text>
-                      <br />
-                      <Text type="secondary">
-                        <CalendarOutlined />{" "}
-                        {new Date(cert.issue_date).toLocaleDateString()}
-                      </Text>
-                    </Card>
-                  </Col>
-                ))}
-              </Row>
-            ) : (
-              <div style={{ textAlign: "center", padding: "40px" }}>
-                <Text type="secondary">Aucune certification ajoutée</Text>
-                <br />
-                <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={() => openModal("certification")}
-                  style={{ marginTop: 16 }}
-                >
-                  Ajouter votre première certification
-                </Button>
-              </div>
-            )}
-          </Card>
+          key="certifications">
+          <Certifications />
         </TabPane>
       </Tabs>
 

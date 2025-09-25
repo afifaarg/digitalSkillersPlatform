@@ -1,7 +1,4 @@
 export const formatDateOnly = (date) => {
-    console.log(date)
-
-  // if it's a dayjs object
   if (date.format) {
     return date.format("YYYY-MM-DD");
   }
@@ -12,4 +9,3 @@ export const formatDateOnly = (date) => {
 
   return null;
 };
-

@@ -1,7 +1,9 @@
-import { FREELANCER_CERTIFICATION_URL, FREELANCER_EDUCATION_URL, FREELANCER_EXPERIENCE_URL } from "../appUrls/gestionUsersUrls";
+import {
+  FREELANCER_CERTIFICATION_URL,
+  FREELANCER_EDUCATION_URL,
+  FREELANCER_EXPERIENCE_URL,
+} from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
-
-
 
 // Education Services
 export const updateEducationService = (params) => {
@@ -17,7 +19,7 @@ export const deleteEducationService = (params) => {
 
 // Experience Services
 export const updateExperienceService = (params) => {
-  return axiosInstance.put(`${FREELANCER_EXPERIENCE_URL}${params.id}/`, params.data);
+  return axiosInstance.put(`${FREELANCER_EXPERIENCE_URL}${params.id}/`, params);
 };
 
 export const addExperienceService = (params) => {
@@ -30,7 +32,10 @@ export const deleteExperienceService = (params) => {
 
 // Certification Services
 export const updateCertificationService = (params) => {
-  return axiosInstance.put(`${FREELANCER_CERTIFICATION_URL}/${params.id}/`, params.data);
+  return axiosInstance.put(
+    `${FREELANCER_CERTIFICATION_URL}/${params.id}/`,
+    params.data
+  );
 };
 
 export const addCertificationService = (params) => {

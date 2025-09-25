@@ -6,21 +6,27 @@ import {
 const ResultModal = ({
   modalVisible,
   modalMessage,
+  closeModal,
   setModalVisible,
   modalType,
 }) => {
   return (
     <Modal
       open={modalVisible}
-      onOk={() => setModalVisible(false)}
-      onCancel={() => setModalVisible(false)}
+      onOk={() => {
+        closeModal();
+        setModalVisible(false);
+      }}
+      onCancel={() => {
+        closeModal();
+        setModalVisible(false);
+      }}
       cancelButtonProps={
         modalType === "success" ? { style: { display: "none" } } : {}
       }
       okText={modalType === "success" ? "OK" : "Try Again"}
       closable={false}
-      maskClosable={false}
-    >
+      maskClosable={false}>
       <div style={{ textAlign: "center", padding: "20px 0" }}>
         {modalType === "success" ? (
           <CheckCircleOutlined
