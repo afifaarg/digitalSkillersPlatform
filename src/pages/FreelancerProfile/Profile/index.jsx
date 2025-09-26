@@ -1,39 +1,27 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Avatar,
   Button,
   Card,
   Col,
-  Form,
-  Input,
-  Modal,
   Row,
-  Select,
   Space,
   Tag,
   Typography,
   Tabs,
-  List,
   Badge,
-  Tooltip,
   Spin,
-  Divider,
   Rate,
   Progress,
-  Timeline,
-  Upload,
   message,
 } from "antd";
 import {
   EditOutlined,
   UserOutlined,
-  PlusOutlined,
-  DeleteOutlined,
   BookOutlined,
   FolderOutlined,
   BulbOutlined,
   EnvironmentOutlined,
-  CalendarOutlined,
   DollarOutlined,
   ClockCircleOutlined,
   SafetyCertificateOutlined,
@@ -58,7 +46,7 @@ const { TabPane } = Tabs;
 
 const FreelancerProfile = () => {
   const dispatch = useDispatch();
-  const { getIdUser } = useToken();
+  const { getIdUser , getUserId} = useToken();
   const {
     isError,
     loading,
@@ -95,16 +83,23 @@ const FreelancerProfile = () => {
 
   // Update handlers
   const handleProfileUpdate = (values) => {
+    const payload = {
+      id: getIdUser(),
+      user_profile: {
+        id: getUserId(),
+        first_name: values.user_profile.first_name,
+        last_name: values.user_profile.last_name,
+        email: values.user_profile.email,
+        phone: values.user_profile.phone,
+      },
+      ...values
+    };
+
     dispatch(
-      updateProfileFreelancerAsync(
-        {
-          id: getIdUser(),
-          data: values,
-        },
-        handleResponse
-      )
+      updateProfileFreelancerAsync(payload, handleResponse)
     );
   };
+
   const handleResponse = (isError) => {
     if (isError) {
       closeModal("profile");
@@ -114,74 +109,7 @@ const FreelancerProfile = () => {
     }
   };
 
-  const handleExperienceUpdate = async (values) => {
-    try {
-      const updatedExperiences = editingItem
-        ? profileData.work_experiences.map((exp) =>
-            exp.id === editingItem.id ? values : exp
-          )
-        : [...profileData.work_experiences, { ...values, id: Date.now() }];
-
-      await dispatch(
-        updateFreelancerProfileAsync({
-          id: getIdUser(),
-          data: { work_experiences: updatedExperiences },
-        })
-      ).unwrap();
-
-      message.success(
-        editingItem ? "Expérience mise à jour" : "Expérience ajoutée"
-      );
-      closeModal("experience");
-    } catch (error) {
-      message.error("Erreur lors de la sauvegarde");
-    }
-  };
-
-  const handleCertificationUpdate = async (values) => {
-    try {
-      const updatedCertifications = editingItem
-        ? profileData.certifications.map((cert) =>
-            cert.id === editingItem.id ? values : cert
-          )
-        : [...profileData.certifications, { ...values, id: Date.now() }];
-
-      await dispatch(
-        updateFreelancerProfileAsync({
-          id: getIdUser(),
-          data: { certifications: updatedCertifications },
-        })
-      ).unwrap();
-
-      message.success(
-        editingItem ? "Certification mise à jour" : "Certification ajoutée"
-      );
-      closeModal("certification");
-    } catch (error) {
-      message.error("Erreur lors de la sauvegarde");
-    }
-  };
-
-  // Delete handlers
-  const handleDelete = async (type, id) => {
-    try {
-      const updatedData = {
-        [type]: profileData[type].filter((item) => item.id !== id),
-      };
-
-      await dispatch(
-        updateFreelancerProfileAsync({
-          id: getIdUser(),
-          data: updatedData,
-        })
-      ).unwrap();
-
-      message.success("Élément supprimé avec succès");
-    } catch (error) {
-      message.error("Erreur lors de la suppression");
-    }
-  };
-
+  
   if (loading) {
     return (
       <div
@@ -229,7 +157,7 @@ const FreelancerProfile = () => {
                   backgroundColor: "#1890ff",
                   fontSize: "48px",
                 }}>
-                {profileData.username?.charAt(0).toUpperCase()}
+                {profileData.user_profile?.username?.charAt(0).toUpperCase()}
               </Avatar>
             </Badge>
             <div style={{ marginTop: 16 }}>
@@ -255,7 +183,7 @@ const FreelancerProfile = () => {
               }}>
               <div>
                 <Title level={2} style={{ marginBottom: 8 }}>
-                  {profileData.username}
+                  {profileData?.user_profile?.username}
                 </Title>
                 <Title level={4} type="secondary" style={{ marginTop: 0 }}>
                   {profileData.job_title}
@@ -423,21 +351,7 @@ const FreelancerProfile = () => {
         loading={loading}
       />
 
-      <ExperienceEditModal
-        visible={modals.experience}
-        onCancel={() => closeModal("experience")}
-        onSave={handleExperienceUpdate}
-        initialData={editingItem}
-        loading={loading}
-      />
-
-      <CertificationEditModal
-        visible={modals.certification}
-        onCancel={() => closeModal("certification")}
-        onSave={handleCertificationUpdate}
-        initialData={editingItem}
-        loading={loading}
-      />
+     
     </div>
   );
 };

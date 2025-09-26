@@ -35,20 +35,7 @@ import CertificationFormModal from "./components/CertificationFormModal";
 const { Text } = Typography;
 const { Option } = Select;
 
-// Certification options (you can move this to a constants file)
-const CERTIFICATION_OPTIONS = [
-  "AWS Certified Solutions Architect",
-  "Google Cloud Professional",
-  "Microsoft Certified: Azure Administrator",
-  "PMP - Project Management Professional",
-  "Certified ScrumMaster",
-  "CISSP - Certified Information Systems Security Professional",
-  "ITIL Foundation",
-  "Salesforce Certified Administrator",
-  "Oracle Java Certifications",
-  "Cisco CCNA",
-  "Other",
-];
+
 
 const Certifications = () => {
   const [openEditModal, setOpenEditModal] = useState(false);

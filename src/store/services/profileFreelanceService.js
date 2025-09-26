@@ -33,8 +33,8 @@ export const deleteExperienceService = (params) => {
 // Certification Services
 export const updateCertificationService = (params) => {
   return axiosInstance.put(
-    `${FREELANCER_CERTIFICATION_URL}/${params.id}/`,
-    params.data
+    `${FREELANCER_CERTIFICATION_URL}${params.id}/`,
+    params
   );
 };
 

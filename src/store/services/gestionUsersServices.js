@@ -24,10 +24,12 @@ export const profileFreelancerService = (freelancerId) => {
   return axiosInstance.get(`${profileFreelancerUrl}${freelancerId}`);
 };
 
-export const updateProfileFreelancerService = (freelancerId) => {
-  return axiosInstance.post(updateProfileFreelancerUrl, {
-    ...parametres,
-  });
+export const updateProfileFreelancerService = (params) => {
+  return  axiosInstance.put(
+      `${updateProfileFreelancerUrl}${params.id}/`,
+      params
+    );
+
 };
 
 export const signInService = (parametres) => {

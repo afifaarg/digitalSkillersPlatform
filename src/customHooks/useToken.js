@@ -51,7 +51,7 @@ const useToken = () => {
         const payload = JSON.parse(
           atob(localStorage.getItem("accessToken").split(".")[1])
         );
-        return payload.id || null;
+        return payload.user_id || null;
       }
     } catch (error) {
       console.error("Error decoding token:", error);
