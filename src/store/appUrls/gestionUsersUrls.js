@@ -7,3 +7,5 @@ export const updateProfileFreelancerUrl = "/freelancers/";
 export const FREELANCER_EDUCATION_URL = '/educations/';
 export const FREELANCER_EXPERIENCE_URL = '/experiences/';
 export const FREELANCER_CERTIFICATION_URL = '/certifications/';
+export const profileEmployeurUrl = "/employers/";
+export const offersUrl = '/offers/';

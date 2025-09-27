@@ -22,9 +22,9 @@ const AppSidebar = ({ collapsed }) => {
 
   const items = [
     {
-      key: "employer/dashboard",
+      key: "employer/profile",
       icon: <DashboardOutlined />,
-      label: "Dashboard",
+      label: "Profile",
     },
     {
       key: "employer/offers",
@@ -43,20 +43,20 @@ const AppSidebar = ({ collapsed }) => {
         },
       ],
     },
+    // {
+    //   key: "/candidates",
+    //   icon: <TeamOutlined />,
+    //   label: "Candidates",
+    // },
+    // {
+    //   key: "/clients",
+    //   icon: <UserOutlined />,
+    //   label: "Clients",
+    // },
     {
-      key: "/candidates",
-      icon: <TeamOutlined />,
-      label: "Candidates",
-    },
-    {
-      key: "/clients",
-      icon: <UserOutlined />,
-      label: "Clients",
-    },
-    {
-      key: "/settings",
+      key: "employer/plans",
       icon: <SettingOutlined />,
-      label: "Settings",
+      label: "My Plans",
     },
   ];
 

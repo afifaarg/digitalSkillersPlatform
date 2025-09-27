@@ -1,0 +1,27 @@
+// your-service-file.js
+import { offersUrl } from '../appUrls/gestionUsersUrls';
+import { axiosInstance } from "../axiosConfig";
+
+export const createOfferService = (params) => {
+  return axiosInstance.post(offersUrl, params);
+};
+
+
+export const deleteOfferService = (params) => {
+  return axiosInstance.delete(`${offersUrl}${params.id}/`);
+};
+
+export const getOffersListService = (params) => {
+  return axiosInstance.get(offersUrl, { params });
+};
+export const getOffersDetailsService = (params) => {
+  return axiosInstance.get(`${offersUrl}${params}/`);
+};
+
+export const getMatchingFreelancersService = (params) => {
+  return axiosInstance.get(`${offersUrl}matching-freelancers/`, { params });
+};
+
+export const updateOfferService = (params) => {
+  return axiosInstance.put(`${offersUrl}${params.id}/`, params);
+};

@@ -17,14 +17,16 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 
   const items = [
     {
-      key: "profile",
+      key: "employer/profile",
       label: "My Profile",
       icon: <UserOutlined />,
+      onClick: () => navigate("employer/profile"),
     },
     {
-      key: "settings",
+      key: "employer/profile",
       label: "Settings",
       icon: <UserOutlined />,
+      onClick: () => navigate("employer/profile"),
     },
     {
       type: "divider",

@@ -21,6 +21,7 @@ import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/Deta
 import FreelancerDashboard from "./pages/FreelancerProfile/FreelancerDashboard";
 import FreelancerLayout from "./layout/FreelancerLayout/FreelancerLayout";
 import FreelancerProfile from "./pages/FreelancerProfile/Profile";
+import EmployerProfile from "./pages/EmployeurProfile/ProfilePage";
 
 function App() {
   return (
@@ -34,7 +35,16 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
-            <Route path="/" element={<PageAccueil />} />
+            <Route
+              path="/"
+              element={
+                localStorage.getItem("role")?.toLowerCase() === "employer" ? (
+                  <Navigate to="/employer/profile" replace />
+                ) : (
+                  <PageAccueil />
+                )
+              }
+            />
             <Route path="EmployerSignUp" element={<EmployerSignup />} />
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
@@ -64,7 +74,13 @@ function App() {
           </Route>
           <Route element={<MainLayout />}>
             <Route
-              path="employer/dashboard"
+              path="employer/profile"
+              element={
+                <PrivateRoute role="employer" element={<EmployerProfile />} />
+              }
+            />
+            <Route
+              path="employer/plans"
               element={<PrivateRoute role="employer" element={<Dashboard />} />}
             />
             <Route

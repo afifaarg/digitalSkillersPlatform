@@ -1,12 +1,11 @@
 // components/Offers/CreateOfferForm.jsx
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Form,
   Input,
   Button,
   Select,
   InputNumber,
-  Steps,
   Card,
   Typography,
   Popconfirm,
@@ -14,33 +13,234 @@ import {
   Modal,
   Tag,
   Divider,
+  Space,
+  Collapse,
 } from "antd";
 import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
   CheckCircleOutlined,
   FileTextOutlined,
   DollarOutlined,
   ToolOutlined,
+  ClusterOutlined,
+  EyeOutlined,
+  RocketOutlined,
 } from "@ant-design/icons";
-import FileUpload from "../../../../components/FileUpload";
+import { useDispatch } from "react-redux";
 import SkillsInput from "../../../../components/SkillsInput";
+import { createOfferAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
 
 const { TextArea } = Input;
 const { Option } = Select;
-const { Step } = Steps;
+const { Panel } = Collapse;
 const { Title, Text } = Typography;
 
-const CreateOfferForm = ({ onFinish }) => {
+const CreateOfferForm = () => {
   const [form] = Form.useForm();
-  const [fileList, setFileList] = useState([]);
-  const [currentStep, setCurrentStep] = useState(0);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [formValues, setFormValues] = useState(null);
+  const [jobCategories, setJobCategories] = useState([]);
+  const [skillsOptions, setSkillsOptions] = useState([]);
+  const [activePanels, setActivePanels] = useState(["1", "2", "3"]); // All panels expanded by default
 
-  const onFileChange = ({ fileList: newFileList }) => {
-    setFileList(newFileList);
+  // Initialize form with default values
+  const initialValues = {
+    title: "",
+    job_category: "",
+    project_type: "",
+    experience_level: "",
+    budget_min: 0,
+    budget_max: 0,
+    budget_type: "fixed",
+    skills: [],
+    languages: [],
+    description: "",
+    work_preference: [],
+  };
+
+  const dispatch = useDispatch();
+
+  // Available languages options
+  const languageOptions = [
+    "English",
+    "Spanish",
+    "French",
+    "German",
+    "Chinese",
+    "Japanese",
+    "Arabic",
+    "Portuguese",
+    "Russian",
+    "Italian",
+    "Korean",
+    "Hindi",
+    "Dutch",
+    "Turkish",
+    "Vietnamese",
+  ];
+
+  // Fetch job categories from API (mock data for demonstration)
+  useEffect(() => {
+    const categories = [
+      "Web Development",
+      "Mobile Development",
+      "Graphic Design",
+      "Digital Marketing",
+      "Content Writing",
+      "Video Editing",
+      "Photography",
+      "SEO/SEM",
+      "Social Media Management",
+      "Data Entry",
+      "Virtual Assistance",
+      "Translation",
+      "Audio Production",
+      "Game Development",
+      "3D Modeling",
+      "Illustration",
+      "UX/UI Design",
+      "Project Management",
+      "Business Consulting",
+      "Accounting",
+      "Legal Services",
+    ];
+
+    setJobCategories(categories);
+  }, []);
+
+  // Fetch skills based on selected category
+  const fetchSkills = async (category) => {
+    try {
+      const mockSkillsData = {
+        "Web Development": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "React",
+          "Node.js",
+          "PHP",
+          "Python",
+          "Django",
+          "WordPress",
+          "TypeScript",
+          "Vue.js",
+          "Angular",
+          "Express.js",
+          "MongoDB",
+          "MySQL",
+        ],
+        "Mobile Development": [
+          "iOS",
+          "Android",
+          "React Native",
+          "Flutter",
+          "Swift",
+          "Kotlin",
+          "Java",
+          "Objective-C",
+          "Xamarin",
+          "Ionic",
+        ],
+        "Graphic Design": [
+          "Photoshop",
+          "Illustrator",
+          "InDesign",
+          "Canva",
+          "Typography",
+          "Logo Design",
+          "Branding",
+          "Figma",
+          "Adobe XD",
+          "Sketch",
+        ],
+        "Digital Marketing": [
+          "SEO",
+          "Google Analytics",
+          "Facebook Ads",
+          "Google Ads",
+          "Content Marketing",
+          "Email Marketing",
+          "Social Media",
+          "PPC",
+        ],
+        "Content Writing": [
+          "Blog Writing",
+          "Copywriting",
+          "Technical Writing",
+          "Proofreading",
+          "Editing",
+          "Creative Writing",
+          "SEO Writing",
+          "Content Strategy",
+        ],
+        "Video Editing": [
+          "Premiere Pro",
+          "Final Cut Pro",
+          "After Effects",
+          "DaVinci Resolve",
+          "Color Grading",
+          "Motion Graphics",
+          "Video Production",
+          "Animation",
+        ],
+        Photography: [
+          "Portrait Photography",
+          "Landscape Photography",
+          "Photo Editing",
+          "Lightroom",
+          "Photoshop",
+          "Studio Lighting",
+          "Commercial Photography",
+        ],
+        "SEO/SEM": [
+          "Keyword Research",
+          "On-Page SEO",
+          "Off-Page SEO",
+          "Technical SEO",
+          "Google Search Console",
+          "SEMrush",
+          "Ahrefs",
+          "Link Building",
+        ],
+        "Social Media Management": [
+          "Content Creation",
+          "Community Management",
+          "Social Media Strategy",
+          "Analytics",
+          "Paid Social",
+          "Influencer Marketing",
+          "Brand Management",
+        ],
+        "Data Entry": [
+          "Typing",
+          "Excel",
+          "Data Processing",
+          "Accuracy",
+          "Attention to Detail",
+          "Database Management",
+          "CRM",
+          "QuickBooks",
+        ],
+      };
+
+      const skills = mockSkillsData[category] || [
+        "Communication",
+        "Time Management",
+        "Problem Solving",
+        "Creativity",
+        "Adaptability",
+        "Teamwork",
+        "Leadership",
+      ];
+
+      setSkillsOptions(skills);
+    } catch (error) {
+      console.error("Error fetching skills:", error);
+    }
+  };
+
+  const handleCategoryChange = (category) => {
+    fetchSkills(category);
   };
 
   const handleSubmit = async () => {
@@ -49,52 +249,34 @@ const CreateOfferForm = ({ onFinish }) => {
       const values = await form.validateFields();
       setFormValues(values);
 
-      const formData = new FormData();
+      const payload = {
+        title: values.title,
+        description: values.description,
+        job_category: values.job_category,
+        required_skills: values.skills,
+        required_languages: values.languages,
+        experience_level: values.experience_level,
+        budget_min: values.budget_min,
+        budget_max: values.budget_max,
+        hourly_rate: values.budget_type === "hourly",
+        project_type: values.project_type,
+        work_preference: values.work_preference,
+      };
 
-      // Append all form values
-      Object.keys(values).forEach((key) => {
-        if (Array.isArray(values[key])) {
-          values[key].forEach((item) => formData.append(key, item));
-        } else {
-          formData.append(key, values[key]);
-        }
-      });
+      dispatch(createOfferAsync(payload));
 
-      // Append files
-      fileList.forEach((file) => {
-        formData.append("attachments", file.originFileObj);
-      });
-
-      await onFinish(formData);
       message.success({
         content: "Job offer created successfully!",
         icon: <CheckCircleOutlined className="text-green-500" />,
-        className: "custom-success-message",
       });
       setPreviewVisible(false);
     } catch (error) {
-      console.error("Validation failed:", error);
+      console.error("Submit failed:", error);
+      message.error("Failed to create job offer. Please try again.");
     } finally {
       setConfirmLoading(false);
     }
   };
-
-  const next = async () => {
-    const fields = steps[currentStep].fields;
-    try {
-      await form.validateFields(fields);
-      setCurrentStep(currentStep + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err) {
-      console.log("Validation failed:", err);
-    }
-  };
-
-  const prev = () => {
-    setCurrentStep(currentStep - 1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const showPreview = async () => {
     try {
       const values = await form.validateFields();
@@ -105,226 +287,325 @@ const CreateOfferForm = ({ onFinish }) => {
     }
   };
 
-  const steps = [
+  const handlePanelChange = (keys) => {
+    setActivePanels(keys);
+  };
+
+  const expandAll = () => {
+    setActivePanels(["1", "2", "3"]);
+  };
+
+  const collapseAll = () => {
+    setActivePanels([]);
+  };
+
+  const formSections = [
     {
-      title: "Basic Info",
+      key: "1",
+      title: "Basic Information",
       icon: <FileTextOutlined />,
-      fields: ["title", "scope", "duration", "grade"],
+      color: "blue",
       content: (
-        <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl">
-          <div className="p-6">
-            <Title level={4} className="mb-6 font-semibold text-gray-800">
-              Job Details
-            </Title>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="col-span-2">
-                <Form.Item
-                  name="title"
-                  label={
-                    <span className="text-gray-700 font-medium">Job Title</span>
-                  }
-                  rules={[
-                    { required: true, message: "Please input the job title!" },
-                  ]}>
-                  <Input
-                    size="large"
-                    placeholder="e.g. Senior React Developer"
-                    className="rounded-lg border-gray-300 hover:border-blue-400 focus:border-blue-500"
-                  />
-                </Form.Item>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Form.Item
+            name="job_category"
+            label={
+              <Text strong className="text-gray-700">
+                Job Category
+              </Text>
+            }
+            rules={[{ required: true, message: "Please select job category!" }]}
+          >
+            <Select
+              size="large"
+              placeholder="Select category"
+              className="rounded-lg"
+              dropdownClassName="rounded-lg"
+              onChange={handleCategoryChange}
+              showSearch
+              filterOption={(input, option) =>
+                option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+              }
+            >
+              {jobCategories.map((category) => (
+                <Option key={category} value={category}>
+                  {category}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
 
-              <Form.Item
-                name="scope"
-                label={
-                  <span className="text-gray-700 font-medium">
-                    Scope of Work
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Please select the scope!" },
-                ]}>
-                <Select
-                  size="large"
-                  placeholder="Select scope"
-                  className="rounded-lg border-gray-300 hover:border-blue-400">
-                  <Option value="one-time">One-time Mission</Option>
-                  <Option value="ongoing">Ongoing Project</Option>
-                </Select>
-              </Form.Item>
+          <Form.Item
+            name="title"
+            label={
+              <Text strong className="text-gray-700">
+                Job Title
+              </Text>
+            }
+            rules={[{ required: true, message: "Please input the job title!" }]}
+          >
+            <Input
+              size="large"
+              placeholder="e.g. Senior React Developer, UX Designer, etc."
+              className="rounded-lg border-gray-300 hover:border-blue-400 focus:border-blue-500"
+            />
+          </Form.Item>
 
-              <Form.Item
-                name="duration"
-                label={
-                  <span className="text-gray-700 font-medium">
-                    Duration (weeks)
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Please input the duration!" },
-                ]}>
-                <InputNumber
-                  min={1}
-                  size="large"
-                  style={{ width: "100%" }}
-                  className="rounded-lg border-gray-300 hover:border-blue-400 w-full"
-                />
-              </Form.Item>
+          <Form.Item
+            name="project_type"
+            label={
+              <Text strong className="text-gray-700">
+                Project Type
+              </Text>
+            }
+            rules={[{ required: true, message: "Please select project type!" }]}
+          >
+            <Select
+              size="large"
+              className="rounded-lg"
+              dropdownClassName="rounded-lg"
+            >
+              <Option value="short-term">Short Term</Option>
+              <Option value="long-term">Long Term</Option>
+              <Option value="one-time">One Time</Option>
+            </Select>
+          </Form.Item>
 
-              <Form.Item
-                name="grade"
-                label={
-                  <span className="text-gray-700 font-medium">
-                    Experience Level
-                  </span>
-                }
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select experience level!",
-                  },
-                ]}>
-                <Select
-                  size="large"
-                  placeholder="Select level"
-                  className="rounded-lg border-gray-300 hover:border-blue-400">
-                  <Option value="junior">Junior</Option>
-                  <Option value="mid">Mid-level</Option>
-                  <Option value="senior">Senior</Option>
-                  <Option value="expert">Expert</Option>
-                </Select>
-              </Form.Item>
-            </div>
-          </div>
-        </Card>
-      ),
-    },
-    {
-      title: "Budget & Skills",
-      icon: <DollarOutlined />,
-      fields: ["budget", "budgetType", "skills"],
-      content: (
-        <div className="space-y-6">
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl">
-            <div className="p-6">
-              <Title level={4} className="mb-6 font-semibold text-gray-800">
-                Budget Information
-              </Title>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Form.Item
-                  name="budget"
-                  label={
-                    <span className="text-gray-700 font-medium">
-                      Budget ($)
-                    </span>
-                  }
-                  rules={[
-                    { required: true, message: "Please input the budget!" },
-                  ]}>
-                  <InputNumber
-                    min={0}
-                    size="large"
-                    formatter={(value) =>
-                      `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                    }
-                    parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-                    className="rounded-lg border-gray-300 hover:border-blue-400 w-full"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="budgetType"
-                  label={
-                    <span className="text-gray-700 font-medium">
-                      Budget Type
-                    </span>
-                  }
-                  rules={[
-                    { required: true, message: "Please select budget type!" },
-                  ]}>
-                  <Select
-                    size="large"
-                    placeholder="Select type"
-                    className="rounded-lg border-gray-300 hover:border-blue-400">
-                    <Option value="fixed">Fixed Price</Option>
-                    <Option value="hourly">Hourly Rate</Option>
-                  </Select>
-                </Form.Item>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl">
-            <div className="p-6">
-              <Title level={4} className="mb-6 font-semibold text-gray-800">
-                Required Skills
-              </Title>
-              <Form.Item
-                name="skills"
-                label={
-                  <span className="text-gray-700 font-medium">
-                    Add skills needed for this position
-                  </span>
-                }
-                rules={[
-                  { required: true, message: "Please add at least one skill!" },
-                ]}>
-                <SkillsInput />
-              </Form.Item>
-            </div>
-          </Card>
+          <Form.Item
+            name="experience_level"
+            label={
+              <Text strong className="text-gray-700">
+                Experience Level
+              </Text>
+            }
+            rules={[
+              {
+                required: true,
+                message: "Please select experience level!",
+              },
+            ]}
+          >
+            <Select
+              size="large"
+              className="rounded-lg"
+              dropdownClassName="rounded-lg"
+            >
+              <Option value="entry-level">Entry Level</Option>
+              <Option value="mid-level">Mid Level</Option>
+              <Option value="senior-level">Senior Level</Option>
+            </Select>
+          </Form.Item>
         </div>
       ),
     },
     {
-      title: "Details",
-      icon: <ToolOutlined />,
-      fields: ["description", "attachments"],
+      key: "2",
+      title: "Budget & Skills",
+      icon: <DollarOutlined />,
+      color: "green",
       content: (
-        <div className="space-y-6">
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl">
-            <div className="p-6">
-              <Title level={4} className="mb-6 font-semibold text-gray-800">
-                Job Description
-              </Title>
+        <div className="space-y-8">
+          <div>
+            <Title level={5} className="!mb-4 !text-gray-700">
+              Budget Details
+            </Title>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Form.Item
-                name="description"
+                name="budget_min"
                 label={
-                  <span className="text-gray-700 font-medium">
-                    Detailed description of the position
-                  </span>
+                  <Text strong className="text-gray-700">
+                    Min Budget ($)
+                  </Text>
                 }
                 rules={[
-                  {
-                    required: true,
-                    message: "Please input the job description!",
-                  },
-                ]}>
-                <TextArea
-                  rows={6}
+                  { required: true, message: "Please enter minimum budget!" },
+                ]}
+              >
+                <InputNumber
+                  min={0}
                   size="large"
-                  placeholder="Describe the job responsibilities, requirements, and any other important details..."
-                  className="rounded-lg border-gray-300 hover:border-blue-400"
+                  style={{ width: "100%" }}
+                  className="rounded-lg w-full"
+                  placeholder="0"
+                  formatter={(value) =>
+                    `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  }
+                  parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="budget_max"
+                label={
+                  <Text strong className="text-gray-700">
+                    Max Budget ($)
+                  </Text>
+                }
+                rules={[
+                  { required: true, message: "Please enter maximum budget!" },
+                ]}
+              >
+                <InputNumber
+                  min={0}
+                  size="large"
+                  style={{ width: "100%" }}
+                  className="rounded-lg w-full"
+                  placeholder="1000"
+                  formatter={(value) =>
+                    `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                  }
+                  parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="budget_type"
+                label={
+                  <Text strong className="text-gray-700">
+                    Budget Type
+                  </Text>
+                }
+                rules={[
+                  { required: true, message: "Please select budget type!" },
+                ]}
+              >
+                <Select
+                  size="large"
+                  className="rounded-lg"
+                  dropdownClassName="rounded-lg"
+                >
+                  <Option value="fixed">Fixed Price</Option>
+                  <Option value="hourly">Hourly Rate</Option>
+                </Select>
+              </Form.Item>
+            </div>
+          </div>
+
+          <Divider />
+
+          <div>
+            <Title level={5} className="!mb-4 !text-gray-700">
+              Skills & Languages
+            </Title>
+
+            {skillsOptions.length > 0 && (
+              <div className="mb-6">
+                <Text strong className="text-gray-700 block mb-3">
+                  Suggested Skills for{" "}
+                  {form.getFieldValue("job_category") || "selected category"}
+                </Text>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {skillsOptions.slice(0, 10).map((skill, index) => (
+                    <Tag
+                      key={index}
+                      color="blue"
+                      className="rounded-full px-3 py-1 cursor-pointer hover:bg-blue-100 transition-colors"
+                      onClick={() => {
+                        const currentSkills =
+                          form.getFieldValue("skills") || [];
+                        if (!currentSkills.includes(skill)) {
+                          form.setFieldsValue({
+                            skills: [...currentSkills, skill],
+                          });
+                        }
+                      }}
+                    >
+                      {skill} +
+                    </Tag>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Form.Item
+                name="skills"
+                label={
+                  <Text strong className="text-gray-700">
+                    Required Skills
+                  </Text>
+                }
+                rules={[{ required: true, message: "Please add skills!" }]}
+              >
+                <SkillsInput />
+              </Form.Item>
+
+              <Form.Item
+                name="languages"
+                label={
+                  <Text strong className="text-gray-700">
+                    Languages
+                  </Text>
+                }
+              >
+                <Select
+                  mode="multiple"
+                  size="large"
+                  placeholder="Select required languages"
+                  className="rounded-lg"
+                  dropdownClassName="rounded-lg"
+                  options={languageOptions.map((lang) => ({
+                    value: lang,
+                    label: lang,
+                  }))}
+                  filterOption={(input, option) =>
+                    option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
+                  }
                 />
               </Form.Item>
             </div>
-          </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "3",
+      title: "Job Description & Preferences",
+      icon: <ToolOutlined />,
+      color: "orange",
+      content: (
+        <div className="space-y-6">
+          <Form.Item
+            name="description"
+            label={
+              <Text strong className="text-gray-700">
+                Job Description
+              </Text>
+            }
+            rules={[
+              { required: true, message: "Please enter job description!" },
+            ]}
+          >
+            <TextArea
+              rows={6}
+              placeholder="Describe responsibilities, requirements, and what makes this job special..."
+              className="rounded-lg border-gray-300 hover:border-blue-400 focus:border-blue-500 resize-none"
+            />
+          </Form.Item>
 
-          <Card className="border-0 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl">
-            <div className="p-6">
-              <Title level={4} className="mb-6 font-semibold text-gray-800">
-                Supporting Documents
-              </Title>
-              <Form.Item
-                label={
-                  <span className="text-gray-700 font-medium">
-                    Upload any relevant files (JD, portfolio examples, etc.)
-                  </span>
-                }>
-                <FileUpload fileList={fileList} onChange={onFileChange} />
-              </Form.Item>
-            </div>
-          </Card>
+          <Form.Item
+            name="work_preference"
+            label={
+              <Text strong className="text-gray-700">
+                Work Preference
+              </Text>
+            }
+            rules={[
+              { required: true, message: "Please select work preference!" },
+            ]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="Select work preference"
+              size="large"
+              className="rounded-lg"
+              dropdownClassName="rounded-lg"
+            >
+              <Option value="remote">Remote</Option>
+              <Option value="on-site">On-site</Option>
+              <Option value="hybrid">Hybrid</Option>
+            </Select>
+          </Form.Item>
         </div>
       ),
     },
@@ -335,195 +616,218 @@ const CreateOfferForm = ({ onFinish }) => {
 
     return (
       <div className="space-y-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-          <Title level={3} className="text-gray-800 font-semibold mb-2">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-2xl">
+          <Title level={3} className="!mb-2 !text-gray-800">
             {formValues.title}
           </Title>
-          <div className="flex flex-wrap gap-2 mb-4">
-            <Tag color="blue" className="text-sm py-1 px-3 rounded-full">
-              {formValues.scope === "one-time"
-                ? "One-time Mission"
-                : "Ongoing Project"}
+          <Space wrap>
+            <Tag color="blue" className="rounded-full px-3 py-1">
+              {formValues.job_category}
             </Tag>
-            <Tag color="cyan" className="text-sm py-1 px-3 rounded-full">
-              {formValues.duration} weeks
+            <Tag color="purple" className="rounded-full px-3 py-1">
+              {formValues.experience_level}
             </Tag>
-            <Tag color="purple" className="text-sm py-1 px-3 rounded-full">
-              {formValues.grade}
+            <Tag color="cyan" className="rounded-full px-3 py-1">
+              {formValues.project_type}
             </Tag>
-          </div>
+          </Space>
+        </div>
 
-          <Divider className="my-4" />
+        <Divider className="my-4" />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <Text strong className="block text-gray-600">
-                Budget
-              </Text>
-              <Text className="text-lg font-semibold">
-                ${formValues.budget} (
-                {formValues.budgetType === "fixed"
-                  ? "Fixed Price"
-                  : "Hourly Rate"}
-                )
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <Text strong className="text-gray-700 block mb-2">
+              Budget Range
+            </Text>
+            <div className="bg-gray-50 p-3 rounded-lg">
+              <Text className="text-lg font-semibold text-green-600">
+                ${formValues.budget_min} - ${formValues.budget_max}
+                <span className="text-gray-600 text-sm ml-2">
+                  ({formValues.budget_type})
+                </span>
               </Text>
             </div>
-            <div>
-              <Text strong className="block text-gray-600">
-                Required Skills
-              </Text>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {formValues.skills?.map((skill, index) => (
-                  <Tag
-                    key={index}
-                    color="geekblue"
-                    className="rounded-full py-1 px-3">
-                    {skill}
-                  </Tag>
-                ))}
-              </div>
-            </div>
           </div>
-
-          <Divider className="my-4" />
 
           <div>
-            <Text strong className="block text-gray-600 mb-2">
-              Job Description
+            <Text strong className="text-gray-700 block mb-2">
+              Work Preference
             </Text>
-            <Text className="whitespace-pre-line">
-              {formValues.description}
-            </Text>
+            <Space wrap>
+              {formValues.work_preference?.map((pref, i) => (
+                <Tag key={i} color="orange" className="rounded-full px-3 py-1">
+                  {pref}
+                </Tag>
+              ))}
+            </Space>
           </div>
+        </div>
 
-          {fileList.length > 0 && (
-            <>
-              <Divider className="my-4" />
-              <div>
-                <Text strong className="block text-gray-600 mb-2">
-                  Attachments
-                </Text>
-                <div className="space-y-2">
-                  {fileList.map((file, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center text-blue-600">
-                      <FileTextOutlined className="mr-2" />
-                      <Text>{file.name}</Text>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
+        <div>
+          <Text strong className="text-gray-700 block mb-3">
+            Required Skills
+          </Text>
+          <div className="flex flex-wrap gap-2">
+            {formValues.skills?.map((s, i) => (
+              <Tag key={i} color="blue" className="rounded-full px-3 py-1">
+                {s}
+              </Tag>
+            ))}
+          </div>
+        </div>
+
+        {formValues.languages && formValues.languages.length > 0 && (
+          <div>
+            <Text strong className="text-gray-700 block mb-3">
+              Languages
+            </Text>
+            <div className="flex flex-wrap gap-2">
+              {formValues.languages?.map((l, i) => (
+                <Tag key={i} color="green" className="rounded-full px-3 py-1">
+                  {l}
+                </Tag>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <Text strong className="text-gray-700 block mb-3">
+            Job Description
+          </Text>
+          <div className="bg-gray-50 p-4 rounded-lg">
+            <p className="text-gray-700 leading-relaxed">
+              {formValues.description}
+            </p>
+          </div>
         </div>
       </div>
     );
   };
 
   return (
-    <div className=" mx-auto px-4 py-8">
-      <Form form={form} layout="vertical" className="create-offer-form">
-        <div className="steps-content mb-8 md:mb-12">
-          <Steps
-            current={currentStep}
-            direction="right"
-            className="mb-8 md:mb-12 px-4"
-            responsive={true}>
-            {steps.map((step) => (
-              <Step
-                key={step.title}
-                title={
-                  <span className="hidden md:inline text-sm font-medium">
-                    {step.title}
-                  </span>
-                }
-                icon={<span className="text-blue-500">{step.icon}</span>}
-              />
-            ))}
-          </Steps>
-          {steps[currentStep].content}
-        </div>
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="text-center mb-8">
+        <Title level={2} className="!text-gray-800 !mb-2">
+          Create New Job Offer
+        </Title>
+        <Text className="text-gray-600 text-lg">
+          Fill in all the details below to create your perfect job offer
+        </Text>
+      </div>
 
-        <div className="flex justify-between mt-8 px-4">
-          <div>
-            {currentStep > 0 && (
-              <Button
-                size="large"
-                icon={<ArrowLeftOutlined />}
-                onClick={prev}
-                className="flex items-center border-gray-300 text-gray-700 hover:text-gray-900">
-                Previous
-              </Button>
-            )}
-          </div>
+      <div className="flex gap-2 mb-4 justify-end">
+        <Button onClick={expandAll} size="small" className="rounded-lg">
+          Expand All
+        </Button>
+        <Button onClick={collapseAll} size="small" className="rounded-lg">
+          Collapse All
+        </Button>
+      </div>
 
-          <div className="space-x-4">
-            {currentStep < steps.length - 1 ? (
-              <Button
-                type="primary"
-                size="large"
-                onClick={next}
-                className="flex items-center bg-blue-600 hover:bg-blue-700 border-0"
-                icon={<ArrowRightOutlined />}>
-                Next Step
-              </Button>
-            ) : (
-              <>
-                <Button
-                  size="large"
-                  onClick={showPreview}
-                  className="border-gray-300 text-gray-700 hover:text-gray-900">
-                  Preview Offer
-                </Button>
-                <Popconfirm
-                  title="Are you sure you want to create this job offer?"
-                  onConfirm={handleSubmit}
-                  okText="Yes, Create Offer"
-                  cancelText="Cancel"
-                  okButtonProps={{
-                    loading: confirmLoading,
-                    className: "bg-blue-600 hover:bg-blue-700 border-0",
-                  }}>
-                  <Button
-                    type="primary"
-                    size="large"
-                    className="bg-green-600 hover:bg-green-700 border-0">
-                    Create Job Offer
-                  </Button>
-                </Popconfirm>
-              </>
-            )}
-          </div>
+      <Form
+        form={form}
+        layout="vertical"
+        className="mb-8"
+        initialValues={initialValues}
+      >
+        <Collapse
+          activeKey={activePanels}
+          onChange={handlePanelChange}
+          className="bg-white rounded-2xl shadow-lg overflow-hidden"
+          expandIconPosition="right"
+        >
+          {formSections.map((section) => (
+            <Panel
+              key={section.key}
+              header={
+                <div className="flex items-center gap-3 py-2">
+                  <div className={`bg-${section.color}-100 p-2 rounded-lg`}>
+                    {React.cloneElement(section.icon, {
+                      className: `text-${section.color}-600 text-lg`,
+                    })}
+                  </div>
+                  <div>
+                    <Title level={4} className="!mb-0 !text-gray-800">
+                      {section.title}
+                    </Title>
+                  </div>
+                </div>
+              }
+              className="border-0"
+            >
+              <div className="p-4">{section.content}</div>
+            </Panel>
+          ))}
+        </Collapse>
+
+        <div className="flex justify-end gap-3 mt-8">
+          <Button
+            onClick={showPreview}
+            icon={<EyeOutlined />}
+            size="large"
+            className="rounded-lg px-6 h-11"
+          >
+            Preview Offer
+          </Button>
+          <Popconfirm
+            title="Are you sure you want to create this offer?"
+            onConfirm={handleSubmit}
+            okText="Create Offer"
+            cancelText="Cancel"
+          >
+            <Button
+              type="primary"
+              loading={confirmLoading}
+              icon={<RocketOutlined />}
+              size="large"
+              className="rounded-lg px-6 h-11 bg-green-600 hover:bg-green-700 border-green-600"
+            >
+              Create Job Offer
+            </Button>
+          </Popconfirm>
         </div>
       </Form>
 
       <Modal
-        title="Job Offer Preview"
-        visible={previewVisible}
+        title={
+          <div className="flex items-center gap-2">
+            <EyeOutlined className="text-blue-600" />
+            <span>Job Offer Preview</span>
+          </div>
+        }
+        open={previewVisible}
         onCancel={() => setPreviewVisible(false)}
         width={800}
+        className="rounded-2xl"
         footer={[
-          <Button key="back" onClick={() => setPreviewVisible(false)}>
+          <Button
+            key="back"
+            onClick={() => setPreviewVisible(false)}
+            size="large"
+            className="rounded-lg px-6 h-10"
+          >
             Back to Edit
           </Button>,
           <Popconfirm
             key="submit"
-            title="Are you sure you want to create this job offer?"
+            title="Confirm offer creation?"
             onConfirm={handleSubmit}
-            okText="Yes, Create Offer"
+            okText="Create Offer"
             cancelText="Cancel"
-            okButtonProps={{
-              loading: confirmLoading,
-              className: "bg-blue-600 hover:bg-blue-700 border-0",
-            }}>
+          >
             <Button
               type="primary"
-              className="bg-green-600 hover:bg-green-700 border-0">
-              Confirm and Create
+              loading={confirmLoading}
+              size="large"
+              className="rounded-lg px-6 h-10 bg-green-600 hover:bg-green-700 border-green-600"
+            >
+              Confirm & Create
             </Button>
           </Popconfirm>,
-        ]}>
+        ]}
+      >
         {renderPreview()}
       </Modal>
     </div>

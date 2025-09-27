@@ -1,3 +1,201 @@
- 
+import { createSlice } from "@reduxjs/toolkit";
 
- 
+const initialState = {
+  createOffer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  deleteOffer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  getOffersList: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  getMatchingFreelancers: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  updateOffer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  detailsOffer: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+};
+
+export const gestionOffersSlice = createSlice({
+  name: "gestionOffers",
+  initialState,
+  reducers: {
+    // Create Offer
+    createOfferPending: (state) => {
+      state.createOffer.loading = true;
+      state.createOffer.isError = false;
+      state.createOffer.success = false;
+    },
+    createOfferFulfilled: (state, action) => {
+      state.createOffer.data = action.payload;
+      state.createOffer.loading = false;
+      state.createOffer.isError = false;
+      state.createOffer.success = true;
+    },
+    createOfferRejected: (state, action) => {
+      state.createOffer.data = null;
+      state.createOffer.loading = false;
+      state.createOffer.isError = true;
+      state.createOffer.success = false;
+    },
+
+    // Delete Offer
+    deleteOfferPending: (state) => {
+      state.deleteOffer.loading = true;
+      state.deleteOffer.isError = false;
+      state.deleteOffer.success = false;
+    },
+    deleteOfferFulfilled: (state, action) => {
+      state.deleteOffer.data = action.payload;
+      state.deleteOffer.loading = false;
+      state.deleteOffer.isError = false;
+      state.deleteOffer.success = true;
+    },
+    deleteOfferRejected: (state, action) => {
+      state.deleteOffer.data = null;
+      state.deleteOffer.loading = false;
+      state.deleteOffer.isError = true;
+      state.deleteOffer.success = false;
+    },
+
+    // Get Offers List
+    getOffersListPending: (state) => {
+      state.getOffersList.loading = true;
+      state.getOffersList.isError = false;
+      state.getOffersList.success = false;
+    },
+    getOffersListFulfilled: (state, action) => {
+      state.getOffersList.data = action.payload;
+      state.getOffersList.loading = false;
+      state.getOffersList.isError = false;
+      state.getOffersList.success = true;
+    },
+    getOffersListRejected: (state, action) => {
+      state.getOffersList.data = null;
+      state.getOffersList.loading = false;
+      state.getOffersList.isError = true;
+      state.getOffersList.success = false;
+    },
+
+    // Get Matching Freelancers
+    getMatchingFreelancersPending: (state) => {
+      state.getMatchingFreelancers.loading = true;
+      state.getMatchingFreelancers.isError = false;
+      state.getMatchingFreelancers.success = false;
+    },
+    getMatchingFreelancersFulfilled: (state, action) => {
+      state.getMatchingFreelancers.data = action.payload;
+      state.getMatchingFreelancers.loading = false;
+      state.getMatchingFreelancers.isError = false;
+      state.getMatchingFreelancers.success = true;
+    },
+    getMatchingFreelancersRejected: (state, action) => {
+      state.getMatchingFreelancers.data = null;
+      state.getMatchingFreelancers.loading = false;
+      state.getMatchingFreelancers.isError = true;
+      state.getMatchingFreelancers.success = false;
+    },
+
+    // Update Offer
+    updateOfferPending: (state) => {
+      state.updateOffer.loading = true;
+      state.updateOffer.isError = false;
+      state.updateOffer.success = false;
+    },
+    updateOfferFulfilled: (state, action) => {
+      state.updateOffer.data = action.payload;
+      state.updateOffer.loading = false;
+      state.updateOffer.isError = false;
+      state.updateOffer.success = true;
+    },
+    updateOfferRejected: (state, action) => {
+      state.updateOffer.data = null;
+      state.updateOffer.loading = false;
+      state.updateOffer.isError = true;
+      state.updateOffer.success = false;
+    },
+
+    // Get Offer Details
+    getOffersDetailsPending: (state) => {
+      state.detailsOffer.loading = true;
+      state.detailsOffer.isError = false;
+      state.detailsOffer.success = false;
+    },
+    getOffersDetailsFulfilled: (state, action) => {
+      state.detailsOffer.data = action.payload;
+      state.detailsOffer.loading = false;
+      state.detailsOffer.isError = false;
+      state.detailsOffer.success = true;
+    },
+    getOffersDetailsRejected: (state, action) => {
+      state.detailsOffer.data = null;
+      state.detailsOffer.loading = false;
+      state.detailsOffer.isError = true;
+      state.detailsOffer.success = false;
+    },
+  },
+});
+
+export const {
+  // Create Offer
+  createOfferPending,
+  createOfferFulfilled,
+  createOfferRejected,
+  
+  // Delete Offer
+  deleteOfferPending,
+  deleteOfferFulfilled,
+  deleteOfferRejected,
+  
+  // Get Offers List
+  getOffersListPending,
+  getOffersListFulfilled,
+  getOffersListRejected,
+  
+  // Get Matching Freelancers
+  getMatchingFreelancersPending,
+  getMatchingFreelancersFulfilled,
+  getMatchingFreelancersRejected,
+  
+  // Update Offer
+  updateOfferPending,
+  updateOfferFulfilled,
+  updateOfferRejected,
+
+  getOffersDetailsPending,
+  getOffersDetailsFulfilled,
+  getOffersDetailsRejected
+} = gestionOffersSlice.actions;
+
+// Selectors
+export const selectCreateOffer = (state) => state.gestionOffers.createOffer;
+export const selectDetailsOffer = (state) => state.gestionOffers.detailsOffer;
+export const selectDeleteOffer = (state) => state.gestionOffers.deleteOffer;
+export const selectGetOffersList = (state) => state.gestionOffers.getOffersList;
+export const selectGetMatchingFreelancers = (state) => state.gestionOffers.getMatchingFreelancers;
+export const selectUpdateOffer = (state) => state.gestionOffers.updateOffer;
+
+export default gestionOffersSlice.reducer;

@@ -3,13 +3,14 @@ import { Navigate } from "react-router-dom";
 
 const PrivateRoute = ({ element: children, role }) => {
   // check if authenticated as well
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  if (!user) {
+  const roleToken = localStorage.getItem("role");
+  console.log("Role Token:", roleToken);
+  console.log("Required Role:", role);
+  if (!roleToken) {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role !== role) {
+  if (roleToken.toLowerCase() !== role.toLowerCase()) {
     return <Navigate to="/" replace />;
   }
 

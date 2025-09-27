@@ -5,6 +5,8 @@ import {
   signUpFreelancerService,
   profileFreelancerService,
   updateProfileFreelancerService,
+  profileEmployeurService,
+  updateProfileEmployeurService
 } from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
@@ -25,6 +27,14 @@ import {
   updateProfileFreelancerPending,
   updateProfileFreelancerFulfilled,
   updateProfileFreelancerRejected,
+
+  profileEmployeurPending,
+  profileEmployeurFulfilled,
+  profileEmployeurRejected,
+
+  updateProfileEmployeurPending,
+  updateProfileEmployeurFulfilled,
+  updateProfileEmployeurRejected
 } from "./gestionUsersSlice";
 
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
@@ -123,6 +133,49 @@ export const updateProfileFreelancerAsync = (
       }
     } catch (error) {
       dispatch(updateProfileFreelancerRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error);
+      }
+    }
+  };
+};
+
+export const profileEmployeurAsync = (
+  EmployeurId,
+  handleResponse = false
+) => {
+  return async (dispatch) => {
+    dispatch(profileEmployeurPending());
+    try {
+      const response = await profileEmployeurService(EmployeurId);
+      const data = await response.data;
+      dispatch(profileEmployeurFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(profileEmployeurRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error);
+      }
+    }
+  };
+};
+export const updateProfileEmployeurAsync = (
+  params,
+  handleResponse = false
+) => {
+  return async (dispatch) => {
+    dispatch(updateProfileEmployeurPending());
+    try {
+      const response = await updateProfileEmployeurService(params);
+      const data = await response.data;
+      dispatch(updateProfileEmployeurFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(updateProfileEmployeurRejected(error));
       if (handleResponse) {
         handleResponse(true, error);
       }

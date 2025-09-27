@@ -36,7 +36,6 @@ const LoginPage = () => {
   const [modalMessage, setModalMessage] = useState("");
   const { data: authData, loading, isError } = useSelector(selectSignInAuth);
   const handleResponse = (isError, error) => {
-    console.log(error);
     if (isError) {
       showModal(
         "error",
@@ -66,10 +65,15 @@ const LoginPage = () => {
         localStorage.setItem("Userid", authData?.id);
         localStorage.setItem("role", authData?.role);
         navigate("/profile");
-      } else if (authData.role === "EMPLOYER" || authData.role === "CLIENT") {
+      } else if (authData.role === "EMPLOYER") {
+        localStorage.setItem("accessToken", authData?.access);
+        localStorage.setItem("refreshToken", authData?.refresh);
+        localStorage.setItem("user_id", authData?.user_id);
+        localStorage.setItem("Userid", authData?.id);
+        localStorage.setItem("role", authData?.role);
         navigate("/employer/dashboard");
       } else {
-        navigate("/dashboard");
+        navigate("/login");
       }
     }
   };
@@ -126,7 +130,8 @@ const LoginPage = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            layout="vertical">
+            layout="vertical"
+          >
             {/* <Form.Item
               name="userType"
               label="Vous êtes"
@@ -154,7 +159,8 @@ const LoginPage = () => {
                   required: true,
                   message: "Veuillez entrer username!",
                 },
-              ]}>
+              ]}
+            >
               <Input
                 prefix={<MailOutlined className="text-gray-400" />}
                 placeholder="vote username"
@@ -171,7 +177,8 @@ const LoginPage = () => {
                   required: true,
                   message: "Veuillez entrer votre mot de passe!",
                 },
-              ]}>
+              ]}
+            >
               <Input.Password
                 prefix={<LockOutlined className="text-gray-400" />}
                 type="password"
@@ -189,7 +196,8 @@ const LoginPage = () => {
               <button
                 type="button"
                 onClick={handleForgotPassword}
-                className="text-primary hover:underline text-sm font-medium cursor-pointer">
+                className="text-primary hover:underline text-sm font-medium cursor-pointer"
+              >
                 Mot de passe oublié?
               </button>
             </div>
@@ -201,7 +209,8 @@ const LoginPage = () => {
                 size="large"
                 block
                 loading={loading}
-                style={{ backgroundColor: "#004792", borderColor: "#004792" }}>
+                style={{ backgroundColor: "#004792", borderColor: "#004792" }}
+              >
                 Se connecter
               </Button>
             </Form.Item>
@@ -213,7 +222,8 @@ const LoginPage = () => {
                 Vous n'avez pas de compte?{" "}
                 <Link
                   to="/signup"
-                  className="text-primary hover:text-[#003366] font-medium">
+                  className="text-primary hover:text-[#003366] font-medium"
+                >
                   S'inscrire
                 </Link>
               </p>
@@ -237,12 +247,14 @@ const LoginPage = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg">
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                ></path>
               </svg>
             </div>
           </div>
@@ -252,11 +264,13 @@ const LoginPage = () => {
         title="Réinitialisation du mot de passe"
         visible={forgotPasswordModalVisible}
         onCancel={handleCancelForgotPassword}
-        footer={null}>
+        footer={null}
+      >
         <Form
           form={forgotPasswordForm}
           layout="vertical"
-          onFinish={handleForgotPasswordSubmit}>
+          onFinish={handleForgotPasswordSubmit}
+        >
           <p className="mb-4">
             Veuillez sélectionner votre profil et entrer votre adresse email.
             Nous vous enverrons un lien pour réinitialiser votre mot de passe.
@@ -274,7 +288,8 @@ const LoginPage = () => {
                 type: "email",
                 message: "Veuillez entrer une adresse email valide!",
               },
-            ]}>
+            ]}
+          >
             <Input
               prefix={<MailOutlined className="text-gray-400" />}
               placeholder="votre@email.com"
@@ -298,7 +313,8 @@ const LoginPage = () => {
         }
         okText={modalType === "success" ? "OK" : "Try Again"}
         closable={false}
-        maskClosable={false}>
+        maskClosable={false}
+      >
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           {modalType === "success" ? (
             <CheckCircleOutlined

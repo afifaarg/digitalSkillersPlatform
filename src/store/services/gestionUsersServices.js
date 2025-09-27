@@ -5,6 +5,7 @@ import {
   logoutUrl,
   profileFreelancerUrl,
   updateProfileFreelancerUrl,
+  profileEmployeurUrl
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -27,6 +28,17 @@ export const profileFreelancerService = (freelancerId) => {
 export const updateProfileFreelancerService = (params) => {
   return  axiosInstance.put(
       `${updateProfileFreelancerUrl}${params.id}/`,
+      params
+    );
+
+};
+export const profileEmployeurService = (EmployeurId) => {
+  return axiosInstance.get(`${profileEmployeurUrl}${EmployeurId}`);
+};
+
+export const updateProfileEmployeurService = (params) => {
+  return  axiosInstance.put(
+      `${profileEmployeurUrl}${params.id}/`,
       params
     );
 

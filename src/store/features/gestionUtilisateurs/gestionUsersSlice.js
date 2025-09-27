@@ -23,6 +23,18 @@ const initialState = {
     loading: false,
     success: false,
   },
+  profileEmployeur: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  updateProfileEmployeur: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
   signInAuth: {
     data: null,
     isError: false,
@@ -141,6 +153,43 @@ export const gestionUtilisateursSlice = createSlice({
       state.updateProfileFreelancer.isError = true;
       state.updateProfileFreelancer.success = false;
     },
+
+    // Employeur profile
+    profileEmployeurPending: (state) => {
+      state.profileEmployeur.loading = true;
+      state.profileEmployeur.isError = false;
+      state.profileEmployeur.success = false;
+    },
+    profileEmployeurFulfilled: (state, action) => {
+      state.profileEmployeur.data = action.payload;
+      state.profileEmployeur.loading = false;
+      state.profileEmployeur.isError = false;
+      state.profileEmployeur.success = true;
+    },
+    profileEmployeurRejected: (state, action) => {
+      state.profileEmployeur.data = "";
+      state.profileEmployeur.loading = false;
+      state.profileEmployeur.isError = true;
+      state.profileEmployeur.success = false;
+    },
+    // Employeur profile
+    updateProfileEmployeurPending: (state) => {
+      state.updateProfileEmployeur.loading = true;
+      state.updateProfileEmployeur.isError = false;
+      state.updateProfileEmployeur.success = false;
+    },
+    updateProfileEmployeurFulfilled: (state, action) => {
+      state.updateProfileEmployeur.data = action.payload;
+      state.updateProfileEmployeur.loading = false;
+      state.updateProfileEmployeur.isError = false;
+      state.updateProfileEmployeur.success = true;
+    },
+    updateProfileEmployeurRejected: (state, action) => {
+      state.updateProfileEmployeur.data = "";
+      state.updateProfileEmployeur.loading = false;
+      state.updateProfileEmployeur.isError = true;
+      state.updateProfileEmployeur.success = false;
+    },
   },
 });
 
@@ -168,6 +217,14 @@ export const {
   updateProfileFreelancerPending,
   updateProfileFreelancerFulfilled,
   updateProfileFreelancerRejected,
+
+  profileEmployeurPending,
+  profileEmployeurFulfilled,
+  profileEmployeurRejected,
+
+  updateProfileEmployeurPending,
+  updateProfileEmployeurFulfilled,
+  updateProfileEmployeurRejected
 } = gestionUtilisateursSlice.actions;
 
 export const selectsignUpEmployeur = (state) =>
@@ -179,8 +236,14 @@ export const selectSignUpFreelancer = (state) =>
 export const selectFreelancerProfile = (state) =>
   state.gestionUtilisateurs.profileFreelancer;
 
+export const selectEmployeurProfile = (state) =>
+  state.gestionUtilisateurs.profileEmployeur;
+
 export const selectUpdateFreelancerProfile = (state) =>
   state.gestionUtilisateurs.updateProfileFreelancer;
+
+export const selectUpdateEmployeurProfile = (state) =>
+  state.gestionUtilisateurs.updateProfileEmployeur;
 
 export const selectSignInAuth = (state) => state.gestionUtilisateurs.signInAuth;
 

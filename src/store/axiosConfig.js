@@ -24,7 +24,7 @@ axiosInstance.interceptors.request.use(
   (config) => {
     const accessToken = userToken || "";
     if (accessToken) {
-      config.headers.Authorization = ``;
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
   },

@@ -19,6 +19,7 @@ const GeneralInfoStep = ({
       <Title level={4} className="mb-6">
         {accountType === "individual" ? "Personal" : "Company"} Information
       </Title>
+
       <Form.Item
         name="accountType"
         label="Account Type"
