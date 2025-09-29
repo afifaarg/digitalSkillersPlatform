@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Button,
@@ -9,172 +9,20 @@ import {
   Card,
   Progress,
   Typography,
-  Modal,
   Empty,
 } from "antd";
 import {
   TeamOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  EnvironmentOutlined,
+
 } from "@ant-design/icons";
 import { getMatchingProfiles } from "../../../mockApi";
+import ProfileModal from "./ProfileModal";
+import { useDispatch, useSelector } from "react-redux";
+import { getMatchingFreelancersAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { selectGetMatchingFreelancers } from "../../../../../store/features/gestionOffres/gestionOffresSlice";
 
 const { Text, Title } = Typography;
 
-const ProfileModal = ({ profile, visible, onClose }) => {
-  if (!profile) return null;
-
-  return (
-    <Modal
-      title={
-        <h3 className="text-xl font-semibold text-gray-800">
-          {profile.name}'s Profile
-        </h3>
-      }
-      visible={visible}
-      onCancel={onClose}
-      footer={null}
-      width={700}
-      centered
-      className="rounded-lg">
-      <div className="p-4">
-        <div className="flex flex-col sm:flex-row gap-6 items-center mb-6">
-          <div className="relative">
-            <Avatar
-              size={120}
-              src={profile.avatar}
-              className="border-2 border-blue-100"
-            />
-            <div className="absolute -bottom-3 -right-3 bg-white p-1 rounded-full shadow-md">
-              <Progress
-                type="circle"
-                width={60}
-                percent={profile.matchScore}
-                strokeColor={{
-                  "0%": "#ff4d4f",
-                  "100%": "#52c41a",
-                }}
-                format={(percent) => `${percent}%`}
-              />
-            </div>
-          </div>
-
-          <div className="flex-1">
-            <h4 className="text-2xl font-medium text-gray-900 mb-1">
-              {profile.name}
-            </h4>
-            <p className="text-lg text-gray-500 mb-3">{profile.title}</p>
-
-            <div className="space-y-1 text-gray-700">
-              <div className="flex items-center gap-2">
-                <MailOutlined className="text-gray-400" />
-                <span>{profile.email}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <PhoneOutlined className="text-gray-400" />
-                <span>{profile.phone}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <EnvironmentOutlined className="text-gray-400" />
-                <span>{profile.location}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-gray-200 my-4"></div>
-
-        {/* Main Content */}
-        <div className="space-y-6">
-          {/* About Section */}
-          <div>
-            <h5 className="text-lg font-medium text-gray-800 mb-2">About</h5>
-            <p className="text-gray-700">{profile.bio}</p>
-          </div>
-
-          {/* Personal Details */}
-          <div>
-            <h5 className="text-lg font-medium text-gray-800 mb-3">
-              Personal Details
-            </h5>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex gap-2">
-                <span className="font-medium text-gray-700">Age:</span>
-                <span>{profile.age}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-gray-700">Gender:</span>
-                <span>{profile.gender}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-gray-700">Nationality:</span>
-                <span>{profile.nationality}</span>
-              </div>
-              <div className="flex gap-2">
-                <span className="font-medium text-gray-700">Languages:</span>
-                <span>{profile.languages.join(", ")}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Education */}
-          <div>
-            <h5 className="text-lg font-medium text-gray-800 mb-3">
-              Education
-            </h5>
-            <div className="space-y-4">
-              {profile.education.map((edu, index) => (
-                <div key={index} className="border-l-4 border-blue-200 pl-4">
-                  <h6 className="font-medium text-gray-900">{edu.degree}</h6>
-                  <p className="text-gray-700">{edu.institution}</p>
-                  <p className="text-sm text-gray-500">
-                    {edu.startYear} - {edu.endYear || "Present"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Experience */}
-          <div>
-            <h5 className="text-lg font-medium text-gray-800 mb-3">
-              Experience
-            </h5>
-            <div className="space-y-4">
-              {profile.experience.map((exp, index) => (
-                <div key={index} className="border-l-4 border-blue-200 pl-4">
-                  <h6 className="font-medium text-gray-900">{exp.position}</h6>
-                  <p className="text-gray-700">{exp.company}</p>
-                  <p className="text-sm text-gray-500">
-                    {exp.startDate} - {exp.endDate || "Present"}
-                  </p>
-                  {exp.description && (
-                    <p className="text-gray-600 mt-1">{exp.description}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Skills */}
-          <div>
-            <h5 className="text-lg font-medium text-gray-800 mb-3">Skills</h5>
-            <div className="flex flex-wrap gap-2">
-              {profile.skills.map((skill, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </Modal>
-  );
-};
 
 const ListeProfileMatched = ({ matchingProfiles }) => {
   const { id } = useParams();
@@ -183,71 +31,24 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
     useState(matchingProfiles);
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const dispatch = useDispatch();
+  const {data: matchingProfilesData, loading: matchingProfilesLoading, isError: matchingProfilesError} = useSelector(selectGetMatchingFreelancers)
 
+  useEffect(() => {
+    handleMatchProfiles();
+  }, [id]);
   const handleMatchProfiles = async () => {
-    setProfilesLoading(true);
-    try {
-      const profiles = await getMatchingProfiles(id);
-      setMatchingProfilesList(profiles);
-      message.success(`Found ${profiles.length} matching profiles`);
-    } catch (error) {
-      message.error("Failed to match profiles");
-    } finally {
-      setProfilesLoading(false);
-    }
+   const payload = {Offer : id }
+    dispatch(getMatchingFreelancersAsync(payload));
   };
-
+  console.log("matchingProfilesList", matchingProfilesData);
   const navigate = useNavigate();
   const handleContactProfile = (profile) => {
     navigate("/contractWorkSpaceEmployeur");
   };
 
   const handleViewProfile = (profile) => {
-    setSelectedProfile({
-      ...profile,
-      // Adding mock CV data for demonstration
-      title: "Senior Software Engineer",
-      email: "john.doe@example.com",
-      phone: "+1 (555) 123-4567",
-      location: "San Francisco, CA",
-      bio: "Experienced software engineer with 5+ years of experience in building scalable web applications. Specialized in React, Node.js, and cloud technologies.",
-      age: 32,
-      gender: "Male",
-      nationality: "American",
-      languages: ["English", "Spanish"],
-      education: [
-        {
-          degree: "Master of Computer Science",
-          institution: "Stanford University",
-          startYear: "2012",
-          endYear: "2014",
-        },
-        {
-          degree: "Bachelor of Science in Software Engineering",
-          institution: "University of California",
-          startYear: "2008",
-          endYear: "2012",
-        },
-      ],
-      experience: [
-        {
-          position: "Senior Software Engineer",
-          company: "Tech Corp Inc.",
-          startDate: "2019",
-          endDate: "Present",
-          description:
-            "Leading a team of 5 developers to build enterprise SaaS solutions.",
-        },
-        {
-          position: "Software Engineer",
-          company: "Web Solutions LLC",
-          startDate: "2016",
-          endDate: "2019",
-          description:
-            "Developed and maintained multiple client-facing web applications.",
-        },
-      ],
-    });
+    setSelectedProfile(profile);
     setModalVisible(true);
   };
 
@@ -269,10 +70,10 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
             Refresh Matches
           </Button>
         }>
-        {matchingProfilesList.length > 0 ? (
+        {matchingProfilesData?.length > 0 ? (
           <List
             itemLayout="horizontal"
-            dataSource={matchingProfilesList}
+            dataSource={matchingProfilesData}
             renderItem={(profile) => (
               <List.Item
                 actions={[
@@ -282,35 +83,48 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
                     View Profile
                   </Button>,
                   <Button
-                    type="primary"
+                    type="success"
                     onClick={() => handleContactProfile(profile)}
                     ghost>
-                    Contact
+                    Accept & Contact
                   </Button>,
+                  <Button
+                    type="danger"
+                    onClick={() => handleContactProfile(profile)}
+                    ghost>
+                    Refuse
+                  </Button>
                 ]}>
                 <List.Item.Meta
                   avatar={<Avatar src={profile.avatar} size="large" />}
-                  title={<Text strong>{profile.name}</Text>}
+                  title={<Text strong>{profile.freelancer_username}</Text>}
                   description={
                     <div className="space-y-2">
                       <div>
                         <Progress
-                          percent={profile.matchScore}
+                          percent={profile.match_score}
                           size="small"
                           strokeColor="#52c41a"
                           showInfo={false}
                         />
-                        <Text type="secondary">
-                          Match: <Text strong>{profile.matchScore}%</Text>
+                        <Text type="bold">
+                          Total Match: <Text strong>{profile.match_score}%</Text>
                         </Text>
                       </div>
                       <div className="flex flex-wrap gap-1">
-                        {profile.skills.slice(0, 5).map((skill) => (
-                          <Tag key={skill}>{skill}</Tag>
-                        ))}
-                        {profile.skills.length > 5 && (
-                          <Tag>+{profile.skills.length - 5}</Tag>
-                        )}
+                        <Text type="secondary">
+                          Skill Match: <Text strong>{profile.skills_match}%</Text>
+                        </Text>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <Text type="secondary">
+                          Experience Match: <Text strong>{profile.experience_match}%</Text>
+                        </Text>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <Text type="secondary">
+                          Skill Match: <Text strong>{profile.budget_match}%</Text>
+                        </Text>
                       </div>
                     </div>
                   }

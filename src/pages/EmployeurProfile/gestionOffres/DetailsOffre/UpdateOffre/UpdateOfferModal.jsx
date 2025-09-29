@@ -14,16 +14,19 @@ import {
   Tag,
   message,
   Typography,
+  Alert,
 } from "antd";
 import { UploadOutlined, PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { updateProfileFreelancerAsync } from "../../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
-import { updateOfferAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { getOffersDetailsAsync, updateOfferAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
 import { selectUpdateOffer } from "../../../../../store/features/gestionOffres/gestionOffresSlice";
 import { useDispatch, useSelector } from "react-redux";
+import ResultModal from "../../../../../components/ResultModal";
 
 const { TextArea } = Input;
 const { Option } = Select;
 const { Text } = Typography;
+
 const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
   const { id } = useParams();
   const [form] = Form.useForm();
@@ -33,7 +36,182 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
   const [languages, setLanguages] = useState([]);
   const [newSkill, setNewSkill] = useState("");
   const [newLanguage, setNewLanguage] = useState("");
+  const [jobCategories, setJobCategories] = useState([]);
+  const [skillsOptions, setSkillsOptions] = useState([]);
+  const [showSkillChangeAlert, setShowSkillChangeAlert] = useState(false);
+  const [originalCategory, setOriginalCategory] = useState("");
+  
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const categories = [
+      "Web Development",
+      "Mobile Development",
+      "Graphic Design",
+      "Digital Marketing",
+      "Content Writing",
+      "Video Editing",
+      "Photography",
+      "SEO/SEM",
+      "Social Media Management",
+      "Data Entry",
+      "Virtual Assistance",
+      "Translation",
+      "Audio Production",
+      "Game Development",
+      "3D Modeling",
+      "Illustration",
+      "UX/UI Design",
+      "Project Management",
+      "Business Consulting",
+      "Accounting",
+      "Legal Services",
+    ];
+
+    setJobCategories(categories);
+  }, []);
+
+  const fetchSkills = async (category) => {
+    try {
+      const mockSkillsData = {
+        "Web Development": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "React",
+          "Node.js",
+          "PHP",
+          "Python",
+          "Django",
+          "WordPress",
+          "TypeScript",
+          "Vue.js",
+          "Angular",
+          "Express.js",
+          "MongoDB",
+          "MySQL",
+        ],
+        "Mobile Development": [
+          "iOS",
+          "Android",
+          "React Native",
+          "Flutter",
+          "Swift",
+          "Kotlin",
+          "Java",
+          "Objective-C",
+          "Xamarin",
+          "Ionic",
+        ],
+        "Graphic Design": [
+          "Photoshop",
+          "Illustrator",
+          "InDesign",
+          "Canva",
+          "Typography",
+          "Logo Design",
+          "Branding",
+          "Figma",
+          "Adobe XD",
+          "Sketch",
+        ],
+        "Digital Marketing": [
+          "SEO",
+          "Google Analytics",
+          "Facebook Ads",
+          "Google Ads",
+          "Content Marketing",
+          "Email Marketing",
+          "Social Media",
+          "PPC",
+        ],
+        "Content Writing": [
+          "Blog Writing",
+          "Copywriting",
+          "Technical Writing",
+          "Proofreading",
+          "Editing",
+          "Creative Writing",
+          "SEO Writing",
+          "Content Strategy",
+        ],
+        "Video Editing": [
+          "Premiere Pro",
+          "Final Cut Pro",
+          "After Effects",
+          "DaVinci Resolve",
+          "Color Grading",
+          "Motion Graphics",
+          "Video Production",
+          "Animation",
+        ],
+        Photography: [
+          "Portrait Photography",
+          "Landscape Photography",
+          "Photo Editing",
+          "Lightroom",
+          "Photoshop",
+          "Studio Lighting",
+          "Commercial Photography",
+        ],
+        "SEO/SEM": [
+          "Keyword Research",
+          "On-Page SEO",
+          "Off-Page SEO",
+          "Technical SEO",
+          "Google Search Console",
+          "SEMrush",
+          "Ahrefs",
+          "Link Building",
+        ],
+        "Social Media Management": [
+          "Content Creation",
+          "Community Management",
+          "Social Media Strategy",
+          "Analytics",
+          "Paid Social",
+          "Influencer Marketing",
+          "Brand Management",
+        ],
+        "Data Entry": [
+          "Typing",
+          "Excel",
+          "Data Processing",
+          "Accuracy",
+          "Attention to Detail",
+          "Database Management",
+          "CRM",
+          "QuickBooks",
+        ],
+      };
+
+      const skills = mockSkillsData[category] || [
+        "Communication",
+        "Time Management",
+        "Problem Solving",
+        "Creativity",
+        "Adaptability",
+        "Teamwork",
+        "Leadership",
+      ];
+
+      setSkillsOptions(skills);
+    } catch (error) {
+      console.error("Error fetching skills:", error);
+    }
+  };
+
+  const handleCategoryChange = (category) => {
+    const currentCategory = form.getFieldValue("job_category");
+    
+    // Show alert if category is being changed from the original
+    if (originalCategory && category !== originalCategory) {
+      setShowSkillChangeAlert(true);
+    }
+    
+    fetchSkills(category);
+  };
+
   useEffect(() => {
     if (offer) {
       form.setFieldsValue({
@@ -50,6 +228,10 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
 
       setSkills(offer.required_skills || []);
       setLanguages(offer.required_languages || []);
+      setOriginalCategory(offer.job_category);
+      if (offer.job_category) {
+        fetchSkills(offer.job_category);
+      }
     }
   }, [offer, form]);
 
@@ -67,14 +249,32 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
     dispatch(updateOfferAsync(updatedOffer, handleResponse));
   };
 
-  const handleResponse = (isError) => {
-    if (isError) {
-      alert("Offer updated successfully");
-      dispatch(getOffersDetailsAsync(id));
-    } else {
-      alert("Failed to update offer");
-    }
-  };
+  const [modalVisible, setModalVisible] = useState(false);
+   const [modalType, setModalType] = useState("");
+   const [modalMessage, setModalMessage] = useState("");
+ 
+   const handleResponse = (isError, error) => {
+     if (isError) {
+       showModal(
+         "error",
+         error || "Error occurred. Please check your information."
+       );
+     } else {
+       showModal("success", "Operation completed successfully!");
+     }
+   };
+ 
+   const showModal = (type, message) => {
+     setModalType(type);
+     setModalMessage(message);
+     setModalVisible(true);
+   };
+ 
+   const closeModal = () => {
+     setModalVisible(false);
+     setEditModalVisible(false);
+     dispatch(getOffersDetailsAsync(offer?.id));
+   };
 
   const handleFileChange = ({ fileList: newFileList }) => {
     setFileList(newFileList);
@@ -116,7 +316,15 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
     }
   };
 
+  // Add skill from suggested skills
+  const addSuggestedSkill = (skill) => {
+    if (!skills.includes(skill)) {
+      setSkills([...skills, skill]);
+    }
+  };
+
   return (
+    <>
     <Modal
       title="Edit Job Offer"
       width={900}
@@ -140,17 +348,31 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
           name="job_category"
           label="Job Category"
           rules={[{ required: true, message: "Please select a job category" }]}>
-          <Select size="large" placeholder="Select job category">
-            <Option value="Web Development">Web Development</Option>
-            <Option value="Mobile Development">Mobile Development</Option>
-            <Option value="UI/UX Design">UI/UX Design</Option>
-            <Option value="DevOps">DevOps</Option>
-            <Option value="Data Science">Data Science</Option>
-            <Option value="Machine Learning">Machine Learning</Option>
-            <Option value="Cybersecurity">Cybersecurity</Option>
-            <Option value="Cloud Computing">Cloud Computing</Option>
+          <Select 
+            size="large" 
+            placeholder="Select job category"
+            onChange={handleCategoryChange}
+          >
+            {jobCategories.map((category) => (
+              <Option key={category} value={category}>
+                {category}
+              </Option>
+            ))}
           </Select>
         </Form.Item>
+
+        {/* Alert for category change */}
+        {showSkillChangeAlert && (
+          <Alert
+            message="Category Changed"
+            description="You have changed the job category. Please review and update the required skills accordingly."
+            type="warning"
+            showIcon
+            closable
+            onClose={() => setShowSkillChangeAlert(false)}
+            className="mb-4"
+          />
+        )}
 
         {/* Job Description */}
         <Form.Item
@@ -170,12 +392,32 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
         {/* Skills Section */}
         <Form.Item label="Required Skills">
           <div className="mb-3">
+            {/* Suggested Skills */}
+            {skillsOptions.length > 0 && (
+              <div className="mb-3">
+                <Text strong className="block mb-2">Suggested Skills for {form.getFieldValue("job_category")}:</Text>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {skillsOptions.map((skill, index) => (
+                    <Tag
+                      key={index}
+                      className="py-1 px-3 text-sm cursor-pointer hover:bg-blue-50"
+                      color={skills.includes(skill) ? "blue" : "default"}
+                      onClick={() => addSuggestedSkill(skill)}
+                    >
+                      {skill} {skills.includes(skill) ? "✓" : "+"}
+                    </Tag>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Add Custom Skill */}
             <div className="flex gap-2 mb-2">
               <Input
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
                 onKeyPress={handleSkillKeyPress}
-                placeholder="Add a skill (press Enter to add)"
+                placeholder="Add a custom skill (press Enter to add)"
                 size="middle"
               />
               <Button
@@ -186,20 +428,25 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
                 Add
               </Button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill, index) => (
-                <Tag
-                  key={index}
-                  closable
-                  onClose={() => removeSkill(skill)}
-                  className="py-1 px-3 text-sm"
-                  color="blue">
-                  {skill}
-                </Tag>
-              ))}
-              {skills.length === 0 && (
-                <Text type="secondary">No skills added yet</Text>
-              )}
+            
+            {/* Current Skills */}
+            <div className="mb-2">
+              <Text strong className="block mb-2">Current Skills:</Text>
+              <div className="flex flex-wrap gap-2">
+                {skills.map((skill, index) => (
+                  <Tag
+                    key={index}
+                    closable
+                    onClose={() => removeSkill(skill)}
+                    className="py-1 px-3 text-sm"
+                    color="blue">
+                    {skill}
+                  </Tag>
+                ))}
+                {skills.length === 0 && (
+                  <Text type="secondary">No skills added yet</Text>
+                )}
+              </div>
             </div>
           </div>
         </Form.Item>
@@ -386,6 +633,16 @@ const UpdateOfferModal = ({ offer, editModalVisible, setEditModalVisible }) => {
         </Form.Item>
       </Form>
     </Modal>
+    {modalVisible && (
+        <ResultModal
+          modalVisible={modalVisible}
+          modalMessage={modalMessage}
+          closeModal={closeModal}
+          setModalVisible={setModalVisible}
+          modalType={modalType}
+        />
+      )}
+    </>
   );
 };
 

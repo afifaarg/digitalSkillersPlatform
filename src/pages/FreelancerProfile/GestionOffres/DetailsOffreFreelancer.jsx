@@ -1,4 +1,3 @@
-// components/DetailsOffreFreelancer.js
 import React, { useState } from "react";
 import {
   Card,

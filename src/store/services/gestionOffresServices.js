@@ -19,7 +19,7 @@ export const getOffersDetailsService = (params) => {
 };
 
 export const getMatchingFreelancersService = (params) => {
-  return axiosInstance.get(`${offersUrl}matching-freelancers/`, { params });
+  return axiosInstance.post(`/match-freelancers/`, { ...params });
 };
 
 export const updateOfferService = (params) => {
