@@ -25,6 +25,12 @@ const initialState = {
     loading: false,
     success: false,
   },
+  updateMatchingFreelancers: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
   updateOffer: {
     data: null,
     isError: false,
@@ -119,6 +125,25 @@ export const gestionOffersSlice = createSlice({
       state.getMatchingFreelancers.success = false;
     },
 
+    // Get Matching Freelancers
+    updateMatchingFreelancersPending: (state) => {
+      state.updateMatchingFreelancers.loading = true;
+      state.updateMatchingFreelancers.isError = false;
+      state.updateMatchingFreelancers.success = false;
+    },
+    updateMatchingFreelancersFulfilled: (state, action) => {
+      state.updateMatchingFreelancers.data = action.payload;
+      state.updateMatchingFreelancers.loading = false;
+      state.updateMatchingFreelancers.isError = false;
+      state.updateMatchingFreelancers.success = true;
+    },
+    updateMatchingFreelancersRejected: (state, action) => {
+      state.updateMatchingFreelancers.data = null;
+      state.updateMatchingFreelancers.loading = false;
+      state.updateMatchingFreelancers.isError = true;
+      state.updateMatchingFreelancers.success = false;
+    },
+
     // Update Offer
     updateOfferPending: (state) => {
       state.updateOffer.loading = true;
@@ -164,22 +189,27 @@ export const {
   createOfferPending,
   createOfferFulfilled,
   createOfferRejected,
-  
+
   // Delete Offer
   deleteOfferPending,
   deleteOfferFulfilled,
   deleteOfferRejected,
-  
+
   // Get Offers List
   getOffersListPending,
   getOffersListFulfilled,
   getOffersListRejected,
-  
+
   // Get Matching Freelancers
   getMatchingFreelancersPending,
   getMatchingFreelancersFulfilled,
   getMatchingFreelancersRejected,
-  
+
+  //update matching
+  updateMatchingFreelancersPending,
+  updateMatchingFreelancersFulfilled,
+  updateMatchingFreelancersRejected,
+
   // Update Offer
   updateOfferPending,
   updateOfferFulfilled,
@@ -187,7 +217,7 @@ export const {
 
   getOffersDetailsPending,
   getOffersDetailsFulfilled,
-  getOffersDetailsRejected
+  getOffersDetailsRejected,
 } = gestionOffersSlice.actions;
 
 // Selectors
@@ -195,7 +225,10 @@ export const selectCreateOffer = (state) => state.gestionOffers.createOffer;
 export const selectDetailsOffer = (state) => state.gestionOffers.detailsOffer;
 export const selectDeleteOffer = (state) => state.gestionOffers.deleteOffer;
 export const selectGetOffersList = (state) => state.gestionOffers.getOffersList;
-export const selectGetMatchingFreelancers = (state) => state.gestionOffers.getMatchingFreelancers;
+export const selectGetMatchingFreelancers = (state) =>
+  state.gestionOffers.getMatchingFreelancers;
+export const selectUpdateMatchingFreelancers = (state) =>
+  state.gestionOffers.updateMatchingFreelancers;
 export const selectUpdateOffer = (state) => state.gestionOffers.updateOffer;
 
 export default gestionOffersSlice.reducer;

@@ -4,38 +4,41 @@ import {
   deleteOfferService,
   getOffersListService,
   getMatchingFreelancersService,
+  updateMatchingFreelancersService,
   updateOfferService,
-  getOffersDetailsService
-} from '../../services/gestionOffresServices';
+  getOffersDetailsService,
+} from "../../services/gestionOffresServices";
 
-import { 
+import {
   createOfferPending,
   createOfferFulfilled,
   createOfferRejected,
-  
+
   // Delete Offer
   deleteOfferPending,
   deleteOfferFulfilled,
   deleteOfferRejected,
-  
+
   // Get Offers List
   getOffersListPending,
   getOffersListFulfilled,
   getOffersListRejected,
-  
+
   // Get Matching Freelancers
   getMatchingFreelancersPending,
   getMatchingFreelancersFulfilled,
   getMatchingFreelancersRejected,
-  
+
   // Update Offer
   updateOfferPending,
   updateOfferFulfilled,
   updateOfferRejected,
-
   getOffersDetailsPending,
   getOffersDetailsFulfilled,
-  getOffersDetailsRejected
+  getOffersDetailsRejected,
+  updateMatchingFreelancersPending,
+  updateMatchingFreelancersFulfilled,
+  updateMatchingFreelancersRejected,
 } from "./gestionOffresSlice";
 
 // Create Offer Async Thunk
@@ -135,6 +138,30 @@ export const getMatchingFreelancersAsync = (params, handleResponse = false) => {
     } catch (error) {
       console.log("error", error);
       dispatch(getMatchingFreelancersRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
+// update Matching Freelancers Async Thunk
+export const updateMatchingFreelancersAsync = (
+  params,
+  handleResponse = false
+) => {
+  return async (dispatch) => {
+    dispatch(updateMatchingFreelancersPending());
+    try {
+      const response = await updateMatchingFreelancersService(params);
+      const data = await response.data;
+      dispatch(updateMatchingFreelancersFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(updateMatchingFreelancersRejected(error));
       if (handleResponse) {
         handleResponse(true);
       }
