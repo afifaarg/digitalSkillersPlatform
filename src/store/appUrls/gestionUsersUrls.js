@@ -9,3 +9,5 @@ export const FREELANCER_EXPERIENCE_URL = '/experiences/';
 export const FREELANCER_CERTIFICATION_URL = '/certifications/';
 export const profileEmployeurUrl = "/employers/";
 export const offersUrl = '/offers/';
+export const freelancerContractUrl = '/work-contracts/';
+export const offresPostualblesUrl = '/offers/';

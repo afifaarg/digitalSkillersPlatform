@@ -67,14 +67,14 @@ const AppSidebar = () => {
         defaultSelectedKeys={["dashboard"]}
         style={{ borderRight: 0 }}
       >
-        <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
-          <NavLink to="/dashboard">Dashboard</NavLink>
-        </Menu.Item>
         <Menu.Item key="profile" icon={<UserOutlined />}>
-          <NavLink to="/profile">Profile</NavLink>
+          <NavLink to="/profile">Tableau de Bord</NavLink>
         </Menu.Item>
         <Menu.Item key="offers" icon={<FileTextOutlined />}>
-          <NavLink to="/MesOffres">Mes Offres</NavLink>
+          <NavLink to="/OffresPostulables">Liste des Offres</NavLink>
+        </Menu.Item>
+        <Menu.Item key="offers" icon={<FileTextOutlined />}>
+          <NavLink to="/MesOffres">Mes Contracts</NavLink>
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item key="logout" icon={<LogoutOutlined />} danger>

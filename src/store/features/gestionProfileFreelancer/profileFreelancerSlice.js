@@ -60,6 +60,30 @@ const initialState = {
     loading: false,
     success: false,
   },
+  mesContracts: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  OffresPostulables: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  detailsContract: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  detailsOffrePostulable: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
 };
 
 export const gestionProfileFreelancerSlice = createSlice({
@@ -236,6 +260,76 @@ export const gestionProfileFreelancerSlice = createSlice({
       state.deleteCertification.isError = true;
       state.deleteCertification.success = false;
     },
+    // Mescontracts
+    mesContractsPending: (state) => {
+      state.mesContracts.loading = true;
+      state.mesContracts.isError = false;
+      state.mesContracts.success = false;
+    },
+    mesContractsFulfilled: (state, action) => {
+      state.mesContracts.data = action.payload;
+      state.mesContracts.loading = false;
+      state.mesContracts.isError = false;
+      state.mesContracts.success = true;
+    },
+    mesContractsRejected: (state, action) => {
+      state.mesContracts.data = null;
+      state.mesContracts.loading = false;
+      state.mesContracts.isError = true;
+      state.mesContracts.success = false;
+    },
+    detailsContractPending: (state) => {
+      state.detailsContract.loading = true;
+      state.detailsContract.isError = false;
+      state.detailsContract.success = false;
+    },
+    detailsContractFulfilled: (state, action) => {
+      state.detailsContract.data = action.payload;
+      state.detailsContract.loading = false;
+      state.detailsContract.isError = false;
+      state.detailsContract.success = true;
+    },
+    detailsContractRejected: (state, action) => {
+      state.detailsContract.data = null;
+      state.detailsContract.loading = false;
+      state.detailsContract.isError = true;
+      state.detailsContract.success = false;
+    },
+    // OffresPostulables
+    offresPostulablesPending: (state) => {
+      state.OffresPostulables.loading = true;
+      state.OffresPostulables.isError = false;
+      state.OffresPostulables.success = false;
+    },
+    offresPostulablesFulfilled: (state, action) => {
+      state.OffresPostulables.data = action.payload;
+      state.OffresPostulables.loading = false;
+      state.OffresPostulables.isError = false;
+      state.OffresPostulables.success = true;
+    },
+    offresPostulablesRejected: (state, action) => {
+      state.OffresPostulables.data = null;
+      state.OffresPostulables.loading = false;
+      state.OffresPostulables.isError = true;
+      state.OffresPostulables.success = false;
+    },
+    detailsOffrePostulablePending: (state) => {
+      state.detailsOffrePostulable.loading = true;
+      state.detailsOffrePostulable.isError = false;
+      state.detailsOffrePostulable.success = false;
+    },
+    detailsOffrePostulableFulfilled: (state, action) => {
+      state.detailsOffrePostulable.data = action.payload;
+      state.detailsOffrePostulable.loading = false;
+      state.detailsOffrePostulable.isError = false;
+      state.detailsOffrePostulable.success = true;
+    },
+    detailsOffrePostulableRejected: (state, action) => {
+      state.detailsOffrePostulable.data = null;
+      state.detailsOffrePostulable.loading = false;
+      state.detailsOffrePostulable.isError = true;
+      state.detailsOffrePostulable.success = false;
+    },
   },
 });
 
@@ -278,6 +372,22 @@ export const {
   deleteCertificationPending,
   deleteCertificationFulfilled,
   deleteCertificationRejected,
+
+  offresPostulablesPending,
+  offresPostulablesFulfilled,
+  offresPostulablesRejected,
+
+  mesContractsFulfilled,
+  mesContractsPending,
+  mesContractsRejected,
+
+  detailsContractPending,
+  detailsContractFulfilled,
+  detailsContractRejected,
+
+  detailsOffrePostulablePending,
+  detailsOffrePostulableFulfilled,
+  detailsOffrePostulableRejected,
 } = gestionProfileFreelancerSlice.actions;
 
 // Selectors
@@ -292,5 +402,10 @@ export const selectDeleteExperience = (state) => state.gestionProfileFreelancer.
 export const selectUpdateCertification = (state) => state.gestionProfileFreelancer.updateCertification;
 export const selectAddCertification = (state) => state.gestionProfileFreelancer.addCertification;
 export const selectDeleteCertification = (state) => state.gestionProfileFreelancer.deleteCertification;
+
+export const selectMesContracts = (state) => state.gestionProfileFreelancer.mesContracts;
+export const selectOffresPostulables = (state) => state.gestionProfileFreelancer.OffresPostulables;
+export const selectDetailsContract = (state) => state.gestionProfileFreelancer.detailsContract;
+export const selectDetailsOffre = (state) => state.gestionProfileFreelancer.detailsOffrePostulable;
 
 export default gestionProfileFreelancerSlice.reducer;

@@ -2,6 +2,8 @@ import {
   FREELANCER_CERTIFICATION_URL,
   FREELANCER_EDUCATION_URL,
   FREELANCER_EXPERIENCE_URL,
+  freelancerContractUrl,
+  offresPostualblesUrl,
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -44,4 +46,17 @@ export const addCertificationService = (params) => {
 
 export const deleteCertificationService = (params) => {
   return axiosInstance.delete(`${FREELANCER_CERTIFICATION_URL}${params.id}/`);
+};
+export const mesContractsService = (freelancerId) => {
+  return axiosInstance.get(`${freelancerContractUrl}?freelancer_profile=${freelancerId}`);
+};
+
+export const detailsContractService = (contractId) => {
+  return axiosInstance.get(`${freelancerContractUrl}${contractId}`);
+};
+export const offresPostulablesService = () => {
+  return axiosInstance.get(`${offresPostualblesUrl}`);
+};
+export const detailsOffrePostulableService = (offreId) => {
+  return axiosInstance.get(`${offresPostualblesUrl}${offreId}`);
 };

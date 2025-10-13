@@ -62,7 +62,6 @@ export const createOfferAsync = (params, handleResponse = false) => {
   };
 };
 
-// Delete Offer Async Thunk
 export const deleteOfferAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(deleteOfferPending());

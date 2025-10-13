@@ -1,5 +1,5 @@
 // components/MesOffres.js
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   Avatar,
@@ -29,6 +29,10 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { freelancerOffers } from "../mockData";
+import { useDispatch, useSelector } from "react-redux";
+import { selectMesContracts } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
+import { mesContractsAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
+import useToken from "../../../customHooks/useToken";
 
 const { Search } = Input;
 
@@ -37,7 +41,12 @@ const MesOffres = () => {
   const [searchText, setSearchText] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
+  const {
+    loading,
+    isError,
+    data: offersData,
+  } = useSelector(selectMesContracts);
   const renderStatus = (status) => {
     const statusConfig = {
       active: { color: "blue", text: "Active", icon: <ClockCircleOutlined /> },
@@ -79,7 +88,12 @@ const MesOffres = () => {
   const handleViewDetails = (offer) => {
     navigate(`/MesOffres/${offer.id}`);
   };
-
+  const { getIdUser, getUserId } = useToken();
+  useEffect(() => {
+    if (getIdUser()) {
+      dispatch(mesContractsAsync(getIdUser()));
+    }
+  }, []);
   const filteredOffers = freelancerOffers.filter((offer) => {
     const matchesSearch =
       offer.title.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -299,7 +313,7 @@ const MesOffres = () => {
         >
           <Table
             columns={columns}
-            dataSource={filteredOffers.map((offer) => ({
+            dataSource={offersData?.map((offer) => ({
               ...offer,
               key: offer.id,
             }))}

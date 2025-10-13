@@ -31,6 +31,22 @@ import {
   deleteCertificationPending,
   deleteCertificationFulfilled,
   deleteCertificationRejected,
+
+  offresPostulablesPending,
+  offresPostulablesFulfilled,
+  offresPostulablesRejected,
+
+  mesContractsFulfilled,
+  mesContractsPending,
+  mesContractsRejected,
+
+   detailsContractPending,
+  detailsContractFulfilled,
+  detailsContractRejected,
+
+  detailsOffrePostulablePending,
+  detailsOffrePostulableFulfilled,
+  detailsOffrePostulableRejected,
 } from './profileFreelancerSlice';
 
 // Import your services here (you'll need to create these)
@@ -44,11 +60,91 @@ import {
   updateCertificationService,
   addCertificationService,
   deleteCertificationService,
-  updateEducationService
+  updateEducationService,
+  mesContractsService,
+  detailsContractService,
+  offresPostulablesService,
+  detailsOffrePostulableService
 } from '../../services/profileFreelanceService';
 
 
 // Education Thunks
+export const mesContractsAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(mesContractsPending());
+    try {
+      const response = await mesContractsService(params);
+      const data = await response.data;
+      dispatch(mesContractsFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(mesContractsRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const detailsContractAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(detailsContractPending());
+    try {
+      const response = await detailsContractService(params);
+      const data = await response.data;
+      dispatch(detailsContractFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(detailsContractRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const offresPostulablesAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(offresPostulablesPending());
+    try {
+      const response = await offresPostulablesService(params);
+      const data = await response.data;
+      dispatch(offresPostulablesFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(offresPostulablesRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const detailsOffrePostulableAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(detailsOffrePostulablePending());
+    try {
+      const response = await detailsOffrePostulableService(params);
+      const data = await response.data;
+      dispatch(detailsOffrePostulableFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(detailsOffrePostulableRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const updateEducationAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(updateEducationPending());

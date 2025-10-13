@@ -6,7 +6,7 @@ import logger from "redux-logger";
 export const store = configureStore({
   reducer: {
     gestionUtilisateurs : userReducer,
-    gestionProfileReducer: gestionProfileReducer,
+    gestionProfileFreelancer: gestionProfileReducer,
     gestionOffers: offersReducer,
   },
   middleware: (getDefaultMiddleware) => {

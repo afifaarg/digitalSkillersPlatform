@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Card,
   Avatar,
@@ -17,6 +17,9 @@ import {
   Space,
   message,
   Alert,
+  Row,
+  Col,
+  Statistic,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -29,48 +32,42 @@ import {
   CloseCircleFilled,
   PlusOutlined,
   DeleteOutlined,
+  CalendarOutlined,
+  DollarCircleOutlined,
+  FileDoneOutlined,
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import { useDispatch, useSelector } from "react-redux";
 
 const { TextArea } = Input;
 const { Step } = Steps;
 const { Text } = Typography;
 import Typography from "antd/es/typography/Typography";
-
-// Mock data for the offer
-const offer = {
-  id: "1",
-  title: "E-commerce Website Redesign",
-  description:
-    "We need a complete redesign of our e-commerce website to improve user experience and increase conversions. The project includes UI/UX design, frontend development, and integration with our existing backend systems.",
-  budget: 4500,
-  timeline: "4 weeks",
-  status: "active",
-  progress: 3,
-  employer: "TechCorp Inc.",
-  employerAvatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  startedDate: "2023-10-15",
-  deadline: "2023-11-15",
-  milestones: [
-    { name: "Research & Planning", completed: true },
-    { name: "Wireframing", completed: true },
-    { name: "UI Design", completed: true },
-    { name: "Frontend Development", completed: false },
-    { name: "Testing & Deployment", completed: false },
-  ],
-};
+import { detailsContractAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
+import { selectDetailsContract } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
 
 const DetailsOffreFreelancer = () => {
   const [messageText, setMessageText] = useState("");
   const [showDevisModal, setShowDevisModal] = useState(false);
   const [devisForm] = Form.useForm();
-  const [contract, setContract] = useState(offer);
   const [invoiceItems, setInvoiceItems] = useState([
     { description: "", quantity: 1, rate: 0, amount: 0 },
   ]);
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { id } = useParams();
+
+  const {
+    loading,
+    isError,
+    data: contract,
+  } = useSelector(selectDetailsContract);
+
+  useEffect(() => {
+    dispatch(detailsContractAsync(id));
+  }, [dispatch, id]);
 
   const handleSendMessage = () => {
     if (messageText.trim()) {
@@ -83,14 +80,49 @@ const DetailsOffreFreelancer = () => {
     setShowDevisModal(true);
   };
 
+  const getStepStatus = (contractStatus) => {
+    const statusMap = {
+      draft: 0,
+      active: 2,
+      in_progress: 4,
+      completed: 8,
+      cancelled: -1,
+    };
+    return statusMap[contractStatus] || 0;
+  };
+
+  const getStatusColor = (status) => {
+    const colorMap = {
+      draft: "default",
+      active: "blue",
+      in_progress: "orange",
+      completed: "green",
+      cancelled: "red",
+    };
+    return colorMap[status] || "default";
+  };
+
+  const calculateEstimatedTotal = () => {
+    if (
+      contract?.payment_type === "hourly" &&
+      contract?.hourly_rate &&
+      contract?.estimated_hours
+    ) {
+      return (
+        parseFloat(contract.hourly_rate) * parseInt(contract.estimated_hours)
+      ).toFixed(2);
+    }
+    return contract?.total_amount || "0.00";
+  };
+
   const messages = [
     {
       id: 1,
       sender: "employer",
-      name: "TechCorp Inc.",
+      name: contract?.employer_username || "Client",
       avatar: "https://randomuser.me/api/portraits/men/32.jpg",
       content:
-        "We're impressed with your portfolio. Would you be available for a quick call to discuss the project details?",
+        "We're impressed with your profile. Let's discuss the project details.",
       time: "2 hours ago",
     },
     {
@@ -99,7 +131,7 @@ const DetailsOffreFreelancer = () => {
       name: "You",
       avatar: "https://randomuser.me/api/portraits/women/44.jpg",
       content:
-        "Yes, I'm available tomorrow between 2-4 PM. Would that work for you?",
+        "I'm available to start working on this project. Looking forward to our collaboration!",
       time: "1 hour ago",
     },
   ];
@@ -121,7 +153,6 @@ const DetailsOffreFreelancer = () => {
     const newItems = [...invoiceItems];
     newItems[index][field] = value;
 
-    // Calculate amount if quantity or rate changes
     if (field === "quantity" || field === "rate") {
       newItems[index].amount = newItems[index].quantity * newItems[index].rate;
     }
@@ -142,18 +173,36 @@ const DetailsOffreFreelancer = () => {
       submittedDate: new Date().toISOString(),
     };
 
-    setContract({
-      ...contract,
-      status: "devis_submitted",
-      budget: totalAmount,
-      deadline: values.deadline.format("YYYY-MM-DD"),
-      devis: devisData,
-      progress: 4,
-    });
+    // Here you would typically dispatch an action to update the contract
+    console.log("Invoice submitted:", devisData);
 
     setShowDevisModal(false);
     message.success("Invoice submitted successfully!");
   };
+
+  if (loading) {
+    return <div className="p-6">Loading contract details...</div>;
+  }
+
+  if (isError || !contract) {
+    return (
+      <div className="p-6">
+        <Alert
+          message="Error"
+          description="Failed to load contract details."
+          type="error"
+          showIcon
+        />
+        <Button
+          icon={<ArrowLeftOutlined />}
+          onClick={() => navigate("/MesOffres")}
+          className="mt-4"
+        >
+          Back to Offers
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6">
@@ -162,27 +211,27 @@ const DetailsOffreFreelancer = () => {
         onClick={() => navigate("/MesOffres")}
         className="mb-4"
       >
-        Back to Offers
+        Back to Contracts
       </Button>
 
       <Steps
-        current={contract.progress - 1}
+        current={getStepStatus(contract.status)}
         style={{ marginBottom: 40 }}
         responsive={false}
       >
-        <Step title="Matched" />
-        <Step title="Contacted" />
-        <Step title="Proposal" />
+        <Step title="Draft" />
         <Step title="Review" />
+        <Step title="Active" />
         <Step title="In Progress" />
-        <Step title="Submitted" />
-        <Step title="Approved" />
+        <Step title="Milestones" />
+        <Step title="Review" />
+        <Step title="Approval" />
         <Step title="Payment" />
         <Step title="Completed" />
       </Steps>
 
       <div className="flex flex-row gap-6">
-        {/* Left Column - Project Details */}
+        {/* Left Column - Contract Details */}
         <div className="w-3/4">
           <Tabs
             defaultActiveKey="details"
@@ -190,21 +239,52 @@ const DetailsOffreFreelancer = () => {
             items={[
               {
                 key: "details",
-                label: "Project Details",
+                label: "Contract Details",
                 children: (
                   <Card
                     className="mb-6"
-                    extra={<Tag color="blue">{contract.status}</Tag>}
+                    extra={
+                      <Tag color={getStatusColor(contract.status)}>
+                        {contract.status_display}
+                      </Tag>
+                    }
                   >
                     <div className="flex items-center mb-4">
-                      <Avatar size={64} src={contract.employerAvatar} />
+                      <Avatar size={64} icon={<UserOutlined />} />
                       <div className="ml-4">
                         <h3 className="text-xl font-semibold">
-                          {contract.employer}
+                          {contract.title}
                         </h3>
-                        <p className="text-gray-600">Client</p>
+                        <p className="text-gray-600">
+                          Contract with {contract.employer_username}
+                        </p>
                       </div>
                     </div>
+
+                    <Row gutter={16} className="mb-6">
+                      <Col span={8}>
+                        <Statistic
+                          title="Payment Type"
+                          value={contract.payment_type_display}
+                          prefix={<DollarCircleOutlined />}
+                        />
+                      </Col>
+                      <Col span={8}>
+                        <Statistic
+                          title="Hourly Rate"
+                          value={`$${contract.hourly_rate}`}
+                          precision={2}
+                          prefix={<DollarOutlined />}
+                        />
+                      </Col>
+                      <Col span={8}>
+                        <Statistic
+                          title="Estimated Total"
+                          value={`$${calculateEstimatedTotal()}`}
+                          precision={2}
+                        />
+                      </Col>
+                    </Row>
 
                     <Descriptions
                       column={1}
@@ -212,31 +292,85 @@ const DetailsOffreFreelancer = () => {
                       size="small"
                       className="mb-4"
                     >
-                      <Descriptions.Item label="Project Title">
+                      <Descriptions.Item label="Contract Title">
                         {contract.title}
                       </Descriptions.Item>
                       <Descriptions.Item label="Description">
                         {contract.description}
                       </Descriptions.Item>
-                      <Descriptions.Item label="Budget">
-                        ${contract.budget}
+                      <Descriptions.Item label="Freelancer">
+                        {contract.freelancer_username} -{" "}
+                        {contract.freelancer_job_title}
                       </Descriptions.Item>
-                      <Descriptions.Item label="Timeline">
-                        {contract.timeline}
+                      <Descriptions.Item label="Client">
+                        {contract.employer_username}
                       </Descriptions.Item>
-                      {contract.startedDate && (
-                        <Descriptions.Item label="Start Date">
-                          {new Date(contract.startedDate).toLocaleDateString()}
+                      <Descriptions.Item label="Payment Type">
+                        {contract.payment_type_display}
+                      </Descriptions.Item>
+                      {contract.hourly_rate && (
+                        <Descriptions.Item label="Hourly Rate">
+                          ${contract.hourly_rate}
                         </Descriptions.Item>
                       )}
-                      {contract.deadline && (
-                        <Descriptions.Item label="Deadline">
-                          {new Date(contract.deadline).toLocaleDateString()}
+                      {contract.estimated_hours && (
+                        <Descriptions.Item label="Estimated Hours">
+                          {contract.estimated_hours} hours
                         </Descriptions.Item>
                       )}
+                      {contract.total_amount && (
+                        <Descriptions.Item label="Total Amount">
+                          ${contract.total_amount}
+                        </Descriptions.Item>
+                      )}
+                      <Descriptions.Item label="Start Date">
+                        {contract.start_date
+                          ? new Date(contract.start_date).toLocaleDateString()
+                          : "Not started"}
+                      </Descriptions.Item>
+                      {contract.end_date && (
+                        <Descriptions.Item label="End Date">
+                          {new Date(contract.end_date).toLocaleDateString()}
+                        </Descriptions.Item>
+                      )}
+                      <Descriptions.Item label="Created">
+                        {new Date(contract.created_at).toLocaleDateString()}
+                      </Descriptions.Item>
                     </Descriptions>
 
-                    <Divider />
+                    {contract.milestones && contract.milestones.length > 0 && (
+                      <>
+                        <Divider />
+                        <h4 className="font-semibold mb-4">Milestones</h4>
+                        <List
+                          dataSource={contract.milestones}
+                          renderItem={(milestone, index) => (
+                            <List.Item>
+                              <List.Item.Meta
+                                avatar={<CheckCircleOutlined />}
+                                title={`Milestone ${index + 1}`}
+                                description={
+                                  milestone.description ||
+                                  `Milestone ${index + 1}`
+                                }
+                              />
+                              <div>
+                                <Tag
+                                  color={milestone.completed ? "green" : "blue"}
+                                >
+                                  {milestone.completed
+                                    ? "Completed"
+                                    : "Pending"}
+                                </Tag>
+                                {milestone.amount && (
+                                  <Text strong>${milestone.amount}</Text>
+                                )}
+                              </div>
+                            </List.Item>
+                          )}
+                        />
+                      </>
+                    )}
                   </Card>
                 ),
               },
@@ -294,70 +428,103 @@ const DetailsOffreFreelancer = () => {
         <div className="w-1/4 flex flex-col gap-4">
           <Card title="Client Information">
             <div className="flex items-center mb-4">
-              <Avatar size={48} src={contract.employerAvatar} />
+              <Avatar size={48} icon={<UserOutlined />} />
               <div className="ml-3">
-                <h4 className="font-semibold">{contract.employer}</h4>
+                <h4 className="font-semibold">{contract.employer_username}</h4>
                 <p className="text-gray-600">Client</p>
               </div>
             </div>
 
             <div className="space-y-2">
               <p>
-                <UserOutlined className="mr-2" /> Member since Jan 2022
+                <CalendarOutlined className="mr-2" />
+                Contract started{" "}
+                {contract.start_date
+                  ? new Date(contract.start_date).toLocaleDateString()
+                  : "Not started"}
               </p>
               <p>
-                <CheckCircleOutlined className="mr-2" /> 12 projects completed
-              </p>
-              <p>
-                <ClockCircleOutlined className="mr-2" /> Usually responds within
-                2 hours
+                <FileDoneOutlined className="mr-2" />
+                Status: {contract.status_display}
               </p>
             </div>
 
             <Divider />
 
-            <h4 className="font-semibold mb-2">Rating</h4>
-            <div className="flex items-center">
-              <span className="text-2xl font-bold text-yellow-500">4.8</span>
-              <span className="text-gray-600 ml-2">/5.0</span>
+            <h4 className="font-semibold mb-2">Contract Details</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span>Type:</span>
+                <span>{contract.payment_type_display}</span>
+              </div>
+              {contract.hourly_rate && (
+                <div className="flex justify-between">
+                  <span>Rate:</span>
+                  <span>${contract.hourly_rate}/hr</span>
+                </div>
+              )}
+              {contract.estimated_hours && (
+                <div className="flex justify-between">
+                  <span>Est. Hours:</span>
+                  <span>{contract.estimated_hours}</span>
+                </div>
+              )}
             </div>
           </Card>
+
           <Card title="Actions" className="mt-6">
-            {contract.status === "devis_submitted" ? (
+            {contract.status === "draft" && (
               <Alert
-                message="Invoice submitted. Waiting for client approval."
+                message="Contract is in draft status"
+                description="Waiting for client confirmation."
                 type="info"
                 showIcon
               />
-            ) : (
+            )}
+
+            {contract.status === "active" && (
               <div className="flex flex-col space-y-3">
-                {(contract.status === "active" ||
-                  contract.status === "completed") && (
-                  <>
-                    <Button
-                      icon={<DollarOutlined />}
-                      onClick={handleCreateInvoice}
-                    >
-                      Create Invoice
-                    </Button>
-                    <Button icon={<CloseCircleFilled />} block danger>
-                      Decline Offer
-                    </Button>
-                  </>
-                )}
-
-                {contract.status === "active" && (
-                  <Button icon={<FileTextOutlined />} type="dashed" block>
-                    Submit Work
-                  </Button>
-                )}
-
-                {contract.status === "completed" && (
-                  <Button icon={<CheckCircleOutlined />} type="primary" block>
-                    Request Review
-                  </Button>
-                )}
+                <Button
+                  icon={<DollarOutlined />}
+                  onClick={handleCreateInvoice}
+                  type="primary"
+                >
+                  Create Invoice
+                </Button>
+                <Button icon={<FileTextOutlined />} type="dashed" block>
+                  Submit Work
+                </Button>
+                <Button icon={<CloseCircleFilled />} block danger>
+                  Cancel Contract
+                </Button>
               </div>
+            )}
+
+            {contract.status === "in_progress" && (
+              <div className="flex flex-col space-y-3">
+                <Button
+                  icon={<DollarOutlined />}
+                  onClick={handleCreateInvoice}
+                  type="primary"
+                >
+                  Create Invoice
+                </Button>
+                <Button icon={<FileTextOutlined />} type="dashed" block>
+                  Update Progress
+                </Button>
+                <Button icon={<CheckCircleOutlined />} block>
+                  Mark as Complete
+                </Button>
+              </div>
+            )}
+
+            {contract.status === "completed" && (
+              <Alert
+                message="Contract Completed"
+                description="All work has been delivered and approved."
+                type="success"
+                showIcon
+              />
             )}
           </Card>
         </div>
@@ -493,19 +660,19 @@ const DetailsOffreFreelancer = () => {
 
           <Form.Item
             name="description"
-            label="Work Proposal"
+            label="Work Description"
             rules={[{ required: true }]}
           >
             <TextArea
               rows={4}
-              placeholder="Describe your approach to this project..."
+              placeholder="Describe the work completed for this invoice..."
               style={{ borderRadius: 8 }}
             />
           </Form.Item>
 
           <Form.Item
             name="deadline"
-            label="Estimated Completion Date"
+            label="Payment Due Date"
             rules={[{ required: true }]}
           >
             <DatePicker
