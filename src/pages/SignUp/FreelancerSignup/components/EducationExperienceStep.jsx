@@ -10,7 +10,7 @@ import {
   Col,
   DatePicker,
 } from "antd";
-import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined, WomanOutlined, BookOutlined, TrophyOutlined, BankOutlined } from "@ant-design/icons";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -46,6 +46,15 @@ const FIELD_OF_STUDY_OPTIONS = [
   "Journalism",
   "Education",
   "Healthcare",
+  "Nursing",
+  "Social Work",
+  "Gender Studies",
+  "Women's Health",
+  "Child Development",
+  "Nutrition",
+  "Fashion Design",
+  "Interior Design",
+  "Event Management",
   "Other",
 ];
 
@@ -65,6 +74,13 @@ const CERTIFICATION_OPTIONS = [
   "Google Cloud Certification",
   "Cisco Certification",
   "CompTIA Certification",
+  "Women in Tech Certification",
+  "Diversity & Inclusion Certification",
+  "Leadership Development for Women",
+  "Women's Health Specialist",
+  "Childcare Certification",
+  "Wellness Coaching Certification",
+  "Beauty Specialist Certification",
 ];
 
 const EducationExperienceStep = ({
@@ -72,36 +88,102 @@ const EducationExperienceStep = ({
   initialValues,
   onFormChange,
   formValues,
+  isFemaleTheme = false, // Add this prop with default value
 }) => {
+  // Theme configuration for female theme
+  const themeConfig = {
+    primaryColor: isFemaleTheme ? '#e91e63' : '#1890ff',
+    borderColor: isFemaleTheme ? '#e91e63' : '#d9d9d9',
+    iconColor: isFemaleTheme ? '#e91e63' : '#bfbfbf',
+    cardHeaderColor: isFemaleTheme ? '#fdf2f8' : '#fafafa',
+    textColor: isFemaleTheme ? '#831843' : '#000000',
+    dashedBorderColor: isFemaleTheme ? '#f9a8d4' : '#d9d9d9',
+    buttonColor: isFemaleTheme ? '#ec4899' : '#1890ff',
+  };
+
+  // Custom input styles for female theme
+  const inputStyle = isFemaleTheme ? { 
+    borderColor: themeConfig.borderColor,
+    transition: 'all 0.3s'
+  } : {};
+
+  const handleInputFocus = (e) => {
+    if (isFemaleTheme) {
+      e.target.style.borderColor = themeConfig.primaryColor;
+      e.target.style.boxShadow = `0 0 0 2px ${themeConfig.primaryColor}20`;
+    }
+  };
+
+  const handleInputBlur = (e) => {
+    if (isFemaleTheme) {
+      e.target.style.borderColor = themeConfig.borderColor;
+      e.target.style.boxShadow = 'none';
+    }
+  };
+
+  const sectionStyle = isFemaleTheme ? {
+    border: `1px dashed ${themeConfig.dashedBorderColor}`,
+    borderRadius: 8,
+    marginBottom: 16,
+    padding: 16,
+    backgroundColor: '#fdf2f8',
+    position: "relative",
+  } : {
+    position: "relative",
+    marginBottom: 16,
+    padding: 16,
+    border: "1px dashed #d9d9d9",
+    borderRadius: 6,
+  };
+
   return (
-    <Card bordered={false} className="shadow-none">
+    <Card 
+      bordered={false} 
+      className="shadow-none"
+      headStyle={isFemaleTheme ? { 
+        backgroundColor: themeConfig.cardHeaderColor,
+        borderBottom: `1px solid ${themeConfig.primaryColor}20`
+      } : {}}
+    >
       <Form
         form={form}
         layout="vertical"
         initialValues={initialValues}
         onFieldsChange={onFormChange}
       >
-        <Divider orientation="left">Education</Divider>
+        {/* Education Section */}
+        <Divider 
+          orientation="left"
+          style={isFemaleTheme ? { 
+            color: themeConfig.primaryColor,
+            borderColor: themeConfig.primaryColor
+          } : {}}
+        >
+          {isFemaleTheme ? (
+            <span>
+              <BookOutlined style={{ marginRight: 8, color: themeConfig.primaryColor }} />
+              HER Education
+            </span>
+          ) : (
+            "Education"
+          )}
+        </Divider>
 
         <Form.List name="education">
           {(fields, { add, remove }) => (
             <>
               {fields.map(({ key, name, ...restField }) => (
-                <div
-                  key={key}
-                  style={{
-                    position: "relative",
-                    marginBottom: 16,
-                    padding: 16,
-                    border: "1px dashed #d9d9d9",
-                    borderRadius: 6,
-                  }}
-                >
+                <div key={key} style={sectionStyle}>
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
                     onClick={() => remove(name)}
-                    style={{ position: "absolute", right: 8, top: 8 }}
+                    style={{ 
+                      position: "absolute", 
+                      right: 8, 
+                      top: 8,
+                      color: isFemaleTheme ? themeConfig.primaryColor : undefined 
+                    }}
                   />
 
                   <Row gutter={16}>
@@ -117,7 +199,12 @@ const EducationExperienceStep = ({
                           },
                         ]}
                       >
-                        <Input placeholder="University or School name" />
+                        <Input 
+                          placeholder={isFemaleTheme ? "University, College, or Training Program" : "University or School name"} 
+                          style={inputStyle}
+                          onFocus={handleInputFocus}
+                          onBlur={handleInputBlur}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -138,6 +225,10 @@ const EducationExperienceStep = ({
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
                           }
+                          style={inputStyle}
+                          dropdownStyle={isFemaleTheme ? {
+                            border: `1px solid ${themeConfig.primaryColor}`
+                          } : {}}
                         >
                           {DEGREE_OPTIONS.map((degree) => (
                             <Option key={degree} value={degree}>
@@ -165,10 +256,21 @@ const EducationExperienceStep = ({
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
                           }
+                          style={inputStyle}
+                          dropdownStyle={isFemaleTheme ? {
+                            border: `1px solid ${themeConfig.primaryColor}`
+                          } : {}}
                         >
                           {FIELD_OF_STUDY_OPTIONS.map((field) => (
                             <Option key={field} value={field}>
-                              {field}
+                              {isFemaleTheme && (field.includes("Women") || field === "Gender Studies" || field === "Nursing" || field === "Social Work") ? (
+                                <span style={{ color: themeConfig.primaryColor }}>
+                                  <WomanOutlined style={{ marginRight: 8 }} />
+                                  {field}
+                                </span>
+                              ) : (
+                                field
+                              )}
                             </Option>
                           ))}
                         </Select>
@@ -182,7 +284,10 @@ const EducationExperienceStep = ({
                       >
                         <DatePicker
                           picker="Year"
-                          style={{ width: "100%" }}
+                          style={{ 
+                            width: "100%",
+                            ...inputStyle 
+                          }}
                           placeholder="Select Year"
                         />
                       </Form.Item>
@@ -195,7 +300,10 @@ const EducationExperienceStep = ({
                       >
                         <DatePicker
                           picker="Year"
-                          style={{ width: "100%" }}
+                          style={{ 
+                            width: "100%",
+                            ...inputStyle 
+                          }}
                           placeholder="Select Year"
                         />
                       </Form.Item>
@@ -209,7 +317,14 @@ const EducationExperienceStep = ({
                   >
                     <TextArea
                       rows={2}
-                      placeholder="Additional details about your education"
+                      placeholder={
+                        isFemaleTheme 
+                          ? "Share any honors, special projects, or leadership roles during your education..."
+                          : "Additional details about your education"
+                      }
+                      style={inputStyle}
+                      onFocus={handleInputFocus}
+                      onBlur={handleInputBlur}
                     />
                   </Form.Item>
                 </div>
@@ -221,35 +336,51 @@ const EducationExperienceStep = ({
                   onClick={() => add()}
                   block
                   icon={<PlusOutlined />}
+                  style={isFemaleTheme ? {
+                    borderColor: themeConfig.primaryColor,
+                    color: themeConfig.primaryColor
+                  } : {}}
                 >
-                  Add Education
+                  {isFemaleTheme ? "Add Education Achievement" : "Add Education"}
                 </Button>
               </Form.Item>
             </>
           )}
         </Form.List>
 
-        <Divider orientation="left">Certifications</Divider>
+        {/* Certifications Section */}
+        <Divider 
+          orientation="left"
+          style={isFemaleTheme ? { 
+            color: themeConfig.primaryColor,
+            borderColor: themeConfig.primaryColor
+          } : {}}
+        >
+          {isFemaleTheme ? (
+            <span>
+              <TrophyOutlined style={{ marginRight: 8, color: themeConfig.primaryColor }} />
+              HER Certifications
+            </span>
+          ) : (
+            "Certifications"
+          )}
+        </Divider>
 
         <Form.List name="certifications">
           {(fields, { add, remove }) => (
             <>
               {fields.map(({ key, name, ...restField }) => (
-                <div
-                  key={key}
-                  style={{
-                    position: "relative",
-                    marginBottom: 16,
-                    padding: 16,
-                    border: "1px dashed #d9d9d9",
-                    borderRadius: 6,
-                  }}
-                >
+                <div key={key} style={sectionStyle}>
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
                     onClick={() => remove(name)}
-                    style={{ position: "absolute", right: 8, top: 8 }}
+                    style={{ 
+                      position: "absolute", 
+                      right: 8, 
+                      top: 8,
+                      color: isFemaleTheme ? themeConfig.primaryColor : undefined 
+                    }}
                   />
 
                   <Row gutter={16}>
@@ -274,10 +405,21 @@ const EducationExperienceStep = ({
                               .toLowerCase()
                               .indexOf(input.toLowerCase()) >= 0
                           }
+                          style={inputStyle}
+                          dropdownStyle={isFemaleTheme ? {
+                            border: `1px solid ${themeConfig.primaryColor}`
+                          } : {}}
                         >
                           {CERTIFICATION_OPTIONS.map((cert) => (
                             <Option key={cert} value={cert}>
-                              {cert}
+                              {isFemaleTheme && (cert.includes("Women") || cert.includes("Diversity") || cert.includes("Leadership") || cert.includes("Wellness")) ? (
+                                <span style={{ color: themeConfig.primaryColor }}>
+                                  <WomanOutlined style={{ marginRight: 8 }} />
+                                  {cert}
+                                </span>
+                              ) : (
+                                cert
+                              )}
                             </Option>
                           ))}
                         </Select>
@@ -289,7 +431,12 @@ const EducationExperienceStep = ({
                         name={[name, "issuing_organization"]}
                         label="Issuing Organization"
                       >
-                        <Input placeholder="e.g., Google, Microsoft, PMI" />
+                        <Input 
+                          placeholder={isFemaleTheme ? "e.g., Google, Professional Association, Women in Tech" : "e.g., Google, Microsoft, PMI"} 
+                          style={inputStyle}
+                          onFocus={handleInputFocus}
+                          onBlur={handleInputBlur}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -303,7 +450,10 @@ const EducationExperienceStep = ({
                       >
                         <DatePicker
                           picker="month"
-                          style={{ width: "100%" }}
+                          style={{ 
+                            width: "100%",
+                            ...inputStyle 
+                          }}
                           placeholder="Select month"
                         />
                       </Form.Item>
@@ -315,7 +465,12 @@ const EducationExperienceStep = ({
                     name={[name, "credential_url"]}
                     label="Credential URL (Optional)"
                   >
-                    <Input placeholder="Link to your certification" />
+                    <Input 
+                      placeholder="Link to your certification" 
+                      style={inputStyle}
+                      onFocus={handleInputFocus}
+                      onBlur={handleInputBlur}
+                    />
                   </Form.Item>
                 </div>
               ))}
@@ -326,35 +481,51 @@ const EducationExperienceStep = ({
                   onClick={() => add()}
                   block
                   icon={<PlusOutlined />}
+                  style={isFemaleTheme ? {
+                    borderColor: themeConfig.primaryColor,
+                    color: themeConfig.primaryColor
+                  } : {}}
                 >
-                  Add Certification
+                  {isFemaleTheme ? "Add Professional Certification" : "Add Certification"}
                 </Button>
               </Form.Item>
             </>
           )}
         </Form.List>
 
-        <Divider orientation="left">Work Experience</Divider>
+        {/* Work Experience Section */}
+        <Divider 
+          orientation="left"
+          style={isFemaleTheme ? { 
+            color: themeConfig.primaryColor,
+            borderColor: themeConfig.primaryColor
+          } : {}}
+        >
+          {isFemaleTheme ? (
+            <span>
+              <BankOutlined style={{ marginRight: 8, color: themeConfig.primaryColor }} />
+              HER Work Experience
+            </span>
+          ) : (
+            "Work Experience"
+          )}
+        </Divider>
 
         <Form.List name="workExperience">
           {(fields, { add, remove }) => (
             <>
               {fields.map(({ key, name, ...restField }) => (
-                <div
-                  key={key}
-                  style={{
-                    position: "relative",
-                    marginBottom: 16,
-                    padding: 16,
-                    border: "1px dashed #d9d9d9",
-                    borderRadius: 6,
-                  }}
-                >
+                <div key={key} style={sectionStyle}>
                   <Button
                     type="text"
                     icon={<DeleteOutlined />}
                     onClick={() => remove(name)}
-                    style={{ position: "absolute", right: 8, top: 8 }}
+                    style={{ 
+                      position: "absolute", 
+                      right: 8, 
+                      top: 8,
+                      color: isFemaleTheme ? themeConfig.primaryColor : undefined 
+                    }}
                   />
 
                   <Row gutter={16}>
@@ -370,7 +541,12 @@ const EducationExperienceStep = ({
                           },
                         ]}
                       >
-                        <Input placeholder="Company name" />
+                        <Input 
+                          placeholder="Company name" 
+                          style={inputStyle}
+                          onFocus={handleInputFocus}
+                          onBlur={handleInputBlur}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -382,7 +558,12 @@ const EducationExperienceStep = ({
                           { required: true, message: "Please input position!" },
                         ]}
                       >
-                        <Input placeholder="Your role in the company" />
+                        <Input 
+                          placeholder={isFemaleTheme ? "Your role and responsibilities" : "Your role in the company"} 
+                          style={inputStyle}
+                          onFocus={handleInputFocus}
+                          onBlur={handleInputBlur}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -396,7 +577,10 @@ const EducationExperienceStep = ({
                       >
                         <DatePicker
                           picker="month"
-                          style={{ width: "100%" }}
+                          style={{ 
+                            width: "100%",
+                            ...inputStyle 
+                          }}
                           placeholder="Select month"
                         />
                       </Form.Item>
@@ -409,7 +593,10 @@ const EducationExperienceStep = ({
                       >
                         <DatePicker
                           picker="month"
-                          style={{ width: "100%" }}
+                          style={{ 
+                            width: "100%",
+                            ...inputStyle 
+                          }}
                           placeholder="Select month"
                           disabled={form.getFieldValue([
                             "workExperience",
@@ -445,8 +632,11 @@ const EducationExperienceStep = ({
                                 });
                               }
                             }}
+                            style={isFemaleTheme ? {
+                              accentColor: themeConfig.primaryColor
+                            } : {}}
                           />{" "}
-                          Current Position
+                          {isFemaleTheme ? "I currently work here" : "Current Position"}
                         </div>
                       </Form.Item>
                     </Col>
@@ -459,7 +649,14 @@ const EducationExperienceStep = ({
                   >
                     <TextArea
                       rows={3}
-                      placeholder="Describe your responsibilities and achievements"
+                      placeholder={
+                        isFemaleTheme
+                          ? "Describe your responsibilities, achievements, and any leadership roles. Highlight projects where you made a significant impact..."
+                          : "Describe your responsibilities and achievements"
+                      }
+                      style={inputStyle}
+                      onFocus={handleInputFocus}
+                      onBlur={handleInputBlur}
                     />
                   </Form.Item>
                 </div>
@@ -471,14 +668,47 @@ const EducationExperienceStep = ({
                   onClick={() => add()}
                   block
                   icon={<PlusOutlined />}
+                  style={isFemaleTheme ? {
+                    borderColor: themeConfig.primaryColor,
+                    color: themeConfig.primaryColor
+                  } : {}}
                 >
-                  Add Work Experience
+                  {isFemaleTheme ? "Add Professional Experience" : "Add Work Experience"}
                 </Button>
               </Form.Item>
             </>
           )}
         </Form.List>
       </Form>
+
+      {/* Female-themed motivational section */}
+      {isFemaleTheme && (
+        <div style={{ 
+          marginTop: 24,
+          padding: 16,
+          backgroundColor: '#fdf2f8',
+          border: `1px solid ${themeConfig.primaryColor}20`,
+          borderRadius: 8,
+          borderLeft: `4px solid ${themeConfig.primaryColor}`
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+            <TrophyOutlined style={{ color: themeConfig.primaryColor, marginRight: 8 }} />
+            <strong style={{ color: themeConfig.textColor }}>
+              HER Achievement Spotlight
+            </strong>
+          </div>
+          <p style={{ 
+            margin: 0, 
+            color: themeConfig.textColor,
+            fontSize: '14px',
+            lineHeight: '1.5'
+          }}>
+            Don't be modest! This is your space to shine. Highlight your educational achievements, 
+            certifications, and professional experience. Women often underestimate their accomplishments - 
+            this is the time to showcase everything you've achieved!
+          </p>
+        </div>
+      )}
     </Card>
   );
 };

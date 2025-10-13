@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Form, Input, Select, Card, Divider, AutoComplete, Tag } from "antd";
+import { WomanOutlined, CrownOutlined } from "@ant-design/icons";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -9,14 +10,24 @@ const ProfessionalProfileStep = ({
   initialValues,
   onFormChange,
   formValues,
+  isFemaleTheme = false, // Add this prop with default value
 }) => {
   const [skillsOptions, setSkillsOptions] = useState([]);
   const [jobTitles, setJobTitles] = useState([]);
   const [jobCategories, setJobCategories] = useState([]);
 
-  // Fetch job categories and titles from API (mock data for demonstration)
+  // Theme configuration for female theme
+  const themeConfig = {
+    primaryColor: isFemaleTheme ? '#e91e63' : '#1890ff',
+    borderColor: isFemaleTheme ? '#e91e63' : '#d9d9d9',
+    iconColor: isFemaleTheme ? '#e91e63' : '#bfbfbf',
+    cardHeaderColor: isFemaleTheme ? '#fdf2f8' : '#fafafa',
+    textColor: isFemaleTheme ? '#831843' : '#000000',
+    tagColor: isFemaleTheme ? '#ec4899' : '#1890ff',
+  };
+
+  // Enhanced job categories with female-focused options
   useEffect(() => {
-    // In a real application, you would fetch this from an API
     const categories = [
       "Web Development",
       "Mobile Development",
@@ -39,6 +50,18 @@ const ProfessionalProfileStep = ({
       "Business Consulting",
       "Accounting",
       "Legal Services",
+      // Female-focused additions
+      ...(isFemaleTheme ? [
+        "Women's Health Consulting",
+        "Feminine Wellness",
+        "Beauty & Cosmetics",
+        "Fashion Design",
+        "Interior Design",
+        "Event Planning",
+        "Life Coaching",
+        "Childcare Services",
+        "Wellness Coaching"
+      ] : [])
     ];
 
     const titles = [
@@ -60,16 +83,26 @@ const ProfessionalProfileStep = ({
       "Data Analyst",
       "Virtual Assistant",
       "Project Manager",
+      // Female-focused additions
+      ...(isFemaleTheme ? [
+        "Women's Health Consultant",
+        "Beauty Specialist",
+        "Fashion Stylist",
+        "Wellness Coach",
+        "Life Coach",
+        "Event Planner",
+        "Childcare Provider",
+        "Interior Designer"
+      ] : [])
     ];
 
     setJobCategories(categories);
     setJobTitles(titles);
-  }, []);
+  }, [isFemaleTheme]);
 
-  // Fetch skills based on selected category
+  // Fetch skills based on selected category with female-focused additions
   const fetchSkills = async (category) => {
     try {
-      // Mock API response based on category
       const mockSkillsData = {
         "Web Development": [
           "HTML",
@@ -124,18 +157,60 @@ const ProfessionalProfileStep = ({
           "Color Grading",
           "Motion Graphics",
         ],
+        // Female-focused categories
+        "Women's Health Consulting": [
+          "Women's Wellness",
+          "Health Education",
+          "Nutrition Counseling",
+          "Fitness Training",
+          "Mental Health Support",
+          "Holistic Health",
+          "Reproductive Health"
+        ],
+        "Beauty & Cosmetics": [
+          "Skincare",
+          "Makeup Artistry",
+          "Hair Styling",
+          "Beauty Consulting",
+          "Cosmetic Products",
+          "Spa Services",
+          "Personal Grooming"
+        ],
+        "Fashion Design": [
+          "Fashion Styling",
+          "Textile Design",
+          "Pattern Making",
+          "Fashion Illustration",
+          "Trend Analysis",
+          "Wardrobe Consulting"
+        ],
+        "Wellness Coaching": [
+          "Life Coaching",
+          "Mindfulness",
+          "Stress Management",
+          "Work-Life Balance",
+          "Personal Development",
+          "Goal Setting"
+        ]
       };
 
       // Default skills if category not found
-      const skills = mockSkillsData[category] || [
+      const defaultSkills = [
         "Communication",
         "Time Management",
         "Problem Solving",
         "Creativity",
         "Adaptability",
         "Teamwork",
+        ...(isFemaleTheme ? [
+          "Empathy",
+          "Multitasking",
+          "Leadership",
+          "Mentoring"
+        ] : [])
       ];
 
+      const skills = mockSkillsData[category] || defaultSkills;
       setSkillsOptions(skills);
     } catch (error) {
       console.error("Error fetching skills:", error);
@@ -154,26 +229,71 @@ const ProfessionalProfileStep = ({
     };
     return (
       <Tag
-        color="blue"
+        color={themeConfig.tagColor}
         onMouseDown={onPreventMouseDown}
         closable={closable}
         onClose={onClose}
-        style={{ marginRight: 3 }}
+        style={{ 
+          marginRight: 3,
+          borderColor: themeConfig.primaryColor
+        }}
       >
         {label}
       </Tag>
     );
   };
 
+  // Custom input styles for female theme
+  const inputStyle = isFemaleTheme ? { 
+    borderColor: themeConfig.borderColor,
+    transition: 'all 0.3s'
+  } : {};
+
+  const handleInputFocus = (e) => {
+    if (isFemaleTheme) {
+      e.target.style.borderColor = themeConfig.primaryColor;
+      e.target.style.boxShadow = `0 0 0 2px ${themeConfig.primaryColor}20`;
+    }
+  };
+
+  const handleInputBlur = (e) => {
+    if (isFemaleTheme) {
+      e.target.style.borderColor = themeConfig.borderColor;
+      e.target.style.boxShadow = 'none';
+    }
+  };
+
   return (
-    <Card bordered={false} className="shadow-none">
+    <Card 
+      bordered={false} 
+      className="shadow-none"
+      headStyle={isFemaleTheme ? { 
+        backgroundColor: themeConfig.cardHeaderColor,
+        borderBottom: `1px solid ${themeConfig.primaryColor}20`
+      } : {}}
+    >
       <Form
         form={form}
         layout="vertical"
         initialValues={initialValues}
         onFieldsChange={onFormChange}
       >
-        <Divider orientation="left">Professional Profile</Divider>
+        <Divider 
+          orientation="left"
+          style={isFemaleTheme ? { 
+            color: themeConfig.primaryColor,
+            borderColor: themeConfig.primaryColor
+          } : {}}
+        >
+          {isFemaleTheme ? (
+            <span>
+              <CrownOutlined style={{ marginRight: 8, color: themeConfig.primaryColor }} />
+              HER Professional Profile
+            </span>
+          ) : (
+            "Professional Profile"
+          )}
+        </Divider>
 
         <Form.Item
           name="jobTitle"
@@ -187,12 +307,14 @@ const ProfessionalProfileStep = ({
         >
           <AutoComplete
             options={jobTitles.map((title) => ({ value: title }))}
-            placeholder="e.g. Frontend Developer, Graphic Designer"
+            placeholder={isFemaleTheme ? "e.g. Women's Health Consultant, UX Designer" : "e.g. Frontend Developer, Graphic Designer"}
             filterOption={(inputValue, option) =>
-              option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !==
-              -1
+              option.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
             }
             size="large"
+            style={inputStyle}
+            onFocus={handleInputFocus}
+            onBlur={handleInputBlur}
           />
         </Form.Item>
 
@@ -214,10 +336,21 @@ const ProfessionalProfileStep = ({
             filterOption={(input, option) =>
               option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
             }
+            style={inputStyle}
+            dropdownStyle={isFemaleTheme ? {
+              border: `1px solid ${themeConfig.primaryColor}`
+            } : {}}
           >
             {jobCategories.map((category) => (
               <Option key={category} value={category}>
-                {category}
+                {isFemaleTheme && (category.includes("Women") || category.includes("Wellness") || category.includes("Beauty")) ? (
+                  <span style={{ color: themeConfig.primaryColor }}>
+                    <WomanOutlined style={{ marginRight: 8 }} />
+                    {category}
+                  </span>
+                ) : (
+                  category
+                )}
               </Option>
             ))}
           </Select>
@@ -242,6 +375,10 @@ const ProfessionalProfileStep = ({
             filterOption={(input, option) =>
               option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
             }
+            style={inputStyle}
+            dropdownStyle={isFemaleTheme ? {
+              border: `1px solid ${themeConfig.primaryColor}`
+            } : {}}
           >
             {skillsOptions.map((skill) => (
               <Option key={skill} value={skill}>
@@ -261,7 +398,14 @@ const ProfessionalProfileStep = ({
             },
           ]}
         >
-          <Select placeholder="Select your experience level" size="large">
+          <Select 
+            placeholder="Select your experience level" 
+            size="large"
+            style={inputStyle}
+            dropdownStyle={isFemaleTheme ? {
+              border: `1px solid ${themeConfig.primaryColor}`
+            } : {}}
+          >
             <Option value="entry-level">Entry Level (0-2 years)</Option>
             <Option value="intermediate">Intermediate (2-5 years)</Option>
             <Option value="expert">Expert (5+ years)</Option>
@@ -281,12 +425,47 @@ const ProfessionalProfileStep = ({
         >
           <TextArea
             rows={4}
-            placeholder="Briefly describe your professional background and expertise..."
+            placeholder={
+              isFemaleTheme 
+                ? "Share your professional journey and expertise. What makes your feminine perspective unique in your field..."
+                : "Briefly describe your professional background and expertise..."
+            }
             showCount
             maxLength={500}
+            style={inputStyle}
+            onFocus={handleInputFocus}
+            onBlur={handleInputBlur}
           />
         </Form.Item>
       </Form>
+
+      {/* Female-themed motivational section */}
+      {isFemaleTheme && (
+        <div style={{ 
+          marginTop: 16,
+          padding: 16,
+          backgroundColor: '#fdf2f8',
+          border: `1px solid ${themeConfig.primaryColor}20`,
+          borderRadius: 8,
+          borderLeft: `4px solid ${themeConfig.primaryColor}`
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+            <CrownOutlined style={{ color: themeConfig.primaryColor, marginRight: 8 }} />
+            <strong style={{ color: themeConfig.textColor }}>
+              HER Professional Advantage
+            </strong>
+          </div>
+          <p style={{ 
+            margin: 0, 
+            color: themeConfig.textColor,
+            fontSize: '14px',
+            lineHeight: '1.5'
+          }}>
+            Highlight your unique perspective and skills. Women bring valuable diversity 
+            to every field - don't hesitate to showcase what makes your approach special!
+          </p>
+        </div>
+      )}
     </Card>
   );
 };

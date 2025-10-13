@@ -5,3 +5,35 @@
   --color-secondary: #101828;
 }
 
+/* Custom styles for female theme */
+.custom-pink-steps .ant-steps-item-process .ant-steps-item-icon {
+  background-color: #e91e63 !important;
+  border-color: #e91e63 !important;
+}
+
+.custom-pink-steps .ant-steps-item-process .ant-steps-item-icon .ant-steps-icon {
+  color: white !important;
+}
+
+.custom-pink-steps .ant-steps-item-finish .ant-steps-item-icon {
+  border-color: #e91e63 !important;
+}
+
+.custom-pink-steps .ant-steps-item-finish .ant-steps-item-icon .ant-steps-icon {
+  color: #e91e63 !important;
+}
+
+.custom-pink-steps .ant-steps-item-finish .ant-steps-item-tail::after {
+  background-color: #e91e63 !important;
+}
+
+.female-theme-input:focus {
+  border-color: #e91e63 !important;
+  box-shadow: 0 0 0 2px rgba(233, 30, 99, 0.2) !important;
+}
+
+/* Female theme for form labels */
+.female-theme-label .ant-form-item-label > label {
+  color: #831843 !important;
+  font-weight: 500;
+}

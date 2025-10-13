@@ -82,18 +82,18 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
                     onClick={() => handleViewProfile(profile)}>
                     View Profile
                   </Button>,
-                  <Button
-                    type="success"
-                    onClick={() => handleContactProfile(profile)}
-                    ghost>
-                    Accept & Contact
-                  </Button>,
-                  <Button
-                    type="danger"
-                    onClick={() => handleContactProfile(profile)}
-                    ghost>
-                    Refuse
-                  </Button>
+                  // <Button
+                  //   type="success"
+                  //   onClick={() => handleContactProfile(profile)}
+                  //   ghost>
+                  //   Accept & Contact
+                  // </Button>,
+                  // <Button
+                  //   type="danger"
+                  //   onClick={() => handleContactProfile(profile)}
+                  //   ghost>
+                  //   Refuse
+                  // </Button>
                 ]}>
                 <List.Item.Meta
                   avatar={<Avatar src={profile.avatar} size="large" />}
