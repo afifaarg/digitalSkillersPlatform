@@ -84,6 +84,7 @@ const initialState = {
     loading: false,
     success: false,
   },
+  
 };
 
 export const gestionProfileFreelancerSlice = createSlice({

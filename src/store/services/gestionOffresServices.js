@@ -25,6 +25,16 @@ export const updateMatchingFreelancersService = (params) => {
     ...params,
   });
 };
+export const submitInvoiceService = (params) => {
+  return axiosInstance.post(`/invoices/`, {
+    ...params,
+  });
+};
+export const updateInvoiceStatusService = (params) => {
+  return axiosInstance.post(`/invoices/${params.id}/`, {
+    ...params,
+  });
+};
 
 export const updateOfferService = (params) => {
   return axiosInstance.put(`${offersUrl}${params.id}/`, params);

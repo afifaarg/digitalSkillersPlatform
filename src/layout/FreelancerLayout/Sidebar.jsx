@@ -73,8 +73,8 @@ const AppSidebar = () => {
         <Menu.Item key="offers" icon={<FileTextOutlined />}>
           <NavLink to="/OffresPostulables">Liste des Offres</NavLink>
         </Menu.Item>
-        <Menu.Item key="offers" icon={<FileTextOutlined />}>
-          <NavLink to="/MesOffres">Mes Contracts</NavLink>
+        <Menu.Item key="contracts" icon={<FileTextOutlined />}>
+          <NavLink to="/MesContracts">Mes Contracts</NavLink>
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item key="logout" icon={<LogoutOutlined />} danger>

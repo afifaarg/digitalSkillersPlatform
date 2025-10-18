@@ -15,6 +15,17 @@ import {
   Badge,
   Dropdown,
   Menu,
+  Modal,
+  Form,
+  Input as AntInput,
+  Select,
+  Rate,
+  Divider,
+  List,
+  Descriptions,
+  message,
+  Upload,
+  Tooltip,
 } from "antd";
 import {
   EyeOutlined,
@@ -26,27 +37,58 @@ import {
   ClockCircleOutlined,
   DollarOutlined,
   CloseCircleOutlined,
+  StarOutlined,
+  EnvironmentOutlined,
+  GlobalOutlined,
+  CalendarOutlined,
+  DollarCircleOutlined,
+  PaperClipOutlined,
+  SendOutlined,
+  UserOutlined,
+  CodeOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { freelancerOffers } from "../mockData";
 import { useDispatch, useSelector } from "react-redux";
-import { selectMesContracts } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
-import { mesContractsAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
+import {
+  selectMesContracts,
+  selectOffresPostulables,
+} from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
+import {
+  mesContractsAsync,
+  offresPostulablesAsync,
+} from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import useToken from "../../../customHooks/useToken";
 
-const { Search } = Input;
+const { Search, TextArea } = Input;
+const { Option } = Select;
 
-const MesOffres = () => {
+const OffresPostulables = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [searchText, setSearchText] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedOffer, setSelectedOffer] = useState(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isApplyModalVisible, setIsApplyModalVisible] = useState(false);
+  const [applyForm] = Form.useForm();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
   const {
     loading,
     isError,
     data: offersData,
-  } = useSelector(selectMesContracts);
+  } = useSelector(selectOffresPostulables);
+
+  const { getIdUser, getUserId } = useToken();
+
+  useEffect(() => {
+    if (getIdUser()) {
+      dispatch(offresPostulablesAsync(getIdUser()));
+    }
+  }, []);
+
   const renderStatus = (status) => {
     const statusConfig = {
       active: { color: "blue", text: "Active", icon: <ClockCircleOutlined /> },
@@ -70,6 +112,11 @@ const MesOffres = () => {
         text: "Declined",
         icon: <CloseCircleOutlined />,
       },
+      draft: {
+        color: "gray",
+        text: "Draft",
+        icon: <ClockCircleOutlined />,
+      },
     };
 
     const config = statusConfig[status] || statusConfig.pending;
@@ -86,23 +133,51 @@ const MesOffres = () => {
   };
 
   const handleViewDetails = (offer) => {
-    navigate(`/MesOffres/${offer.id}`);
+    setSelectedOffer(offer);
+    setIsModalVisible(true);
   };
-  const { getIdUser, getUserId } = useToken();
-  useEffect(() => {
-    if (getIdUser()) {
-      dispatch(mesContractsAsync(getIdUser()));
-    }
-  }, []);
-  const filteredOffers = freelancerOffers.filter((offer) => {
-    const matchesSearch =
-      offer.title.toLowerCase().includes(searchText.toLowerCase()) ||
-      offer.employer.toLowerCase().includes(searchText.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" || offer.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
-  });
+  const handleApply = (offer) => {
+    setSelectedOffer(offer);
+    setIsApplyModalVisible(true);
+  };
+
+  const handleApplySubmit = async (values) => {
+    try {
+      // Here you would typically send the application to your backend
+      console.log("Application submitted:", {
+        offerId: selectedOffer.id,
+        ...values,
+      });
+
+      message.success("Application submitted successfully!");
+      setIsApplyModalVisible(false);
+      applyForm.resetFields();
+    } catch (error) {
+      message.error("Failed to submit application");
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalVisible(false);
+    setSelectedOffer(null);
+  };
+
+  const handleCloseApplyModal = () => {
+    setIsApplyModalVisible(false);
+    applyForm.resetFields();
+  };
+
+  const filteredOffers =
+    offersData?.filter((offer) => {
+      const matchesSearch =
+        offer.title?.toLowerCase().includes(searchText.toLowerCase()) ||
+        offer.job_category?.toLowerCase().includes(searchText.toLowerCase());
+      const matchesStatus =
+        statusFilter === "all" || offer.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    }) || [];
 
   const statusMenu = (
     <Menu
@@ -115,6 +190,7 @@ const MesOffres = () => {
         { key: "completed", label: "Completed" },
         { key: "negotiation", label: "Negotiation" },
         { key: "declined", label: "Declined" },
+        { key: "draft", label: "Draft" },
       ]}
     />
   );
@@ -126,31 +202,46 @@ const MesOffres = () => {
       key: "title",
       render: (text, record) => (
         <div className="flex items-center">
-          <Avatar src={record.employerAvatar} size="large" className="mr-3" />
           <div>
             <div className="font-semibold text-gray-900">{text}</div>
-            <div className="text-sm text-gray-500">{record.employer}</div>
+            <div className="text-sm text-gray-500">{record.job_category}</div>
           </div>
         </div>
       ),
     },
     {
       title: "Budget",
-      dataIndex: "budget",
+      dataIndex: "budget_min",
       key: "budget",
-      render: (budget) => (
+      render: (minBudget, record) => (
         <div className="font-medium text-blue-600">
-          ${budget.toLocaleString()}
+          ${minBudget} - ${record.budget_max}
+          {record.hourly_rate && (
+            <span className="text-xs text-gray-500">/hour</span>
+          )}
         </div>
       ),
-      sorter: (a, b) => a.budget - b.budget,
+      sorter: (a, b) => a.budget_min - b.budget_min,
       responsive: ["lg"],
     },
     {
-      title: "Timeline",
-      dataIndex: "timeline",
-      key: "timeline",
-      responsive: ["lg"],
+      title: "Experience",
+      dataIndex: "experience_level",
+      key: "experience_level",
+      render: (level) => (
+        <Tag
+          color={
+            level === "entry-level"
+              ? "green"
+              : level === "mid-level"
+              ? "orange"
+              : "red"
+          }
+        >
+          {level?.replace("-", " ").toUpperCase()}
+        </Tag>
+      ),
+      responsive: ["md"],
     },
     {
       title: "Status",
@@ -160,27 +251,23 @@ const MesOffres = () => {
       responsive: ["md"],
     },
     {
-      title: "Progress",
-      dataIndex: "progress",
-      key: "progress",
-      render: (progress, record) =>
-        record.status === "active" || record.status === "completed" ? (
-          <div className="flex items-center">
-            <Progress
-              percent={progress}
-              size="small"
-              className="w-20 mr-2"
-              showInfo={false}
-              strokeColor={{
-                "0%": "#108ee9",
-                "100%": "#87d068",
-              }}
-            />
-            <span className="text-xs text-gray-500">{progress}%</span>
-          </div>
-        ) : (
-          <span className="text-gray-400">-</span>
-        ),
+      title: "Skills",
+      dataIndex: "required_skills",
+      key: "skills",
+      render: (skills) => (
+        <div className="max-w-[150px]">
+          {skills?.slice(0, 2).map((skill, index) => (
+            <Tag key={index} color="blue" className="mb-1">
+              {skill}
+            </Tag>
+          ))}
+          {skills?.length > 2 && (
+            <Tooltip title={skills.slice(2).join(", ")}>
+              <Tag>+{skills.length - 2} more</Tag>
+            </Tooltip>
+          )}
+        </div>
+      ),
       responsive: ["lg"],
     },
     {
@@ -195,27 +282,17 @@ const MesOffres = () => {
             onClick={() => handleViewDetails(record)}
             className="bg-blue-600 hover:bg-blue-700 border-blue-600"
           >
-            View Details
+            View
           </Button>
-          <Dropdown
-            overlay={
-              <Menu
-                items={[
-                  {
-                    key: "1",
-                    label: "Export Details",
-                  },
-                  {
-                    key: "2",
-                    label: "Message Client",
-                  },
-                ]}
-              />
-            }
-            trigger={["click"]}
+          <Button
+            type="default"
+            size="small"
+            icon={<SendOutlined />}
+            onClick={() => handleApply(record)}
+            className="bg-green-600 hover:bg-green-700 text-white border-green-600"
           >
-            <Button size="small" icon={<MoreOutlined />} />
-          </Dropdown>
+            Apply
+          </Button>
         </Space>
       ),
     },
@@ -224,39 +301,324 @@ const MesOffres = () => {
   const stats = [
     {
       title: "Total Offers",
-      value: freelancerOffers.length,
+      value: filteredOffers.length,
       suffix: "",
       prefix: null,
     },
     {
       title: "Active Projects",
-      value: freelancerOffers.filter((o) => o.status === "active").length,
+      value: filteredOffers.filter((o) => o.status === "active").length,
       suffix: "",
       prefix: null,
     },
     {
-      title: "Pending Offers",
-      value: freelancerOffers.filter((o) => o.status === "pending").length,
+      title: "Entry Level",
+      value: filteredOffers.filter((o) => o.experience_level === "entry-level")
+        .length,
       suffix: "",
       prefix: null,
     },
     {
-      title: "Total Earnings",
-      value: freelancerOffers
-        .filter((o) => o.status === "completed")
-        .reduce((sum, o) => sum + o.budget, 0),
+      title: "Remote Work",
+      value: filteredOffers.filter((o) => o.work_preference?.includes("remote"))
+        .length,
       suffix: "",
-      prefix: "$",
+      prefix: null,
     },
   ];
+
+  const renderOfferDetails = () => {
+    if (!selectedOffer) return null;
+
+    return (
+      <div className="max-h-[70vh] overflow-y-auto">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg mb-6">
+          <div className="flex justify-between items-start">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                {selectedOffer.title}
+              </h2>
+              <div className="flex flex-wrap gap-2 mb-3">
+                <Tag color="blue" icon={<CodeOutlined />}>
+                  {selectedOffer.job_category}
+                </Tag>
+                <Tag
+                  color={
+                    selectedOffer.experience_level === "entry-level"
+                      ? "green"
+                      : "orange"
+                  }
+                  icon={<StarOutlined />}
+                >
+                  {selectedOffer.experience_level
+                    ?.replace("-", " ")
+                    .toUpperCase()}
+                </Tag>
+                <Tag color="purple" icon={<DollarCircleOutlined />}>
+                  ${selectedOffer.budget_min} - ${selectedOffer.budget_max}
+                  {selectedOffer.hourly_rate && "/hour"}
+                </Tag>
+              </div>
+            </div>
+            <Button
+              type="primary"
+              size="large"
+              icon={<SendOutlined />}
+              onClick={() => {
+                setIsModalVisible(false);
+                handleApply(selectedOffer);
+              }}
+              className="bg-green-600 hover:bg-green-700 border-green-600"
+            >
+              Apply Now
+            </Button>
+          </div>
+        </div>
+
+        <Row gutter={[16, 16]}>
+          {/* Left Column */}
+          <Col xs={24} lg={16}>
+            {/* Description */}
+            <Card title="Project Description" className="mb-4">
+              <p className="text-gray-700 leading-relaxed">
+                {selectedOffer.description}
+              </p>
+            </Card>
+
+            {/* Skills Required */}
+            <Card title="Required Skills" className="mb-4">
+              <div className="flex flex-wrap gap-2">
+                {selectedOffer.required_skills?.map((skill, index) => (
+                  <Tag key={index} color="blue" className="text-sm py-1 px-3">
+                    {skill}
+                  </Tag>
+                ))}
+              </div>
+            </Card>
+
+            {/* Project Details */}
+            <Card title="Project Details">
+              <Descriptions column={1} bordered size="small">
+                <Descriptions.Item label="Project Type">
+                  {selectedOffer.project_type?.replace("-", " ").toUpperCase()}
+                </Descriptions.Item>
+                <Descriptions.Item label="Work Preference">
+                  {selectedOffer.work_preference?.map((pref, index) => (
+                    <Tag key={index} color="green" className="mr-1 mb-1">
+                      {pref.toUpperCase()}
+                    </Tag>
+                  ))}
+                </Descriptions.Item>
+                <Descriptions.Item label="Required Languages">
+                  {selectedOffer.required_languages?.map((lang, index) => (
+                    <Tag key={index} color="orange" className="mr-1 mb-1">
+                      {lang.toUpperCase()}
+                    </Tag>
+                  ))}
+                </Descriptions.Item>
+                <Descriptions.Item label="Current Status">
+                  {renderStatus(selectedOffer.status)}
+                </Descriptions.Item>
+              </Descriptions>
+            </Card>
+          </Col>
+
+          {/* Right Column */}
+          <Col xs={24} lg={8}>
+            {/* Budget Card */}
+            <Card title="Budget" className="mb-4">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">
+                  ${selectedOffer.budget_min} - ${selectedOffer.budget_max}
+                </div>
+                <div className="text-gray-600">
+                  {selectedOffer.hourly_rate ? "Per Hour" : "Fixed Price"}
+                </div>
+              </div>
+            </Card>
+
+            {/* Timeline Card */}
+            <Card title="Timeline" className="mb-4">
+              <div className="space-y-3">
+                <div className="flex items-center text-gray-600">
+                  <CalendarOutlined className="mr-2" />
+                  <span>
+                    Posted:{" "}
+                    {new Date(selectedOffer.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="flex items-center text-gray-600">
+                  <ClockCircleOutlined className="mr-2" />
+                  <span>
+                    Type:{" "}
+                    {selectedOffer.project_type
+                      ?.replace("-", " ")
+                      .toUpperCase()}
+                  </span>
+                </div>
+              </div>
+            </Card>
+
+            {/* Client Info */}
+            <Card title="About the Client">
+              <div className="text-center">
+                <Avatar size={64} icon={<UserOutlined />} className="mb-3" />
+                <div className="font-semibold">
+                  Client #{selectedOffer.employer}
+                </div>
+                <div className="text-gray-600 text-sm mt-2">
+                  Looking for{" "}
+                  {selectedOffer.experience_level?.replace("-", " ")} level
+                  talent
+                </div>
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      </div>
+    );
+  };
+
+  const renderApplyModal = () => {
+    if (!selectedOffer) return null;
+
+    return (
+      <Modal
+        title={
+          <div className="flex items-center">
+            <SendOutlined className="mr-2 text-green-600" />
+            Apply for {selectedOffer.title}
+          </div>
+        }
+        open={isApplyModalVisible}
+        onCancel={handleCloseApplyModal}
+        footer={null}
+        width={700}
+        centered
+      >
+        <Form
+          form={applyForm}
+          layout="vertical"
+          onFinish={handleApplySubmit}
+          className="mt-4"
+        >
+          <Row gutter={16}>
+            <Col xs={24}>
+              <Form.Item
+                label="Proposed Rate ($/hour)"
+                name="proposed_rate"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter your proposed rate",
+                  },
+                  {
+                    validator: (_, value) => {
+                      if (
+                        value &&
+                        (value < selectedOffer.budget_min ||
+                          value > selectedOffer.budget_max)
+                      ) {
+                        return Promise.reject(
+                          new Error(
+                            `Rate must be between $${selectedOffer.budget_min} and $${selectedOffer.budget_max}`
+                          )
+                        );
+                      }
+                      return Promise.resolve();
+                    },
+                  },
+                ]}
+              >
+                <AntInput
+                  type="number"
+                  placeholder={`Enter rate between $${selectedOffer.budget_min} - $${selectedOffer.budget_max}`}
+                  prefix={<DollarOutlined />}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            label="Cover Letter"
+            name="cover_letter"
+            rules={[
+              { required: true, message: "Please write a cover letter" },
+              {
+                min: 50,
+                message: "Cover letter should be at least 50 characters",
+              },
+            ]}
+          >
+            <TextArea
+              rows={6}
+              placeholder="Describe why you're the best fit for this project, your relevant experience, and how you plan to approach the work..."
+              showCount
+              maxLength={1000}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Estimated Timeline (Days)"
+            name="estimated_timeline"
+            rules={[
+              { required: true, message: "Please estimate the timeline" },
+            ]}
+          >
+            <AntInput
+              type="number"
+              placeholder="Enter estimated days to complete"
+              suffix="days"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Portfolio/Work Samples (Optional)"
+            name="attachments"
+          >
+            <Upload.Dragger
+              name="files"
+              multiple
+              beforeUpload={() => false} // Prevent auto upload
+              accept=".pdf,.doc,.docx,.jpg,.png,.zip"
+            >
+              <p className="ant-upload-drag-icon">
+                <PaperClipOutlined />
+              </p>
+              <p className="ant-upload-text">Click or drag files to upload</p>
+              <p className="ant-upload-hint">
+                Support for PDF, DOC, images, or ZIP files
+              </p>
+            </Upload.Dragger>
+          </Form.Item>
+
+          <Divider />
+
+          <div className="flex justify-end gap-3">
+            <Button onClick={handleCloseApplyModal}>Cancel</Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              icon={<SendOutlined />}
+              className="bg-green-600 hover:bg-green-700 border-green-600"
+              size="large"
+            >
+              Submit Application
+            </Button>
+          </div>
+        </Form>
+      </Modal>
+    );
+  };
 
   return (
     <>
       <div className="p-6 bg-gray-50 min-h-screen">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">My Offers</h2>
+          <h2 className="text-2xl font-bold text-gray-800">Available Offers</h2>
           <p className="text-gray-600">
-            Manage your project offers and ongoing work
+            Find and apply to projects that match your skills
           </p>
         </div>
 
@@ -281,7 +643,7 @@ const MesOffres = () => {
         <Card className="mb-6 border-0 shadow-sm rounded-xl">
           <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
             <Search
-              placeholder="Search projects or clients..."
+              placeholder="Search projects or categories..."
               allowClear
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -306,17 +668,18 @@ const MesOffres = () => {
           </div>
         </Card>
 
-        {/* Projects Table */}
+        {/* Offers Table */}
         <Card
           className="border-0 shadow-sm rounded-xl overflow-hidden"
           bodyStyle={{ padding: 0 }}
         >
           <Table
             columns={columns}
-            dataSource={offersData?.map((offer) => ({
+            dataSource={filteredOffers.map((offer) => ({
               ...offer,
               key: offer.id,
             }))}
+            loading={loading}
             pagination={{
               pageSize: 10,
               showSizeChanger: true,
@@ -324,13 +687,28 @@ const MesOffres = () => {
                 `${range[0]}-${range[1]} of ${total} offers`,
               className: "px-4 py-2",
             }}
-            scroll={{ x: 800 }}
+            scroll={{ x: 1000 }}
             size="middle"
           />
         </Card>
+
+        {/* Offer Details Modal */}
+        <Modal
+          title="Offer Details"
+          open={isModalVisible}
+          onCancel={handleCloseModal}
+          footer={null}
+          width={900}
+          centered
+        >
+          {renderOfferDetails()}
+        </Modal>
+
+        {/* Apply Modal */}
+        {renderApplyModal()}
       </div>
     </>
   );
 };
 
-export default MesOffres;
+export default OffresPostulables;

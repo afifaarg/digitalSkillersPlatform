@@ -16,12 +16,15 @@ import PricingPage from "./pages/EmployeurProfile/PricingPage";
 import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferList";
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
-import MesOffres from "./pages/FreelancerProfile/GestionOffres/MesOffres";
-import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsOffreFreelancer";
+
+import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsContractFreelancer";
 import FreelancerDashboard from "./pages/FreelancerProfile/FreelancerDashboard";
 import FreelancerLayout from "./layout/FreelancerLayout/FreelancerLayout";
 import FreelancerProfile from "./pages/FreelancerProfile/Profile";
 import EmployerProfile from "./pages/EmployeurProfile/ProfilePage";
+import MesContracts from "./pages/FreelancerProfile/GestionOffres/MesContracts";
+import DetailsContractFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsContractFreelancer";
+import OffresPostulables from "./pages/FreelancerProfile/OffresPostulables/OffresPostulables";
 
 function App() {
   return (
@@ -63,14 +66,22 @@ function App() {
               path="/freelancer/dashboard"
               element={
                 <PrivateRoute role="freelancer">
-                  <MesOffres />
+                  <MesContracts />
                 </PrivateRoute>
               }
             />
             <Route path="profile" element={<FreelancerProfile />} />
             <Route path="dashboard" element={<FreelancerDashboard />} />
-            <Route path="MesOffres" element={<MesOffres />} />
-            <Route path="MesOffres/:id" element={<DetailsOffreFreelancer />} />
+            <Route path="MesContracts" element={<MesContracts />} />
+            <Route
+              path="MesContracts/:id"
+              element={<DetailsContractFreelancer />}
+            />
+            <Route path="OffresPostulables" element={<OffresPostulables />} />
+            <Route
+              path="OffresPostulables/:id"
+              element={<DetailsOffreFreelancer />}
+            />
           </Route>
           <Route element={<MainLayout />}>
             <Route

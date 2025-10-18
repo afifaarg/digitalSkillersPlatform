@@ -7,6 +7,8 @@ import {
   updateMatchingFreelancersService,
   updateOfferService,
   getOffersDetailsService,
+  submitInvoiceService,
+  updateInvoiceStatusService
 } from "../../services/gestionOffresServices";
 
 import {
@@ -39,9 +41,55 @@ import {
   updateMatchingFreelancersPending,
   updateMatchingFreelancersFulfilled,
   updateMatchingFreelancersRejected,
+
+  submitInvoicePending,
+  submitInvoiceFulfilled,
+  submitInvoiceRejected,
+
+  updateInvoiceStatusPending,
+  updateInvoiceStatusFulfilled,
+  updateInvoiceStatusRejected
 } from "./gestionOffresSlice";
 
 // Create Offer Async Thunk
+export const submitInvoiceAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(submitInvoicePending());
+    try {
+      const response = await submitInvoiceService(params);
+      const data = await response.data;
+      dispatch(submitInvoiceFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(submitInvoiceRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const updateInvoiceStatusAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(updateInvoiceStatusPending());
+    try {
+      const response = await updateInvoiceStatusService(params);
+      const data = await response.data;
+      dispatch(updateInvoiceStatusFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(updateInvoiceStatusRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const createOfferAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(createOfferPending());
