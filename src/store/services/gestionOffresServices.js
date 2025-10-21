@@ -30,6 +30,9 @@ export const submitInvoiceService = (params) => {
     ...params,
   });
 };
+export const getInvoiceService = (contractId) => {
+  return axiosInstance.get(`/invoices/?work_contract=${contractId}`);
+};
 export const updateInvoiceStatusService = (params) => {
   return axiosInstance.post(`/invoices/${params.id}/`, {
     ...params,

@@ -35,6 +35,7 @@ import {
   CheckCircleFilled,
   CloseCircleOutlined,
   EyeOutlined,
+  FolderAddFilled,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
@@ -48,6 +49,7 @@ import { detailsContractAsync } from "../../../store/features/gestionProfileFree
 import { selectDetailsContract } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
 import InvoiceModal from "./GestionDevis/InvoiceModal";
 import DetailsContractSide from "./DetailsContractSide";
+import HistoriqueInvoices from "./HistoriqueInvoices";
 
 const DetailsContractFreelancer = () => {
   const [messageText, setMessageText] = useState("");
@@ -291,7 +293,7 @@ const DetailsContractFreelancer = () => {
             )}
           </Card>
 
-          <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex flex-col lg:flex-row gap-6 py-8">
             {/* Main Content */}
             <div className="flex-1">
               <Tabs
@@ -480,6 +482,16 @@ const DetailsContractFreelancer = () => {
                           )}
                       </Card>
                     ),
+                  },
+                  {
+                    key: "invoices",
+                    label: (
+                      <span>
+                        <FolderAddFilled className="mr-2" />
+                        Invoices
+                      </span>
+                    ),
+                    children: <HistoriqueInvoices />,
                   },
                   {
                     key: "communication",

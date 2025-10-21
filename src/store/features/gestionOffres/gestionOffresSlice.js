@@ -55,6 +55,12 @@ const initialState = {
     loading: false,
     success: false,
   },
+  getListInvoices: {
+    data: null,
+    loading: false,
+    isError: false,
+    success: false,
+  }
 };
 
 export const gestionOffersSlice = createSlice({
@@ -230,6 +236,25 @@ export const gestionOffersSlice = createSlice({
       state.updateInvoiceStatus.isError = true;
       state.updateInvoiceStatus.success = false;
     },
+
+    // Get List Invoices
+    getListInvoicesPending: (state) => {
+      state.getListInvoices.loading = true;
+      state.getListInvoices.isError = false;
+      state.getListInvoices.success = false;
+    },
+    getListInvoicesFulfilled: (state, action) => {
+      state.getListInvoices.data = action.payload;
+      state.getListInvoices.loading = false;
+      state.getListInvoices.isError = false;
+      state.getListInvoices.success = true;
+    },
+    getListInvoicesRejected: (state, action) => {
+      state.getListInvoices.data = null;
+      state.getListInvoices.loading = false;
+      state.getListInvoices.isError = true;
+      state.getListInvoices.success = false;
+    },
   },
 });
 
@@ -274,7 +299,12 @@ export const {
 
   updateInvoiceStatusPending,
   updateInvoiceStatusFulfilled,
-  updateInvoiceStatusRejected
+  updateInvoiceStatusRejected,
+
+  // Get List Invoices
+  getListInvoicesPending,
+  getListInvoicesFulfilled,
+  getListInvoicesRejected
 } = gestionOffersSlice.actions;
 
 // Selectors
@@ -290,4 +320,5 @@ export const selectUpdateOffer = (state) => state.gestionOffers.updateOffer;
 
 export const selectSubmitInvoice = (state) => state.gestionOffers.submitInvoice;
 export const selectUpdateInvoiceStatus = (state) => state.gestionOffers.updateInvoiceStatus;
+export const selectGetListInvoices = (state) => state.gestionOffers.getListInvoices;
 export default gestionOffersSlice.reducer;
