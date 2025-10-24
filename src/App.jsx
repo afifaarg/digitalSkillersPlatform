@@ -52,36 +52,54 @@ function App() {
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
+             
           </Route>
           <Route element={<FreelancerLayout />}>
+                <Route
+                  path="/freelancer/OffresPostulables"
+                  element={
+                    <PrivateRoute role="freelancer" element={<OffresPostulables />} />
+                  }
+                />
             <Route
               path="/freelancer/profile"
               element={
-                <PrivateRoute role="freelancer">
-                  <FreelancerProfile />
-                </PrivateRoute>
+                <PrivateRoute role="freelancer" element={<FreelancerProfile />} />
+
               }
             />
-            <Route
-              path="/freelancer/dashboard"
-              element={
-                <PrivateRoute role="freelancer">
-                  <MesContracts />
-                </PrivateRoute>
-              }
-            />
-            <Route path="profile" element={<FreelancerProfile />} />
-            <Route path="dashboard" element={<FreelancerDashboard />} />
-            <Route path="MesContracts" element={<MesContracts />} />
-            <Route
-              path="MesContracts/:id"
-              element={<DetailsContractFreelancer />}
-            />
-            <Route path="OffresPostulables" element={<OffresPostulables />} />
-            <Route
-              path="OffresPostulables/:id"
-              element={<DetailsOffreFreelancer />}
-            />
+               <Route
+                  path="/freelancer/dashboard"
+                  element={
+                    <PrivateRoute role="freelancer" element={<FreelancerDashboard />}/>
+
+                  }
+                />
+
+               
+
+                <Route
+                  path="/freelancer/MesContracts"
+                  element={
+                    <PrivateRoute role="freelancer" element={<MesContracts />}/>
+                  }
+                />
+
+                <Route
+                  path="/freelancer/MesContracts/:id"
+                  element={
+                    <PrivateRoute role="freelancer"  element={<DetailsContractFreelancer />}/>
+                  }
+                />
+
+              
+                <Route
+                  path="/freelancer/OffresPostulables/:id"
+                  element={
+                    <PrivateRoute role="freelancer" element={<DetailsOffreFreelancer />} />
+                  }
+                />
+
           </Route>
           <Route element={<MainLayout />}>
             <Route
@@ -116,6 +134,18 @@ function App() {
                 <PrivateRoute role="employer" element={<ContractWorkSpace />} />
               }
             />
+              <Route
+                  path="/employer/MesContracts"
+                  element={
+                    <PrivateRoute role="employer" element={<MesContracts />}/>
+                  }
+                />
+              <Route
+                  path="/employer/MesContracts/:id"
+                  element={
+                    <PrivateRoute role="employer"  element={<DetailsContractFreelancer />}/>
+                  }
+                />
           </Route>
           <Route path="404" element={<Page404 />} />
           <Route path="*" element={<Navigate to="/404" replace />} />

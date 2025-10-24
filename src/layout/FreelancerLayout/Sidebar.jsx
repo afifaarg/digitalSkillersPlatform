@@ -68,13 +68,13 @@ const AppSidebar = () => {
         style={{ borderRight: 0 }}
       >
         <Menu.Item key="profile" icon={<UserOutlined />}>
-          <NavLink to="/profile">Tableau de Bord</NavLink>
+          <NavLink to="/freelancer/profile">Tableau de Bord</NavLink>
         </Menu.Item>
         <Menu.Item key="offers" icon={<FileTextOutlined />}>
-          <NavLink to="/OffresPostulables">Liste des Offres</NavLink>
+          <NavLink to="/freelancer/OffresPostulables">Liste des Offres</NavLink>
         </Menu.Item>
         <Menu.Item key="contracts" icon={<FileTextOutlined />}>
-          <NavLink to="/MesContracts">Mes Contracts</NavLink>
+          <NavLink to="/freelancer/MesContracts">Mes Contracts</NavLink>
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item key="logout" icon={<LogoutOutlined />} danger>

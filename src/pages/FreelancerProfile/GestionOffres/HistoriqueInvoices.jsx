@@ -32,7 +32,9 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { selectGetListInvoices } from "../../../store/features/gestionOffres/gestionOffresSlice";
-import { getListInvoiceAsync } from "../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { getListInvoiceAsync, updateInvoiceStatusAsync } from "../../../store/features/gestionOffres/gestionOffresThunkAction";
+import useToken from "../../../customHooks/useToken";
+import ResultModal from "../../../components/ResultModal";
 
 const HistoriqueInvoices = () => {
   const dispatch = useDispatch();
@@ -45,6 +47,12 @@ const HistoriqueInvoices = () => {
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [decision, setDecision] = useState(""); // "accept" or "request_update"
   const [editableItems, setEditableItems] = useState([]);
+
+  // Get user role from localStorage
+  const { getUserRole} = useToken();
+  const userRole = getUserRole();
+  const isEmployer = userRole.toLowerCase() === "employer";
+  const isFreelancer = userRole.toLowerCase() === "freelancer";
 
   const {
     data: invoiceData,
@@ -89,9 +97,11 @@ const HistoriqueInvoices = () => {
             .items-table th { background-color: #f5f5f5; }
             .total { text-align: right; font-size: 18px; font-weight: bold; margin-top: 20px; }
             .footer { margin-top: 30px; text-align: center; color: #666; }
+            .role-badge { position: absolute; top: 10px; right: 10px; background: #f0f0f0; padding: 5px 10px; border-radius: 4px; font-size: 12px; }
           </style>
         </head>
         <body>
+          <div class="role-badge">Printed by: ${userRole}</div>
           <div class="header">
             <h1>INVOICE v${invoice.version_number}</h1>
             <p>Contract ID: ${id}</p>
@@ -222,27 +232,41 @@ const HistoriqueInvoices = () => {
 
   // Function to handle decision submission
   const handleDecisionSubmit = async (values) => {
-    try {
-      if (decision === "accept") {
-        console.log("Accepting invoice:", selectedInvoice.id);
-        // Dispatch accept action
-        // await dispatch(acceptInvoiceAsync(selectedInvoice.id));
-        message.success("Invoice accepted successfully");
-      } else if (decision === "request_update") {
-        console.log("Requesting update for invoice:", selectedInvoice.id, values.update_request);
-        // Dispatch request update action
-        // await dispatch(requestInvoiceUpdateAsync({ 
-        //   id: selectedInvoice.id, 
-        //   message: values.update_request 
-        // }));
-        message.success("Update request sent successfully");
-      }
-      setIsDecisionModalVisible(false);
-      setDecision("");
-      form.resetFields();
-    } catch (error) {
-      message.error("Failed to process decision");
+  try {
+    const formData = {
+      invoice: selectedInvoice.id,
+      is_accepted: decision === "accept",
+      notes: decision === "request_update" ? values.update_request : ""
+    };
+
+    dispatch(updateInvoiceStatusAsync(formData, handleResponse));
+  } catch (error) {
+    message.error("Failed to process decision");
+  }
+};
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      showModal(
+        "error",
+        error || "Error occurred. Please check your information."
+      );
+    } else {
+      showModal("success", "Operation completed successfully!");
     }
+  };
+const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    dispatch(profileFreelancerAsync(getIdUser()));
   };
 
   // Function to get status tag color
@@ -258,30 +282,38 @@ const HistoriqueInvoices = () => {
     return colors[status] || "default";
   };
 
-  // Dropdown menu items
-  const getDropdownMenuItems = (invoice) => [
-    {
-      key: "1",
-      label: "View Details",
-      icon: <EyeOutlined />,
-      onClick: () => handleViewDetails(invoice),
-    },
-    {
-      key: "2",
-      label: "Edit Invoice",
-      icon: <EditOutlined />,
-      onClick: () => handleEdit(invoice),
-      disabled: invoice.status === "paid" || invoice.status === "accepted",
-    },
-    {
-      key: "3",
-      label: "Print Invoice",
-      icon: <PrinterOutlined />,
-      onClick: () => handlePrint(invoice),
-    },
-  ];
+  // Dropdown menu items with role-based permissions
+  const getDropdownMenuItems = (invoice) => {
+    const baseItems = [
+      {
+        key: "1",
+        label: "View Details",
+        icon: <EyeOutlined />,
+        onClick: () => handleViewDetails(invoice),
+      },
+      {
+        key: "3",
+        label: "Print Invoice",
+        icon: <PrinterOutlined />,
+        onClick: () => handlePrint(invoice),
+      },
+    ];
 
-  // Table columns configuration
+    // Only freelancers can edit invoices
+    if (isFreelancer) {
+      baseItems.splice(1, 0, {
+        key: "2",
+        label: "Edit Invoice",
+        icon: <EditOutlined />,
+        onClick: () => handleEdit(invoice),
+        disabled: invoice.status === "paid" || invoice.status === "accepted",
+      });
+    }
+
+    return baseItems;
+  };
+
+  // Table columns configuration with role-based actions
   const columns = [
     {
       title: "Version",
@@ -334,15 +366,18 @@ const HistoriqueInvoices = () => {
       fixed: "right",
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="primary"
-            size="small"
-            icon={<CheckCircleOutlined />}
-            onClick={() => handleMakeDecision(record)}
-            disabled={record.status === "paid" || record.status === "accepted"}
-          >
-            Decide
-          </Button>
+          {/* Only employers can make decisions */}
+          {isEmployer && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<CheckCircleOutlined />}
+              onClick={() => handleMakeDecision(record)}
+              disabled={record.status === "paid" || record.status === "accepted"}
+            >
+              Decide
+            </Button>
+          )}
           <Dropdown
             menu={{
               items: getDropdownMenuItems(record),
@@ -386,7 +421,14 @@ const HistoriqueInvoices = () => {
 
   return (
     <>
-      <Card title="Invoice History">
+      <Card 
+        title="Invoice History" 
+        extra={
+          <Tag color={isEmployer ? "blue" : "green"}>
+            Role: {userRole}
+          </Tag>
+        }
+      >
         <Spin
           spinning={loading}
           tip="Loading invoices..."
@@ -417,7 +459,7 @@ const HistoriqueInvoices = () => {
         </Spin>
       </Card>
 
-      {/* View Details Modal */}
+      {/* View Details Modal - Accessible to both roles */}
       <Modal
         title={`Invoice Details - v${selectedInvoice?.version_number}`}
         open={isViewModalVisible}
@@ -459,6 +501,9 @@ const HistoriqueInvoices = () => {
               </Descriptions.Item>
               <Descriptions.Item label="Contract ID" span={2}>
                 {id}
+              </Descriptions.Item>
+              <Descriptions.Item label="Viewed by" span={2}>
+                <Tag color={isEmployer ? "blue" : "green"}>{userRole}</Tag>
               </Descriptions.Item>
             </Descriptions>
 
@@ -516,167 +561,180 @@ const HistoriqueInvoices = () => {
         )}
       </Modal>
 
-      {/* Edit Modal */}
-      <Modal
-        title={`Edit Invoice - v${selectedInvoice?.version_number}`}
-        open={isEditModalVisible}
-        onCancel={() => {
-          setIsEditModalVisible(false);
-          editForm.resetFields();
-          setEditableItems([]);
-        }}
-        onOk={() => editForm.submit()}
-        confirmLoading={false}
-        width={700}
-      >
-        <Form
-          form={editForm}
-          layout="vertical"
-          onFinish={handleEditSubmit}
+      {/* Edit Modal - Only for freelancers */}
+      {isFreelancer && (
+        <Modal
+          title={`Edit Invoice - v${selectedInvoice?.version_number}`}
+          open={isEditModalVisible}
+          onCancel={() => {
+            setIsEditModalVisible(false);
+            editForm.resetFields();
+            setEditableItems([]);
+          }}
+          onOk={() => editForm.submit()}
+          confirmLoading={false}
+          width={700}
         >
-          <Form.Item
-            name="due_date"
-            label="Due Date"
-            rules={[{ required: true, message: 'Please select due date' }]}
+          <Form
+            form={editForm}
+            layout="vertical"
+            onFinish={handleEditSubmit}
           >
-            <Input type="date" />
-          </Form.Item>
-
-          <Divider>Invoice Items</Divider>
-          
-          <div style={{ marginBottom: 16 }}>
-            <Button 
-              type="dashed" 
-              icon={<PlusOutlined />} 
-              onClick={handleAddItem}
-              block
-            >
-              Add Item
-            </Button>
-          </div>
-
-          {editableItems.map((item, index) => (
-            <div key={item.id || index} style={{ 
-              border: '1px solid #d9d9d9', 
-              borderRadius: 6, 
-              padding: 16, 
-              marginBottom: 16,
-              position: 'relative'
-            }}>
-              <Button
-                type="text"
-                danger
-                icon={<DeleteOutlined />}
-                onClick={() => handleRemoveItem(index)}
-                style={{ position: 'absolute', right: 8, top: 8 }}
-                size="small"
-              />
-              
-              <Space wrap style={{ width: '100%' }}>
-                <Form.Item label="Description" style={{ flex: 1 }}>
-                  <Input
-                    value={item.description}
-                    onChange={(e) => handleItemChange(index, 'description', e.target.value)}
-                    placeholder="Item description"
-                  />
-                </Form.Item>
-                
-                <Form.Item label="Quantity" style={{ width: 100 }}>
-                  <InputNumber
-                    value={item.quantity}
-                    onChange={(value) => handleItemChange(index, 'quantity', value)}
-                    min={1}
-                    style={{ width: '100%' }}
-                  />
-                </Form.Item>
-                
-                <Form.Item label="Unit Price" style={{ width: 120 }}>
-                  <InputNumber
-                    value={item.unit_price}
-                    onChange={(value) => handleItemChange(index, 'unit_price', value)}
-                    min={0}
-                    step={0.01}
-                    precision={2}
-                    style={{ width: '100%' }}
-                    prefix="$"
-                  />
-                </Form.Item>
-                
-                <Form.Item label="Total" style={{ width: 120 }}>
-                  <Input
-                    value={`$${item.total_price}`}
-                    disabled
-                    style={{ width: '100%', fontWeight: 'bold' }}
-                  />
-                </Form.Item>
-              </Space>
-            </div>
-          ))}
-
-          <Divider />
-          <div style={{ textAlign: 'right', fontSize: '16px', fontWeight: 'bold' }}>
-            Total Amount: ${calculateTotalAmount()}
-          </div>
-        </Form>
-      </Modal>
-
-      {/* Decision Modal */}
-      <Modal
-        title={`Make Decision - Invoice v${selectedInvoice?.version_number}`}
-        open={isDecisionModalVisible}
-        onCancel={() => {
-          setIsDecisionModalVisible(false);
-          setDecision("");
-          form.resetFields();
-        }}
-        onOk={() => form.submit()}
-        confirmLoading={false}
-        okText="Submit Decision"
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleDecisionSubmit}
-        >
-          <Form.Item
-            name="decision"
-            label="Decision"
-            rules={[{ required: true, message: 'Please select a decision' }]}
-          >
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Button
-                type={decision === "accept" ? "primary" : "default"}
-                icon={<CheckCircleOutlined />}
-                block
-                onClick={() => setDecision("accept")}
-              >
-                Accept Invoice
-              </Button>
-              <Button
-                type={decision === "request_update" ? "primary" : "default"}
-                icon={<ExclamationCircleOutlined />}
-                block
-                onClick={() => setDecision("request_update")}
-              >
-                Request Update
-              </Button>
-            </Space>
-          </Form.Item>
-
-          {decision === "request_update" && (
             <Form.Item
-              name="update_request"
-              label="Update Request Details"
-              rules={[{ required: true, message: 'Please provide details for the update request' }]}
+              name="due_date"
+              label="Due Date"
+              rules={[{ required: true, message: 'Please select due date' }]}
             >
-              <Input.TextArea
-                rows={4}
-                placeholder="Please specify what needs to be updated in this invoice..."
-              />
+              <Input type="date" />
             </Form.Item>
-          )}
-        </Form>
-      </Modal>
+
+            <Divider>Invoice Items</Divider>
+            
+            <div style={{ marginBottom: 16 }}>
+              <Button 
+                type="dashed" 
+                icon={<PlusOutlined />} 
+                onClick={handleAddItem}
+                block
+              >
+                Add Item
+              </Button>
+            </div>
+
+            {editableItems.map((item, index) => (
+              <div key={item.id || index} style={{ 
+                border: '1px solid #d9d9d9', 
+                borderRadius: 6, 
+                padding: 16, 
+                marginBottom: 16,
+                position: 'relative'
+              }}>
+                <Button
+                  type="text"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => handleRemoveItem(index)}
+                  style={{ position: 'absolute', right: 8, top: 8 }}
+                  size="small"
+                />
+                
+                <Space wrap style={{ width: '100%' }}>
+                  <Form.Item label="Description" style={{ flex: 1 }}>
+                    <Input
+                      value={item.description}
+                      onChange={(e) => handleItemChange(index, 'description', e.target.value)}
+                      placeholder="Item description"
+                    />
+                  </Form.Item>
+                  
+                  <Form.Item label="Quantity" style={{ width: 100 }}>
+                    <InputNumber
+                      value={item.quantity}
+                      onChange={(value) => handleItemChange(index, 'quantity', value)}
+                      min={1}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                  
+                  <Form.Item label="Unit Price" style={{ width: 120 }}>
+                    <InputNumber
+                      value={item.unit_price}
+                      onChange={(value) => handleItemChange(index, 'unit_price', value)}
+                      min={0}
+                      step={0.01}
+                      precision={2}
+                      style={{ width: '100%' }}
+                      prefix="$"
+                    />
+                  </Form.Item>
+                  
+                  <Form.Item label="Total" style={{ width: 120 }}>
+                    <Input
+                      value={`$${item.total_price}`}
+                      disabled
+                      style={{ width: '100%', fontWeight: 'bold' }}
+                    />
+                  </Form.Item>
+                </Space>
+              </div>
+            ))}
+
+            <Divider />
+            <div style={{ textAlign: 'right', fontSize: '16px', fontWeight: 'bold' }}>
+              Total Amount: ${calculateTotalAmount()}
+            </div>
+          </Form>
+        </Modal>
+      )}
+
+      {/* Decision Modal - Only for employers */}
+      {isEmployer && (
+        <Modal
+          title={`Make Decision - Invoice v${selectedInvoice?.version_number}`}
+          open={isDecisionModalVisible}
+          onCancel={() => {
+            setIsDecisionModalVisible(false);
+            setDecision("");
+            form.resetFields();
+          }}
+          onOk={() => form.submit()}
+          confirmLoading={false}
+          okText="Submit Decision"
+        >
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleDecisionSubmit}
+          >
+            <Form.Item
+              name="decision"
+              label="Decision"
+              //rules={[{ required: true, message: 'Please select a decision' }]}
+            >
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <Button
+                  type={decision === "accept" ? "primary" : "default"}
+                  icon={<CheckCircleOutlined />}
+                  block
+                  onClick={() => setDecision("accept")}
+                >
+                  Accept Invoice
+                </Button>
+                <Button
+                  type={decision === "request_update" ? "primary" : "default"}
+                  icon={<ExclamationCircleOutlined />}
+                  block
+                  onClick={() => setDecision("request_update")}
+                >
+                  Request Update
+                </Button>
+              </Space>
+            </Form.Item>
+
+            {decision === "request_update" && (
+              <Form.Item
+                name="update_request"
+                label="Update Request Details"
+                rules={[{ required: true, message: 'Please provide details for the update request' }]}
+              >
+                <Input.TextArea
+                  rows={4}
+                  placeholder="Please specify what needs to be updated in this invoice..."
+                />
+              </Form.Item>
+            )}
+          </Form>
+        </Modal>
+      )}
+      {modalVisible && (
+        <ResultModal
+          modalVisible={modalVisible}
+          modalMessage={modalMessage}
+          closeModal={closeModal}
+          setModalVisible={setModalVisible}
+          modalType={modalType}
+        />
+      )}
     </>
   );
 };

@@ -290,7 +290,7 @@ const MesContracts = () => {
           <NavLink
             type="primary"
             size="small"
-            to={`/MesContracts/${record.id}`}
+            to={`/freelancer/MesContracts/${record.id}`}
             className="bg-blue-600 hover:bg-blue-700 border-blue-600"
           >
             View

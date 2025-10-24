@@ -8,6 +8,7 @@ import {
   SettingOutlined,
   UserOutlined,
   ProjectOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -41,8 +42,15 @@ const AppSidebar = ({ collapsed }) => {
           icon: <FileAddOutlined />,
           label: "Create Offer",
         },
+        
+       
       ],
     },
+    {
+          key: "employer/MesContracts",
+          icon: <FileTextOutlined />,
+          label: "My contracts",
+        },
     // {
     //   key: "/candidates",
     //   icon: <TeamOutlined />,

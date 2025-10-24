@@ -64,7 +64,7 @@ const LoginPage = () => {
         localStorage.setItem("user_id", authData?.user_id);
         localStorage.setItem("Userid", authData?.id);
         localStorage.setItem("role", authData?.role);
-        navigate("/profile");
+        navigate("/freelancer/profile");
       } else if (authData.role === "EMPLOYER") {
         localStorage.setItem("accessToken", authData?.access);
         localStorage.setItem("refreshToken", authData?.refresh);

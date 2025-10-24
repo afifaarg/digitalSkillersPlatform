@@ -76,17 +76,13 @@ const Navbar = () => {
     const menuItems = [];
 
     // Common menu items
-    menuItems.push(
-      <Menu.Item key="profile" icon={<UserOutlined />}>
-        <NavLink to="/profile">Profile</NavLink>
-      </Menu.Item>
-    );
+    
 
     // Role-specific dashboard
     if (userRole === "FREELANCER") {
       menuItems.push(
         <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
-          <NavLink to="/dashboard">Dashboard</NavLink>
+          <NavLink to="/freelancer/dashboard">Dashboard</NavLink>
         </Menu.Item>
       );
     } else if (userRole === "EMPLOYER") {
@@ -262,14 +258,9 @@ const Navbar = () => {
             <div className="flex flex-col px-2 space-y-2">
               {isAuthenticated() ? (
                 <>
-                  <NavLink to="/profile">
-                    <Button type="text" className="w-full text-left">
-                      <UserOutlined className="mr-2" />
-                      Profile
-                    </Button>
-                  </NavLink>
+                 
                   {getUserRole() === "FREELANCER" ? (
-                    <NavLink to="/dashboard">
+                    <NavLink to="/freelancer/dashboard">
                       <Button type="text" className="w-full text-left">
                         <DashboardOutlined className="mr-2" />
                         Dashboard

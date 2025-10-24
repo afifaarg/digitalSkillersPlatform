@@ -82,7 +82,7 @@ const DetailsContractFreelancer = () => {
   const getStepStatus = (contractStatus) => {
     const statusMap = {
       active: 0,
-      under_review: 1,
+      inprogress: 1,
       accepted: 2,
       rejected: -1,
       in_progress: 3,
@@ -174,7 +174,7 @@ const DetailsContractFreelancer = () => {
   const getProgressPercent = (status) => {
     const progressMap = {
       active: 10,
-      under_review: 30,
+      inprogress: 30,
       accepted: 50,
       in_progress: 75,
       completed: 100,

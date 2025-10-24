@@ -150,7 +150,7 @@ const FreelancerDashboard = () => {
           <Card
             title="Your Profile"
             className="h-full"
-            extra={<NavLink to="/profile">View</NavLink>}
+            extra={<NavLink to="/freelancer/profile">View</NavLink>}
             size="small">
             <div className="flex items-center mb-4">
               <Avatar size={64} src={userData.avatar} />

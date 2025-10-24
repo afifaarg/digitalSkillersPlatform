@@ -13,7 +13,7 @@ const PrivateRoute = ({ element: children, role }) => {
   if (roleToken.toLowerCase() !== role.toLowerCase()) {
     return <Navigate to="/" replace />;
   }
-
+  console.log("Access granted to role:", role);
   return children;
 };
 
