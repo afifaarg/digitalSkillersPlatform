@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Card, Avatar, Button, Divider, Alert, Modal, Select, Input, message } from "antd";
+import {
+  Card,
+  Avatar,
+  Button,
+  Divider,
+  Alert,
+  Modal,
+  Select,
+  Input,
+  message,
+} from "antd";
 import {
   DollarOutlined,
   FileTextOutlined,
@@ -15,6 +25,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
+import useToken from "../../../customHooks/useToken";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -24,10 +35,13 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
   const [cancelReasons, setCancelReasons] = useState([]);
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const { getUserRole } = useToken();
+  const userRole = getUserRole();
+  const isFreelancer = userRole.toLowerCase() === "freelancer";
+  const isEmployer = userRole.toLowerCase() === "employer";
   // Predefined cancellation reasons
   const cancellationReasons = [
-    "Client is unresponsive",
+    "Client/Freelanceer is unresponsive",
     "Project scope changed significantly",
     "Budget issues",
     "Timeline not feasible",
@@ -36,7 +50,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
     "Personal reasons",
     "Client expectations unrealistic",
     "Communication problems",
-    "Other (please specify in notes)"
+    "Other (please specify in notes)",
   ];
 
   const showCancelModal = () => {
@@ -56,37 +70,43 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
     }
 
     setIsSubmitting(true);
-    
+
     try {
       // Simulate API call to cancel contract
       console.log("Cancellation details:", {
         contractId: contract.id,
         reasons: cancelReasons,
         additionalNotes: additionalNotes,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
 
       // TODO: Replace with actual API call
       // await cancelContractAPI(contract.id, cancelReasons, additionalNotes);
-      
+
       message.success("Contract cancellation request submitted successfully.");
-      
+
       // Show warning if user has multiple cancellations
-      if (Math.random() > 0.7) { // Simulate condition for frequent cancellations
+      if (Math.random() > 0.7) {
+        // Simulate condition for frequent cancellations
         Modal.warning({
-          title: 'Frequent Cancellation Notice',
+          title: "Frequent Cancellation Notice",
           content: (
             <div>
               <p>We noticed you have cancelled multiple contracts recently.</p>
-              <p>Frequent cancellations may affect your reputation on DigitalSkillers.</p>
-              <p>Please ensure you carefully review contracts before accepting them.</p>
+              <p>
+                Frequent cancellations may affect your reputation on
+                DigitalSkillers.
+              </p>
+              <p>
+                Please ensure you carefully review contracts before accepting
+                them.
+              </p>
             </div>
           ),
         });
       }
-      
+
       handleCancelModalClose();
-      
     } catch (error) {
       message.error("Failed to cancel contract. Please try again.");
       console.error("Cancellation error:", error);
@@ -162,17 +182,20 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
 
         {contract.status === "active" && (
           <div className="flex flex-col space-y-3">
+            {isFreelancer && (
+              <Button
+                icon={<DollarOutlined />}
+                onClick={handleCreateInvoice}
+                block
+              >
+                Create Invoice
+              </Button>
+            )}
+
             <Button
-              icon={<DollarOutlined />}
-              onClick={handleCreateInvoice}
-              block
-            >
-              Create Invoice
-            </Button>
-            <Button 
-              icon={<CloseCircleFilled />} 
+              icon={<CloseCircleFilled />}
               onClick={showCancelModal}
-              block 
+              block
               danger
             >
               Cancel Contract
@@ -182,28 +205,34 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
 
         {contract.status === "inprogress" && (
           <div className="flex flex-col space-y-3">
-            <Button
+            {/* <Button
               icon={<DollarOutlined />}
               onClick={handleCreateInvoice}
               type="primary"
               block
             >
               Create Invoice
-            </Button>
-            <Button icon={<FileTextOutlined />} type="dashed" block>
-              Submit Work
-            </Button>
+            </Button> */}
+            {isFreelancer && (
+              <Button icon={<FileTextOutlined />} type="dashed" block>
+                Submit Work
+              </Button>
+            )}
+            {isEmployer && (
+              <>
+                <Button
+                  icon={<CheckCircleOutlined />}
+                  block
+                  className="bg-green-500 text-white border-green-500 hover:bg-green-600 hover:border-green-600"
+                >
+                  Mark as Complete
+                </Button>
+              </>
+            )}
             <Button
-              icon={<CheckCircleOutlined />}
-              block
-              className="bg-green-500 text-white border-green-500 hover:bg-green-600 hover:border-green-600"
-            >
-              Mark as Complete
-            </Button>
-            <Button 
-              icon={<PauseCircleOutlined />} 
+              icon={<PauseCircleOutlined />}
               onClick={showCancelModal}
-              block 
+              block
               danger
             >
               Cancel Contract
@@ -254,10 +283,10 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
           <Button key="back" onClick={handleCancelModalClose}>
             Go Back
           </Button>,
-          <Button 
-            key="submit" 
-            type="primary" 
-            danger 
+          <Button
+            key="submit"
+            type="primary"
+            danger
             loading={isSubmitting}
             onClick={handleCancelContract}
             disabled={cancelReasons.length === 0}
@@ -284,7 +313,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               placeholder="Select reasons for cancellation"
               value={cancelReasons}
               onChange={setCancelReasons}
-              style={{ width: '100%' }}
+              style={{ width: "100%" }}
               size="large"
             >
               {cancellationReasons.map((reason, index) => (
@@ -310,7 +339,9 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
           </div>
 
           <div className="bg-gray-50 p-3 rounded border">
-            <h4 className="font-semibold text-sm mb-2">Before cancelling, consider:</h4>
+            <h4 className="font-semibold text-sm mb-2">
+              Before cancelling, consider:
+            </h4>
             <ul className="text-xs text-gray-600 list-disc pl-4 space-y-1">
               <li>Discussing issues with the client first</li>
               <li>Requesting contract modification instead of cancellation</li>
