@@ -5,6 +5,9 @@ import { axiosInstance } from "../axiosConfig";
 export const createOfferService = (params) => {
   return axiosInstance.post(offersUrl, params);
 };
+export const updateInvoiceFreelancerService = (invoiceId, params) => {
+  return axiosInstance.put(`/invoices/${invoiceId}/`, params);
+};
 
 export const deleteOfferService = (params) => {
   return axiosInstance.delete(`${offersUrl}${params.id}/`);

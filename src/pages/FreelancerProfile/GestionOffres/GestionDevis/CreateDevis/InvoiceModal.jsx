@@ -15,8 +15,8 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import Typography from "antd/es/typography/Typography";
 import dayjs from "dayjs";
 import { useDispatch, useSelector } from "react-redux";
-import { submitInvoiceAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
-import { selectSubmitInvoice } from "../../../../store/features/gestionOffres/gestionOffresSlice";
+import { submitInvoiceAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { selectSubmitInvoice } from "../../../../../store/features/gestionOffres/gestionOffresSlice";
 import { useParams } from "react-router-dom";
 
 const { TextArea } = Input;

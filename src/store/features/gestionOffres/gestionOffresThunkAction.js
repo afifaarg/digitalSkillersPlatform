@@ -9,7 +9,8 @@ import {
   getOffersDetailsService,
   submitInvoiceService,
   getInvoiceService,
-  updateInvoiceStatusService
+  updateInvoiceStatusService,
+  updateInvoiceFreelancerService
 } from "../../services/gestionOffresServices";
 
 import {
@@ -52,10 +53,32 @@ import {
   updateInvoiceStatusRejected,
   getListInvoicesPending,
   getListInvoicesFulfilled,
-  getListInvoicesRejected
+  getListInvoicesRejected,
+  updateInvoiceFreelancerPending,
+  updateInvoiceFreelancerFulfilled,
+  updateInvoiceFreelancerRejected
 } from "./gestionOffresSlice";
 
 // Create Offer Async Thunk
+export const updateInvoiceFreelancerAsync = (invoiceId, params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(updateInvoiceFreelancerPending());
+    try {
+      const response = await updateInvoiceFreelancerService(invoiceId, params);
+      const data = await response.data;
+      dispatch(updateInvoiceFreelancerFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(updateInvoiceFreelancerRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const getListInvoiceAsync = (contractId, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(getListInvoicesPending());

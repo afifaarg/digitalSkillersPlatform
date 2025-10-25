@@ -47,9 +47,9 @@ const { Text } = Typography;
 import Typography from "antd/es/typography/Typography";
 import { detailsContractAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import { selectDetailsContract } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
-import InvoiceModal from "./GestionDevis/InvoiceModal";
+import InvoiceModal from "./GestionDevis/CreateDevis/InvoiceModal";
 import DetailsContractSide from "./DetailsContractSide";
-import HistoriqueInvoices from "./HistoriqueInvoices";
+import HistoriqueInvoices from "./GestionDevis/HistoriqueInvoices";
 
 const DetailsContractFreelancer = () => {
   const [messageText, setMessageText] = useState("");

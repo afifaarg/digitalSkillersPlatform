@@ -60,7 +60,13 @@ const initialState = {
     loading: false,
     isError: false,
     success: false,
-  }
+  },
+  updateInvoiceFreelancer:{
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
 };
 
 export const gestionOffersSlice = createSlice({
@@ -255,6 +261,24 @@ export const gestionOffersSlice = createSlice({
       state.getListInvoices.isError = true;
       state.getListInvoices.success = false;
     },
+    // update vInvoices
+    updateInvoiceFreelancerPending: (state) => {
+      state.updateInvoiceFreelancer.loading = true;
+      state.updateInvoiceFreelancer.isError = false;
+      state.updateInvoiceFreelancer.success = false;
+    },
+    updateInvoiceFreelancerFulfilled: (state, action) => {
+      state.updateInvoiceFreelancer.data = action.payload;
+      state.updateInvoiceFreelancer.loading = false;
+      state.updateInvoiceFreelancer.isError = false;
+      state.updateInvoiceFreelancer.success = true;
+    },
+    updateInvoiceFreelancerRejected: (state, action) => {
+      state.updateInvoiceFreelancer.data = null;
+      state.updateInvoiceFreelancer.loading = false;
+      state.updateInvoiceFreelancer.isError = true;
+      state.updateInvoiceFreelancer.success = false;
+    },
   },
 });
 
@@ -304,7 +328,12 @@ export const {
   // Get List Invoices
   getListInvoicesPending,
   getListInvoicesFulfilled,
-  getListInvoicesRejected
+  getListInvoicesRejected,
+
+  // update vInvoices
+  updateInvoiceFreelancerPending,
+  updateInvoiceFreelancerFulfilled,
+  updateInvoiceFreelancerRejected
 } = gestionOffersSlice.actions;
 
 // Selectors
@@ -321,4 +350,5 @@ export const selectUpdateOffer = (state) => state.gestionOffers.updateOffer;
 export const selectSubmitInvoice = (state) => state.gestionOffers.submitInvoice;
 export const selectUpdateInvoiceStatus = (state) => state.gestionOffers.updateInvoiceStatus;
 export const selectGetListInvoices = (state) => state.gestionOffers.getListInvoices;
+export const selectUpdateInvoiceFreelancer = (state) => state.gestionOffers.updateInvoiceFreelancer;
 export default gestionOffersSlice.reducer;
