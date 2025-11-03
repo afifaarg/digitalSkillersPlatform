@@ -57,7 +57,6 @@ const ProfileModal = ({ profile, visible, onClose }) => {
   const [openModal, setOpenModal] = useState(false);
   const [refuseMotif, setRefuseMotif] = useState(false);
   const handleReplyMatching = (decision, motif) => {
-    console.log(decision);
     if (decision === "accepted") {
       const payload = {
         id: profile.id,

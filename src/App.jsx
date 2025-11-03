@@ -25,16 +25,44 @@ import EmployerProfile from "./pages/EmployeurProfile/ProfilePage";
 import MesContracts from "./pages/FreelancerProfile/GestionOffres/MesContracts";
 import DetailsContractFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsContractFreelancer";
 import OffresPostulables from "./pages/FreelancerProfile/OffresPostulables/OffresPostulables";
+import { offersUrl } from "./store/appUrls/gestionUsersUrls";
 
 function App() {
+  const refreshAccessToken = async () => {
+    try {
+      const refreshToken = localStorage.getItem("refreshToken");
+      if (!refreshToken) throw new Error("No refresh token found");
+
+      const response = await axiosInstance.post(`${offersUrl}/refresh/`, {
+        refresh: refreshToken,
+      });
+
+      const newAccessToken = response.data.access;
+      localStorage.setItem("accessToken", newAccessToken);
+      return newAccessToken;
+    } catch (error) {
+      console.error("Failed to refresh token:", error);
+      localStorage.clear();
+      window.location.href = "/login";
+    }
+  };
+
+  useEffect(() => {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (refreshToken) {
+      refreshAccessToken();
+      const interval = setInterval(refreshAccessToken, 5 * 60 * 1000);
+      return () => clearInterval(interval);
+    }
+  }, []);
+
   return (
     <ConfigProvider
       theme={{
         token: {
           colorPrimary: "#004792",
         },
-      }}
-    >
+      }}>
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -52,54 +80,62 @@ function App() {
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
-             
           </Route>
           <Route element={<FreelancerLayout />}>
-                <Route
-                  path="/freelancer/OffresPostulables"
-                  element={
-                    <PrivateRoute role="freelancer" element={<OffresPostulables />} />
-                  }
+            <Route
+              path="/freelancer/OffresPostulables"
+              element={
+                <PrivateRoute
+                  role="freelancer"
+                  element={<OffresPostulables />}
                 />
+              }
+            />
             <Route
               path="/freelancer/profile"
               element={
-                <PrivateRoute role="freelancer" element={<FreelancerProfile />} />
-
+                <PrivateRoute
+                  role="freelancer"
+                  element={<FreelancerProfile />}
+                />
               }
             />
-               <Route
-                  path="/freelancer/dashboard"
-                  element={
-                    <PrivateRoute role="freelancer" element={<FreelancerDashboard />}/>
-
-                  }
+            <Route
+              path="/freelancer/dashboard"
+              element={
+                <PrivateRoute
+                  role="freelancer"
+                  element={<FreelancerDashboard />}
                 />
+              }
+            />
 
-               
+            <Route
+              path="/freelancer/MesContracts"
+              element={
+                <PrivateRoute role="freelancer" element={<MesContracts />} />
+              }
+            />
 
-                <Route
-                  path="/freelancer/MesContracts"
-                  element={
-                    <PrivateRoute role="freelancer" element={<MesContracts />}/>
-                  }
+            <Route
+              path="/freelancer/MesContracts/:id"
+              element={
+                <PrivateRoute
+                  role="freelancer"
+                  element={<DetailsContractFreelancer />}
                 />
+              }
+            />
 
-                <Route
-                  path="/freelancer/MesContracts/:id"
-                  element={
-                    <PrivateRoute role="freelancer"  element={<DetailsContractFreelancer />}/>
-                  }
+            <Route
+              path="/freelancer/OffresPostulables/:id"
+              element={
+                <PrivateRoute
+                  role="freelancer"
+                  element={<DetailsOffreFreelancer />}
                 />
-
-              
-                <Route
-                  path="/freelancer/OffresPostulables/:id"
-                  element={
-                    <PrivateRoute role="freelancer" element={<DetailsOffreFreelancer />} />
-                  }
-                />
-
+              }
+            />
           </Route>
           <Route element={<MainLayout />}>
             <Route
@@ -134,18 +170,21 @@ function App() {
                 <PrivateRoute role="employer" element={<ContractWorkSpace />} />
               }
             />
-              <Route
-                  path="/employer/MesContracts"
-                  element={
-                    <PrivateRoute role="employer" element={<MesContracts />}/>
-                  }
+            <Route
+              path="/employer/MesContracts"
+              element={
+                <PrivateRoute role="employer" element={<MesContracts />} />
+              }
+            />
+            <Route
+              path="/employer/MesContracts/:id"
+              element={
+                <PrivateRoute
+                  role="employer"
+                  element={<DetailsContractFreelancer />}
                 />
-              <Route
-                  path="/employer/MesContracts/:id"
-                  element={
-                    <PrivateRoute role="employer"  element={<DetailsContractFreelancer />}/>
-                  }
-                />
+              }
+            />
           </Route>
           <Route path="404" element={<Page404 />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
