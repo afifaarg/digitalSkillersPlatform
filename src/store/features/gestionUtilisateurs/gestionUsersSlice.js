@@ -46,6 +46,44 @@ const initialState = {
     loading: false,
     success: false,
   },
+  // New states for subscription plans
+  listeSubscriptionPlans: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  subscribeToPlan: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  paiementHistory: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  // New states for CV management
+  createCv: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  listeCv: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  updateCv: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
@@ -190,6 +228,120 @@ export const gestionUtilisateursSlice = createSlice({
       state.updateProfileEmployeur.isError = true;
       state.updateProfileEmployeur.success = false;
     },
+
+    // Subscription Plans
+    getListeSubscriptionPlansPending: (state) => {
+      state.listeSubscriptionPlans.loading = true;
+      state.listeSubscriptionPlans.isError = false;
+      state.listeSubscriptionPlans.success = false;
+    },
+    getListeSubscriptionPlansFulfilled: (state, action) => {
+      state.listeSubscriptionPlans.data = action.payload;
+      state.listeSubscriptionPlans.loading = false;
+      state.listeSubscriptionPlans.isError = false;
+      state.listeSubscriptionPlans.success = true;
+    },
+    getListeSubscriptionPlansRejected: (state, action) => {
+      state.listeSubscriptionPlans.data = null;
+      state.listeSubscriptionPlans.loading = false;
+      state.listeSubscriptionPlans.isError = true;
+      state.listeSubscriptionPlans.success = false;
+    },
+
+    // Subscribe to Plan
+    subscribeToPlanPending: (state) => {
+      state.subscribeToPlan.loading = true;
+      state.subscribeToPlan.isError = false;
+      state.subscribeToPlan.success = false;
+    },
+    subscribeToPlanFulfilled: (state, action) => {
+      state.subscribeToPlan.data = action.payload;
+      state.subscribeToPlan.loading = false;
+      state.subscribeToPlan.isError = false;
+      state.subscribeToPlan.success = true;
+    },
+    subscribeToPlanRejected: (state, action) => {
+      state.subscribeToPlan.data = null;
+      state.subscribeToPlan.loading = false;
+      state.subscribeToPlan.isError = true;
+      state.subscribeToPlan.success = false;
+    },
+
+    // Save Payment History
+    savePaiementHistoryPending: (state) => {
+      state.paiementHistory.loading = true;
+      state.paiementHistory.isError = false;
+      state.paiementHistory.success = false;
+    },
+    savePaiementHistoryFulfilled: (state, action) => {
+      state.paiementHistory.data = action.payload;
+      state.paiementHistory.loading = false;
+      state.paiementHistory.isError = false;
+      state.paiementHistory.success = true;
+    },
+    savePaiementHistoryRejected: (state, action) => {
+      state.paiementHistory.data = null;
+      state.paiementHistory.loading = false;
+      state.paiementHistory.isError = true;
+      state.paiementHistory.success = false;
+    },
+
+    // Create CV
+    createCvPending: (state) => {
+      state.createCv.loading = true;
+      state.createCv.isError = false;
+      state.createCv.success = false;
+    },
+    createCvFulfilled: (state, action) => {
+      state.createCv.data = action.payload;
+      state.createCv.loading = false;
+      state.createCv.isError = false;
+      state.createCv.success = true;
+    },
+    createCvRejected: (state, action) => {
+      state.createCv.data = null;
+      state.createCv.loading = false;
+      state.createCv.isError = true;
+      state.createCv.success = false;
+    },
+
+    // Get List CV
+    getListCvPending: (state) => {
+      state.listeCv.loading = true;
+      state.listeCv.isError = false;
+      state.listeCv.success = false;
+    },
+    getListCvFulfilled: (state, action) => {
+      state.listeCv.data = action.payload;
+      state.listeCv.loading = false;
+      state.listeCv.isError = false;
+      state.listeCv.success = true;
+    },
+    getListCvRejected: (state, action) => {
+      state.listeCv.data = null;
+      state.listeCv.loading = false;
+      state.listeCv.isError = true;
+      state.listeCv.success = false;
+    },
+
+    // Update CV
+    updateCvPending: (state) => {
+      state.updateCv.loading = true;
+      state.updateCv.isError = false;
+      state.updateCv.success = false;
+    },
+    updateCvFulfilled: (state, action) => {
+      state.updateCv.data = action.payload;
+      state.updateCv.loading = false;
+      state.updateCv.isError = false;
+      state.updateCv.success = true;
+    },
+    updateCvRejected: (state, action) => {
+      state.updateCv.data = null;
+      state.updateCv.loading = false;
+      state.updateCv.isError = true;
+      state.updateCv.success = false;
+    },
   },
 });
 
@@ -224,7 +376,32 @@ export const {
 
   updateProfileEmployeurPending,
   updateProfileEmployeurFulfilled,
-  updateProfileEmployeurRejected
+  updateProfileEmployeurRejected,
+
+  // New actions for subscription plans and CV management
+  getListeSubscriptionPlansPending,
+  getListeSubscriptionPlansFulfilled,
+  getListeSubscriptionPlansRejected,
+
+  subscribeToPlanPending,
+  subscribeToPlanFulfilled,
+  subscribeToPlanRejected,
+
+  savePaiementHistoryPending,
+  savePaiementHistoryFulfilled,
+  savePaiementHistoryRejected,
+
+  createCvPending,
+  createCvFulfilled,
+  createCvRejected,
+
+  getListCvPending,
+  getListCvFulfilled,
+  getListCvRejected,
+
+  updateCvPending,
+  updateCvFulfilled,
+  updateCvRejected,
 } = gestionUtilisateursSlice.actions;
 
 export const selectsignUpEmployeur = (state) =>
@@ -248,5 +425,24 @@ export const selectUpdateEmployeurProfile = (state) =>
 export const selectSignInAuth = (state) => state.gestionUtilisateurs.signInAuth;
 
 export const selectLogOut = (state) => state.gestionUtilisateurs.logout;
+
+// New selectors for subscription plans and CV management
+export const selectListeSubscriptionPlans = (state) =>
+  state.gestionUtilisateurs.listeSubscriptionPlans;
+
+export const selectSubscribeToPlan = (state) =>
+  state.gestionUtilisateurs.subscribeToPlan;
+
+export const selectPaiementHistory = (state) =>
+  state.gestionUtilisateurs.paiementHistory;
+
+export const selectCreateCv = (state) =>
+  state.gestionUtilisateurs.createCv;
+
+export const selectListeCv = (state) =>
+  state.gestionUtilisateurs.listeCv;
+
+export const selectUpdateCv = (state) =>
+  state.gestionUtilisateurs.updateCv;
 
 export default gestionUtilisateursSlice.reducer;

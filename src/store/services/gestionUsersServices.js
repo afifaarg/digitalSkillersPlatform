@@ -5,7 +5,14 @@ import {
   logoutUrl,
   profileFreelancerUrl,
   updateProfileFreelancerUrl,
-  profileEmployeurUrl
+  profileEmployeurUrl,
+  // New URLs
+  listeSubscriptionPlansUrl,
+  subscribeToPlanUrl,
+  savePaiementHistoryUrl,
+  createCvUrl,
+  getListCvUrl,
+  updateCvUrl
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -26,22 +33,21 @@ export const profileFreelancerService = (freelancerId) => {
 };
 
 export const updateProfileFreelancerService = (params) => {
-  return  axiosInstance.put(
-      `${updateProfileFreelancerUrl}${params.id}/`,
-      params
-    );
-
+  return axiosInstance.put(
+    `${updateProfileFreelancerUrl}${params.id}/`,
+    params
+  );
 };
+
 export const profileEmployeurService = (EmployeurId) => {
   return axiosInstance.get(`${profileEmployeurUrl}${EmployeurId}`);
 };
 
 export const updateProfileEmployeurService = (params) => {
-  return  axiosInstance.put(
-      `${profileEmployeurUrl}${params.id}/`,
-      params
-    );
-
+  return axiosInstance.put(
+    `${profileEmployeurUrl}${params.id}/`,
+    params
+  );
 };
 
 export const signInService = (parametres) => {
@@ -54,4 +60,39 @@ export const logoutService = (refreshToken) => {
   return axiosInstance.post(logoutUrl, {
     refresh_token: refreshToken,
   });
+};
+
+// New Services for Subscription Plans and CV Management
+
+export const getListeSubscriptionPlansService = () => {
+  return axiosInstance.get(listeSubscriptionPlansUrl);
+};
+
+export const subscribeToPlanService = (parametres) => {
+  return axiosInstance.post(subscribeToPlanUrl, {
+    ...parametres,
+  });
+};
+
+export const savePaiementHistoryService = (parametres) => {
+  return axiosInstance.post(savePaiementHistoryUrl, {
+    ...parametres,
+  });
+};
+
+export const createCvService = (parametres) => {
+  return axiosInstance.post(createCvUrl, {
+    ...parametres,
+  });
+};
+
+export const getListCvService = (userId) => {
+  return axiosInstance.get(`${getListCvUrl}${userId}/`);
+};
+
+export const updateCvService = (params) => {
+  return axiosInstance.put(
+    `${updateCvUrl}${params.id}/`,
+    params
+  );
 };
