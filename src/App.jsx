@@ -57,7 +57,7 @@ const App = () => {
 
       if (!refreshToken) throw new Error("❌ No refresh token found");
 
-      const response = await axiosInstance.post(`${offersUrl}/refresh/`, {
+      const response = await axiosInstance.post(`${offersUrl}refresh/`, {
         refresh: refreshToken,
       });
 

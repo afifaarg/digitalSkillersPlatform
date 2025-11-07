@@ -31,6 +31,7 @@ const { Text, Title } = Typography;
 const ProfileModal = ({ profile, visible, onClose }) => {
   if (!profile) return null;
   const dispatch = useDispatch();
+  const profileMatched = profile?.status == "matched";
   const { data, loading, isError } = useSelector(selectFreelancerProfile);
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -90,6 +91,9 @@ const ProfileModal = ({ profile, visible, onClose }) => {
       open={visible}
       onCancel={onClose}
       footer={
+        profileMatched ? (
+          <Tag color="green">This profile has been matched! You can check the contract in ur contracts space</Tag>
+        ) :(
         <Space>
           {/* Accept & Contact with Popconfirm */}
           <Popconfirm
@@ -199,6 +203,7 @@ const ProfileModal = ({ profile, visible, onClose }) => {
             </div>
           </Modal>
         </Space>
+        )
       }
       width={800}
       centered

@@ -10,6 +10,7 @@ import {
   Empty,
   Alert,
   Badge,
+  Tooltip,
 } from "antd";
 import {
   EditOutlined,
@@ -87,7 +88,7 @@ const OfferList = () => {
   // Redux state
   const {
     loading,
-    data: offers = [],
+    data: offersList,
     isError,
     error,
   } = useSelector(selectGetOffersList);
@@ -276,19 +277,12 @@ const OfferList = () => {
           >
             Edit Offer
           </Button>
-          <Button
-            type="primary"
-            icon={<TeamOutlined />}
-            onClick={() => handleMatchProfiles(record.id)}
-            size="small"
-            block
-          >
-            Match Profiles
-          </Button>
+         
           <Popconfirm
             title="Delete this offer?"
             description="This action cannot be undone."
             onConfirm={() => handleDelete(record.id)}
+
             okText="Yes, Delete"
             cancelText="Cancel"
             okType="danger"
@@ -296,6 +290,7 @@ const OfferList = () => {
             <Button
               danger
               icon={<DeleteOutlined />}
+              disabled
               loading={deletingId === record.id}
               size="small"
               block
@@ -355,31 +350,16 @@ const OfferList = () => {
   }
 
   // Empty state
-  if (!offers || offers.length === 0) {
+  if (!offersList?.offers || offersList?.offers?.length === 0) {
     return (
       <div className="p-6 bg-white rounded-lg shadow">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Your Job Offers</h2>
-          <Button
-            type="primary"
-            onClick={() => navigate("/employer/offers/create")}
-          >
-            Create New Offer
-          </Button>
-        </div>
-
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description={
             <span className="text-gray-500">No job offers found</span>
           }
         >
-          <Button
-            type="primary"
-            onClick={() => navigate("/employer/offers/create")}
-          >
-            Create Your First Offer
-          </Button>
+         
         </Empty>
       </div>
     );
@@ -391,20 +371,26 @@ const OfferList = () => {
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Your Job Offers</h2>
           <p className="text-gray-500 mt-1">
-            {offers.length} {offers.length === 1 ? "offer" : "offers"} total
+            
+            {offersList?.offers?.length} {offersList?.offers?.length === 1 ? "offer" : "offers"} total
           </p>
         </div>
-        <Button
-          type="primary"
-          onClick={() => navigate("/employer/offers/create")}
-        >
-          Create New Offer
-        </Button>
+        {offersList && (
+          <Tooltip  title={ offersList.canPostOffer ? "Create a new job offer" : "You have reached your offer posting limit"}>
+            <Button
+              type="primary"
+              disabled={!offersList?.canPostOffer}
+              onClick={() => navigate("/employer/offers/create")}
+            >
+              Create New Offer
+            </Button>
+          </Tooltip>
+        )}
       </div>
 
       <Table
         columns={columns}
-        dataSource={offers}
+        dataSource={offersList?.offers}
         rowKey="id"
         pagination={{
           pageSize: 5,
