@@ -32,6 +32,11 @@ export const profileFreelancerService = (freelancerId) => {
   return axiosInstance.get(`${profileFreelancerUrl}${freelancerId}`);
 };
 
+export const getListeFreelancers = (freelancerId) => {
+  return axiosInstance.get(`${profileFreelancerUrl}`);
+};
+
+
 export const updateProfileFreelancerService = (params) => {
   return axiosInstance.put(
     `${updateProfileFreelancerUrl}${params.id}/`,
@@ -75,7 +80,7 @@ export const subscribeToPlanService = (parametres) => {
 };
 
 export const savePaiementHistoryService = (parametres) => {
-  return axiosInstance.post(savePaiementHistoryUrl, {
+  return axiosInstance.get(savePaiementHistoryUrl, {
     ...parametres,
   });
 };

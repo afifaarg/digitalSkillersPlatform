@@ -28,6 +28,7 @@ import { offersUrl } from "./store/appUrls/gestionUsersUrls";
 import { useEffect, useState } from "react";
 import { axiosInstance } from "./store/axiosConfig";
 import CVIDS from "./pages/FreelancerProfile/CVIDS";
+import FreelancerDataBase from "./pages/EmployeurProfile/FreelancerDataBase";
 
 const App = () => {
   const [isTokenValid, setIsTokenValid] = useState(true);
@@ -118,7 +119,7 @@ const App = () => {
     // Set up interval to check token every 4 minutes
     const interval = setInterval(() => {
       checkAndRefreshToken();
-    }, 4 * 1000);
+    }, 1 * 3600 * 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -286,6 +287,15 @@ const App = () => {
                 <PrivateRoute
                   role="employer"
                   element={<DetailsContractFreelancer />}
+                />
+              }
+            />
+            <Route
+              path="/employer/candidates"
+              element={
+                <PrivateRoute
+                  role="employer"
+                  element={<FreelancerDataBase />}
                 />
               }
             />

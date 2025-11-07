@@ -84,6 +84,12 @@ const initialState = {
     loading: false,
     success: false,
   },
+  listeFreelancers: {
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
@@ -342,6 +348,24 @@ export const gestionUtilisateursSlice = createSlice({
       state.updateCv.isError = true;
       state.updateCv.success = false;
     },
+    // FREELANCERS
+    listeFreelancersPending: (state) => {
+      state.listeFreelancers.loading = true;
+      state.listeFreelancers.isError = false;
+      state.listeFreelancers.success = false;
+    },
+    listeFreelancersFulfilled: (state, action) => {
+      state.listeFreelancers.data = action.payload;
+      state.listeFreelancers.loading = false;
+      state.listeFreelancers.isError = false;
+      state.listeFreelancers.success = true;
+    },
+    listeFreelancersRejected: (state, action) => {
+      state.listeFreelancers.data = null;
+      state.listeFreelancers.loading = false;
+      state.listeFreelancers.isError = true;
+      state.listeFreelancers.success = false;
+    },
   },
 });
 
@@ -402,7 +426,15 @@ export const {
   updateCvPending,
   updateCvFulfilled,
   updateCvRejected,
+
+  listeFreelancersPending,
+  listeFreelancersFulfilled,
+  listeFreelancersRejected
 } = gestionUtilisateursSlice.actions;
+
+export const selectGetListFreelancers = (state) =>
+  state.gestionUtilisateurs.listeFreelancers;
+
 
 export const selectsignUpEmployeur = (state) =>
   state.gestionUtilisateurs.signUpEmployeur;

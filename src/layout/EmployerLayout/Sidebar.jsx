@@ -42,20 +42,18 @@ const AppSidebar = ({ collapsed }) => {
           icon: <FileAddOutlined />,
           label: "Create Offer",
         },
-        
-       
       ],
     },
     {
-          key: "employer/MesContracts",
-          icon: <FileTextOutlined />,
-          label: "My contracts",
-        },
-    // {
-    //   key: "/candidates",
-    //   icon: <TeamOutlined />,
-    //   label: "Candidates",
-    // },
+      key: "employer/MesContracts",
+      icon: <FileTextOutlined />,
+      label: "My contracts",
+    },
+    {
+      key: "employer/candidates",
+      icon: <TeamOutlined />,
+      label: "Freelancers Database",
+    },
     // {
     //   key: "/clients",
     //   icon: <UserOutlined />,

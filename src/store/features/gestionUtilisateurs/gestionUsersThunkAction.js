@@ -13,7 +13,8 @@ import {
   savePaiementHistoryService,
   createCvService,
   getListCvService,
-  updateCvService
+  updateCvService,
+  getListeFreelancers
 } from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
@@ -66,9 +67,32 @@ import {
 
   updateCvPending,
   updateCvFulfilled,
-  updateCvRejected
+  updateCvRejected,
+
+  listeFreelancersPending,
+  listeFreelancersFulfilled,
+  listeFreelancersRejected
 } from "./gestionUsersSlice";
 
+export const getListeFreelancersAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(listeFreelancersPending());
+    try {
+      const response = await getListeFreelancers(params);
+      const data = await response.data;
+      dispatch(listeFreelancersFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(listeFreelancersRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(signUpEmployeurPending());
