@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Input, Select, Radio, Row, Col, Divider, Card } from "antd";
 import { BankOutlined, UserOutlined } from "@ant-design/icons";
 import { Typography } from "antd";
@@ -14,6 +14,44 @@ const GeneralInfoStep = ({
   onFormChange,
   formValues,
 }) => {
+  const [countries, setCountries] = useState([]);
+  const [loadingCountries, setLoadingCountries] = useState(false);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      setLoadingCountries(true);
+      try {
+        const response = await fetch(
+          "https://restcountries.com/v3.1/all?fields=name,cca2"
+        );
+        const data = await response.json();
+
+        const countryList = data
+          .map((country) => ({
+            value: country.name.common,
+            label: country.name.common,
+            code: country.cca2,
+          }))
+          .sort((a, b) => a.value.localeCompare(b.value));
+
+        setCountries(countryList);
+      } catch (error) {
+        console.error("Error fetching countries:", error);
+        setCountries([
+          { value: "United States", label: "United States" },
+          { value: "United Kingdom", label: "United Kingdom" },
+          { value: "Canada", label: "Canada" },
+          { value: "France", label: "France" },
+          { value: "Germany", label: "Germany" },
+        ]);
+      } finally {
+        setLoadingCountries(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
   return (
     <Card bordered={false} className="shadow-none">
       <Title level={4} className="mb-6">
@@ -214,6 +252,35 @@ const GeneralInfoStep = ({
           </Select>
         </Form.Item>
       )}
+      <Form.Item
+        name="country"
+        label="Country"
+        rules={[
+          {
+            required: true,
+            message: "Please select your country!",
+          },
+        ]}
+      >
+        <Select
+          placeholder="Select your Country"
+          size="large"
+          loading={loadingCountries}
+          showSearch
+          filterOption={(input, option) =>
+            option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+          }
+          notFoundContent={
+            loadingCountries ? "Loading countries..." : "No countries found"
+          }
+        >
+          {countries.map((country) => (
+            <Option key={country.value} value={country.value}>
+              {country.label}
+            </Option>
+          ))}
+        </Select>
+      </Form.Item>
     </Card>
   );
 };

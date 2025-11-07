@@ -434,7 +434,7 @@ const PricingPage = () => {
       </div>
 
       {/* Pricing Cards */}
-      <div className="grid grid-cols-1  md:grid-cols-2 gap-4">
+      <div className="flex items-center justify-center gap-6 flex-wrap">
         <Spin spinning={loading}>
           {isError ? (
             <p style={{ color: "red", textAlign: "center" }}>

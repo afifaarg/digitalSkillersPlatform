@@ -51,11 +51,11 @@ const FreelancerDataBase = () => {
       if (subscriptionFeature) {
         setVisibleRows(subscriptionFeature);
       } else {
-        setVisibleRows(5); // fallback for limited plan
+        setVisibleRows(1); // fallback for limited plan
       }
     } catch (err) {
       console.error("Error decoding token:", err);
-      setVisibleRows(5);
+      setVisibleRows(1);
     }
   }, []);
 

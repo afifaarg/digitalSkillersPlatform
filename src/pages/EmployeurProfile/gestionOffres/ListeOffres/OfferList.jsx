@@ -20,66 +20,13 @@ import {
   CalendarOutlined,
   EyeOutlined,
   EyeInvisibleOutlined,
+  EyeFilled,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { selectGetOffersList } from "../../../../store/features/gestionOffres/gestionOffresSlice";
 
 import { getOffersListAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
-// Mock data matching your API structure
-const mockOfferData = [
-  {
-    id: "1",
-    title: "Senior React Developer",
-    description:
-      "We are looking for an experienced React developer to join our team...",
-    job_category: "Software Development",
-    required_skills: ["React", "TypeScript", "Redux", "Node.js"],
-    required_languages: ["English", "French"],
-    experience_level: "Senior",
-    budget_min: 120000,
-    budget_max: 150000,
-    hourly_rate: false,
-    project_type: "Full-time",
-    work_preference: "Remote",
-    created_at: "2023-05-15T00:00:00.000Z",
-    isActive: true,
-  },
-  {
-    id: "2",
-    title: "UX/UI Designer",
-    description:
-      "Creative UX/UI designer needed for mobile and web applications...",
-    job_category: "Design",
-    required_skills: ["Figma", "Adobe XD", "User Research", "Prototyping"],
-    required_languages: ["English"],
-    experience_level: "Mid-level",
-    budget_min: 90000,
-    budget_max: 110000,
-    hourly_rate: false,
-    project_type: "Full-time",
-    work_preference: "Hybrid",
-    created_at: "2023-06-01T00:00:00.000Z",
-    isActive: true,
-  },
-  {
-    id: "3",
-    title: "Backend Engineer (Node.js)",
-    description:
-      "Backend engineer specializing in Node.js and cloud technologies...",
-    job_category: "Software Development",
-    required_skills: ["Node.js", "Express", "MongoDB", "AWS"],
-    required_languages: ["English", "Spanish"],
-    experience_level: "Senior",
-    budget_min: 130000,
-    budget_max: 160000,
-    hourly_rate: true,
-    project_type: "Contract",
-    work_preference: "On-site",
-    created_at: "2023-06-10T00:00:00.000Z",
-    isActive: false,
-  },
-];
 
 const OfferList = () => {
   const dispatch = useDispatch();
@@ -270,19 +217,18 @@ const OfferList = () => {
       render: (_, record) => (
         <Space direction="vertical" size="small">
           <Button
-            icon={<EditOutlined />}
+            icon={<EyeFilled />}
             onClick={() => handleEdit(record.id)}
             size="small"
             block
           >
-            Edit Offer
+            View Details
           </Button>
-         
+
           <Popconfirm
             title="Delete this offer?"
             description="This action cannot be undone."
             onConfirm={() => handleDelete(record.id)}
-
             okText="Yes, Delete"
             cancelText="Cancel"
             okType="danger"
@@ -318,16 +264,6 @@ const OfferList = () => {
   if (isError) {
     return (
       <div className="p-6 bg-white rounded-lg shadow">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Your Job Offers</h2>
-          <Button
-            type="primary"
-            onClick={() => navigate("/employer/offers/create")}
-          >
-            Create New Offer
-          </Button>
-        </div>
-
         <Alert
           message="Error Loading Offers"
           description={error || "Failed to load job offers. Please try again."}
@@ -349,34 +285,24 @@ const OfferList = () => {
     );
   }
 
-  // Empty state
-  if (!offersList?.offers || offersList?.offers?.length === 0) {
-    return (
-      <div className="p-6 bg-white rounded-lg shadow">
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={
-            <span className="text-gray-500">No job offers found</span>
-          }
-        >
-         
-        </Empty>
-      </div>
-    );
-  }
-
   return (
     <div className="p-6 bg-white rounded-lg shadow">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Your Job Offers</h2>
           <p className="text-gray-500 mt-1">
-            
-            {offersList?.offers?.length} {offersList?.offers?.length === 1 ? "offer" : "offers"} total
+            {offersList?.offers?.length}{" "}
+            {offersList?.offers?.length === 1 ? "offer" : "offers"} total
           </p>
         </div>
         {offersList && (
-          <Tooltip  title={ offersList.canPostOffer ? "Create a new job offer" : "You have reached your offer posting limit"}>
+          <Tooltip
+            title={
+              offersList.canPostOffer
+                ? "Create a new job offer"
+                : "You have reached your offer posting limit"
+            }
+          >
             <Button
               type="primary"
               disabled={!offersList?.canPostOffer}
@@ -387,21 +313,31 @@ const OfferList = () => {
           </Tooltip>
         )}
       </div>
-
-      <Table
-        columns={columns}
-        dataSource={offersList?.offers}
-        rowKey="id"
-        pagination={{
-          pageSize: 5,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} offers`,
-        }}
-        scroll={{ x: 1000 }}
-        className="custom-table"
-      />
+      {!offersList?.offers || offersList?.offers?.length === 0 ? (
+        <div className="p-6 bg-white rounded-lg shadow">
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <span className="text-gray-500">No job offers found</span>
+            }
+          ></Empty>
+        </div>
+      ) : (
+        <Table
+          columns={columns}
+          dataSource={offersList?.offers}
+          rowKey="id"
+          pagination={{
+            pageSize: 5,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) =>
+              `${range[0]}-${range[1]} of ${total} offers`,
+          }}
+          scroll={{ x: 1000 }}
+          className="custom-table"
+        />
+      )}
     </div>
   );
 };

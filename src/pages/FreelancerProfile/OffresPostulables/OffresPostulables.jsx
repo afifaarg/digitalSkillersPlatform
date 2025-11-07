@@ -75,12 +75,8 @@ const OffresPostulables = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const {
-    loading,
-    isError,
-    data: offersData,
-  } = useSelector(selectOffresPostulables);
-
+  const { loading, isError, data } = useSelector(selectOffresPostulables);
+  const offersData = data?.offers;
   const { getIdUser, getUserId } = useToken();
 
   useEffect(() => {

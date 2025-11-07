@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Input, Card, Row, Col, Divider, Select } from "antd";
 import {
   UserOutlined,
@@ -20,21 +20,62 @@ const PersonalInfoStep = ({
 }) => {
   // Theme configuration for female theme
   const themeConfig = {
-    primaryColor: isFemaleTheme ? '#e91e63' : '#1890ff',
-    borderColor: isFemaleTheme ? '#e91e63' : '#d9d9d9',
-    iconColor: isFemaleTheme ? '#e91e63' : '#bfbfbf',
-    cardHeaderColor: isFemaleTheme ? '#fdf2f8' : '#fafafa',
-    textColor: isFemaleTheme ? '#831843' : '#000000',
+    primaryColor: isFemaleTheme ? "#e91e63" : "#1890ff",
+    borderColor: isFemaleTheme ? "#e91e63" : "#d9d9d9",
+    iconColor: isFemaleTheme ? "#e91e63" : "#bfbfbf",
+    cardHeaderColor: isFemaleTheme ? "#fdf2f8" : "#fafafa",
+    textColor: isFemaleTheme ? "#831843" : "#000000",
   };
+  const [countries, setCountries] = useState([]);
+  const [loadingCountries, setLoadingCountries] = useState(false);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      setLoadingCountries(true);
+      try {
+        const response = await fetch(
+          "https://restcountries.com/v3.1/all?fields=name,cca2"
+        );
+        const data = await response.json();
+
+        const countryList = data
+          .map((country) => ({
+            value: country.name.common,
+            label: country.name.common,
+            code: country.cca2,
+          }))
+          .sort((a, b) => a.value.localeCompare(b.value));
+
+        setCountries(countryList);
+      } catch (error) {
+        console.error("Error fetching countries:", error);
+        setCountries([
+          { value: "United States", label: "United States" },
+          { value: "United Kingdom", label: "United Kingdom" },
+          { value: "Canada", label: "Canada" },
+          { value: "France", label: "France" },
+          { value: "Germany", label: "Germany" },
+        ]);
+      } finally {
+        setLoadingCountries(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
 
   return (
-    <Card 
-      bordered={false} 
+    <Card
+      bordered={false}
       className="shadow-none"
-      headStyle={isFemaleTheme ? { 
-        backgroundColor: themeConfig.cardHeaderColor,
-        borderBottom: `1px solid ${themeConfig.primaryColor}20`
-      } : {}}
+      headStyle={
+        isFemaleTheme
+          ? {
+              backgroundColor: themeConfig.cardHeaderColor,
+              borderBottom: `1px solid ${themeConfig.primaryColor}20`,
+            }
+          : {}
+      }
     >
       <Form
         form={form}
@@ -43,16 +84,22 @@ const PersonalInfoStep = ({
         initialValues={initialValues}
         onFieldsChange={onFormChange}
       >
-        <Divider 
+        <Divider
           orientation="left"
-          style={isFemaleTheme ? { 
-            color: themeConfig.primaryColor,
-            borderColor: themeConfig.primaryColor
-          } : {}}
+          style={
+            isFemaleTheme
+              ? {
+                  color: themeConfig.primaryColor,
+                  borderColor: themeConfig.primaryColor,
+                }
+              : {}
+          }
         >
           {isFemaleTheme ? (
             <span>
-              <WomanOutlined style={{ marginRight: 8, color: themeConfig.primaryColor }} />
+              <WomanOutlined
+                style={{ marginRight: 8, color: themeConfig.primaryColor }}
+              />
               HER Personal Information
             </span>
           ) : (
@@ -82,10 +129,14 @@ const PersonalInfoStep = ({
                 }
                 placeholder={isFemaleTheme ? "Sarah" : "John"}
                 size="large"
-                style={isFemaleTheme ? { 
-                  borderColor: themeConfig.borderColor,
-                  transition: 'all 0.3s'
-                } : {}}
+                style={
+                  isFemaleTheme
+                    ? {
+                        borderColor: themeConfig.borderColor,
+                        transition: "all 0.3s",
+                      }
+                    : {}
+                }
                 onFocus={(e) => {
                   if (isFemaleTheme) {
                     e.target.style.borderColor = themeConfig.primaryColor;
@@ -95,7 +146,7 @@ const PersonalInfoStep = ({
                 onBlur={(e) => {
                   if (isFemaleTheme) {
                     e.target.style.borderColor = themeConfig.borderColor;
-                    e.target.style.boxShadow = 'none';
+                    e.target.style.boxShadow = "none";
                   }
                 }}
               />
@@ -119,10 +170,14 @@ const PersonalInfoStep = ({
                 }
                 placeholder={isFemaleTheme ? "Wilson" : "Doe"}
                 size="large"
-                style={isFemaleTheme ? { 
-                  borderColor: themeConfig.borderColor,
-                  transition: 'all 0.3s'
-                } : {}}
+                style={
+                  isFemaleTheme
+                    ? {
+                        borderColor: themeConfig.borderColor,
+                        transition: "all 0.3s",
+                      }
+                    : {}
+                }
                 onFocus={(e) => {
                   if (isFemaleTheme) {
                     e.target.style.borderColor = themeConfig.primaryColor;
@@ -132,7 +187,7 @@ const PersonalInfoStep = ({
                 onBlur={(e) => {
                   if (isFemaleTheme) {
                     e.target.style.borderColor = themeConfig.borderColor;
-                    e.target.style.boxShadow = 'none';
+                    e.target.style.boxShadow = "none";
                   }
                 }}
               />
@@ -149,13 +204,27 @@ const PersonalInfoStep = ({
           ]}
         >
           <Input
-            prefix={<MailOutlined style={{ color: isFemaleTheme ? themeConfig.iconColor : '#bfbfbf' }} />}
-            placeholder={isFemaleTheme ? "sarah.wilson@example.com" : "john.doe@example.com"}
+            prefix={
+              <MailOutlined
+                style={{
+                  color: isFemaleTheme ? themeConfig.iconColor : "#bfbfbf",
+                }}
+              />
+            }
+            placeholder={
+              isFemaleTheme
+                ? "sarah.wilson@example.com"
+                : "john.doe@example.com"
+            }
             size="large"
-            style={isFemaleTheme ? { 
-              borderColor: themeConfig.borderColor,
-              transition: 'all 0.3s'
-            } : {}}
+            style={
+              isFemaleTheme
+                ? {
+                    borderColor: themeConfig.borderColor,
+                    transition: "all 0.3s",
+                  }
+                : {}
+            }
             onFocus={(e) => {
               if (isFemaleTheme) {
                 e.target.style.borderColor = themeConfig.primaryColor;
@@ -165,7 +234,7 @@ const PersonalInfoStep = ({
             onBlur={(e) => {
               if (isFemaleTheme) {
                 e.target.style.borderColor = themeConfig.borderColor;
-                e.target.style.boxShadow = 'none';
+                e.target.style.boxShadow = "none";
               }
             }}
           />
@@ -182,13 +251,23 @@ const PersonalInfoStep = ({
           ]}
         >
           <Input
-            prefix={<PhoneOutlined style={{ color: isFemaleTheme ? themeConfig.iconColor : '#bfbfbf' }} />}
+            prefix={
+              <PhoneOutlined
+                style={{
+                  color: isFemaleTheme ? themeConfig.iconColor : "#bfbfbf",
+                }}
+              />
+            }
             placeholder="+1 123 456 7890"
             size="large"
-            style={isFemaleTheme ? { 
-              borderColor: themeConfig.borderColor,
-              transition: 'all 0.3s'
-            } : {}}
+            style={
+              isFemaleTheme
+                ? {
+                    borderColor: themeConfig.borderColor,
+                    transition: "all 0.3s",
+                  }
+                : {}
+            }
             onFocus={(e) => {
               if (isFemaleTheme) {
                 e.target.style.borderColor = themeConfig.primaryColor;
@@ -198,7 +277,7 @@ const PersonalInfoStep = ({
             onBlur={(e) => {
               if (isFemaleTheme) {
                 e.target.style.borderColor = themeConfig.borderColor;
-                e.target.style.boxShadow = 'none';
+                e.target.style.boxShadow = "none";
               }
             }}
           />
@@ -210,31 +289,28 @@ const PersonalInfoStep = ({
           rules={[
             {
               required: true,
-              message: "Please enter your location!",
+              message: "Please select your location!",
             },
           ]}
         >
-          <Input
-            prefix={<EnvironmentOutlined style={{ color: isFemaleTheme ? themeConfig.iconColor : '#bfbfbf' }} />}
-            placeholder={isFemaleTheme ? "Your city and country" : "City, Country"}
+          <Select
+            placeholder="Select your country"
             size="large"
-            style={isFemaleTheme ? { 
-              borderColor: themeConfig.borderColor,
-              transition: 'all 0.3s'
-            } : {}}
-            onFocus={(e) => {
-              if (isFemaleTheme) {
-                e.target.style.borderColor = themeConfig.primaryColor;
-                e.target.style.boxShadow = `0 0 0 2px ${themeConfig.primaryColor}20`;
-              }
-            }}
-            onBlur={(e) => {
-              if (isFemaleTheme) {
-                e.target.style.borderColor = themeConfig.borderColor;
-                e.target.style.boxShadow = 'none';
-              }
-            }}
-          />
+            loading={loadingCountries}
+            showSearch
+            filterOption={(input, option) =>
+              option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
+            }
+            notFoundContent={
+              loadingCountries ? "Loading countries..." : "No countries found"
+            }
+          >
+            {countries.map((country) => (
+              <Option key={country.value} value={country.value}>
+                {country.label}
+              </Option>
+            ))}
+          </Select>
         </Form.Item>
 
         {/* Add Gender Field if not present in other steps */}
@@ -250,20 +326,24 @@ const PersonalInfoStep = ({
 
       {/* Optional: Add female-themed motivational message */}
       {isFemaleTheme && (
-        <div style={{ 
-          marginTop: 16,
-          padding: 12,
-          backgroundColor: '#fdf2f8',
-          border: `1px solid ${themeConfig.primaryColor}20`,
-          borderRadius: 6,
-          textAlign: 'center'
-        }}>
-          <p style={{ 
-            margin: 0, 
-            color: themeConfig.textColor,
-            fontSize: '14px',
-            fontWeight: 500
-          }}>
+        <div
+          style={{
+            marginTop: 16,
+            padding: 12,
+            backgroundColor: "#fdf2f8",
+            border: `1px solid ${themeConfig.primaryColor}20`,
+            borderRadius: 6,
+            textAlign: "center",
+          }}
+        >
+          <p
+            style={{
+              margin: 0,
+              color: themeConfig.textColor,
+              fontSize: "14px",
+              fontWeight: 500,
+            }}
+          >
             🌟 Join our community of talented women professionals! 🌟
           </p>
         </div>
