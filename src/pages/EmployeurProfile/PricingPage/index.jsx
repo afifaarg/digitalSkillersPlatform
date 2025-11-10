@@ -12,6 +12,7 @@ import {
   Form,
   Input,
   Alert,
+  Empty,
 } from "antd";
 import {
   CheckOutlined,
@@ -434,160 +435,114 @@ const PricingPage = () => {
       </div>
 
       {/* Pricing Cards */}
-      <div className="flex items-center justify-center gap-6 flex-wrap">
-        <Spin spinning={loading}>
-          {isError ? (
-            <p style={{ color: "red", textAlign: "center" }}>
-              An error occurred while loading pricing plans. Please try again
-              later.
-            </p>
-          ) : (
-            subscriptionPlans &&
-            subscriptionPlans.length > 0 &&
-            subscriptionPlans.map((plan) => {
-              const isCurrentPlan =
-                currentPlanInfo && currentPlanInfo.id === plan.id;
-              const displayFeatures = mapPlanToDisplayFeatures(plan);
-              const isCustomQuote = plan.priceSurDevis;
+   <div className="grid grid-cols-3 gap-4">
+  <Spin spinning={loading}>
+    {isError ? (
+      <p style={{ color: "red", textAlign: "center" }}>
+        An error occurred while loading pricing plans. Please try again later.
+      </p>
+    ) : subscriptionPlans && subscriptionPlans.length > 0 ? (
+      subscriptionPlans.map((plan) =>   (
+          <Card hoverable key={plan.id} className="relative shadow-md">
+            {/* Plan Header */}
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <div style={{ marginBottom: "10px" }}>{getPlanIcon(plan)}</div>
+              <h2
+                style={{
+                  fontSize: "22px",
+                  fontWeight: "600",
+                  color: primaryColor,
+                }}
+              >
+                {plan.name_plan}
+              </h2>
+              <p style={{ color: "#666", marginBottom: "5px" }}>
+                {getPlanDescription(plan)}
+              </p>
+            </div>
 
-              return (
-                <Card hoverable>
-                  {isCurrentPlan && (
-                    <Tag
-                      color="#52c41a"
-                      style={{
-                        position: "absolute",
-                        top: "10px",
-                        left: "-30px",
-                        transform: "rotate(-45deg)",
-                        width: "120px",
-                        textAlign: "center",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Current
-                    </Tag>
-                  )}
+            {/* Price Section */}
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <div
+                style={{
+                  fontSize: "28px",
+                  fontWeight: "700",
+                  color: "#333",
+                }}
+              >
+                {plan.priceSurDevis ? "Custom Quote" : formatPrice(plan)}
+              </div>
+              {plan.duration_days && (
+                <div
+                  style={{
+                    fontSize: "16px",
+                    color: "#666",
+                    marginTop: "5px",
+                  }}
+                >
+                  Duration: {plan.duration_days} days
+                </div>
+              )}
+            </div>
 
-                  {plan.featured && !isCurrentPlan && (
-                    <Tag
-                      color={primaryColor}
-                      style={{
-                        position: "absolute",
-                        top: "10px",
-                        right: "-30px",
-                        transform: "rotate(45deg)",
-                        width: "120px",
-                        textAlign: "center",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Recommended
-                    </Tag>
-                  )}
+            <Divider />
 
-                  <div style={{ textAlign: "center", marginBottom: "20px" }}>
-                    <div style={{ marginBottom: "10px" }}>
-                      {getPlanIcon(plan)}
-                    </div>
-                    <h2
+            {/* Features */}
+            <div style={{ flex: 1, marginBottom: "20px" }}>
+              <ul style={{ paddingLeft: "20px" }}>
+                {mapPlanToDisplayFeatures(plan).map((feature, index) => (
+                  <li
+                    key={index}
+                    style={{
+                      marginBottom: "10px",
+                      listStyleType: "none",
+                      display: "flex",
+                      alignItems: "flex-start",
+                    }}
+                  >
+                    <CheckOutlined
                       style={{
-                        fontSize: "24px",
-                        fontWeight: "600",
                         color: primaryColor,
+                        marginRight: "8px",
+                        marginTop: "4px",
                       }}
-                    >
-                      {plan.name_plan}
-                    </h2>
-                    <p style={{ color: "#666", marginBottom: "5px" }}>
-                      {getPlanDescription(plan)}
-                    </p>
-                  </div>
+                    />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-                  <div style={{ textAlign: "center", marginBottom: "20px" }}>
-                    <div
-                      style={{
-                        fontSize: "28px",
-                        fontWeight: "700",
-                        color: "#333",
-                      }}
-                    >
-                      {isCustomQuote ? "Custom Quote" : formatPrice(plan)}
-                    </div>
-                    {!isCustomQuote && plan.duration_days && (
-                      <div
-                        style={{
-                          fontSize: "16px",
-                          color: "#666",
-                          marginTop: "5px",
-                        }}
-                      >
-                        Duration: {plan.duration_days} days
-                      </div>
-                    )}
-                  </div>
+            {/* Action Button */}
+            <Button
+              type="primary"
+              size="large"
+              block
+              style={{
+                backgroundColor: primaryColor,
+                borderColor: primaryColor,
+                color: "white",
+                height: "45px",
+                fontSize: "16px",
+                fontWeight: "500",
+              }}
+              onClick={() =>
+                plan.priceSurDevis
+                  ? setCustomQuoteModalVisible(true)
+                  : handleChoosePlan(plan)
+              }
+            >
+              {plan.priceSurDevis ? "Request a Quote" : "Choose This Plan"}
+            </Button>
+          </Card>
+        )
+      )
+    ) : (
+      <Empty description="No subscription plans available" />
+    )}
+  </Spin>
+</div>
 
-                  <Divider />
-
-                  <div style={{ flex: 1, marginBottom: "20px" }}>
-                    <ul style={{ paddingLeft: "20px" }}>
-                      {displayFeatures.map((feature, index) => (
-                        <li
-                          key={index}
-                          style={{
-                            marginBottom: "10px",
-                            listStyleType: "none",
-                            display: "flex",
-                            alignItems: "flex-start",
-                          }}
-                        >
-                          <CheckOutlined
-                            style={{
-                              color: primaryColor,
-                              marginRight: "8px",
-                              marginTop: "4px",
-                            }}
-                          />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div style={{ marginTop: "auto" }}>
-                    <Button
-                      type={isCurrentPlan ? "default" : "primary"}
-                      size="large"
-                      block
-                      style={{
-                        backgroundColor: isCurrentPlan
-                          ? "#f0f0f0"
-                          : primaryColor,
-                        borderColor: isCurrentPlan ? "#d9d9d9" : primaryColor,
-                        color: isCurrentPlan ? "#000" : "white",
-                        height: "45px",
-                        fontSize: "16px",
-                        fontWeight: "500",
-                      }}
-                      onClick={() =>
-                        isCustomQuote
-                          ? setCustomQuoteModalVisible(true)
-                          : handleChoosePlan(plan)
-                      }
-                    >
-                      {isCurrentPlan
-                        ? "Current Plan"
-                        : isCustomQuote
-                        ? "Request a Quote"
-                        : "Choose This Plan"}
-                    </Button>
-                  </div>
-                </Card>
-              );
-            })
-          )}
-        </Spin>
-      </div>
 
       {/* Payment Modal */}
       <Modal
