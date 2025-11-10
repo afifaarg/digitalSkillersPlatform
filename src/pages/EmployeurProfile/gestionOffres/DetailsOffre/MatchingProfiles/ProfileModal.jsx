@@ -31,6 +31,7 @@ const { Text, Title } = Typography;
 const ProfileModal = ({ profile, visible, onClose }) => {
   if (!profile) return null;
   const dispatch = useDispatch();
+  const profileMatched = profile?.status == "matched";
   const { data, loading, isError } = useSelector(selectFreelancerProfile);
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -90,119 +91,134 @@ const ProfileModal = ({ profile, visible, onClose }) => {
       open={visible}
       onCancel={onClose}
       footer={
-        <Space>
-          {/* Accept & Contact with Popconfirm */}
-          <Popconfirm
-            title="Accept & Contact Freelancer"
-            description={
-              <div>
-                <p>Are you sure you want to accept this freelancer?</p>
-                <p>
-                  <strong>This will:</strong>
-                </p>
-                <ul>
-                  <li>Create a work contract</li>
-                  <li>Move to proposal stage</li>
-                  <li>Notify the freelancer</li>
-                </ul>
-              </div>
-            }
-            icon={<ExclamationCircleOutlined style={{ color: "#52c41a" }} />}
-            onConfirm={() => handleReplyMatching("accepted", "")}
-            okText="Yes, Accept"
-            cancelText="Cancel"
-            okType="primary"
-            okButtonProps={{
-              type: "primary",
-              ghost: true,
-              loading: loading,
-            }}>
-            <Button type="success" ghost loading={loading}>
-              Accept & Contact
+        profileMatched ? (
+          <Tag color="green">
+            This profile has been matched! You can check the contract in ur
+            contracts space
+          </Tag>
+        ) : (
+          <Space>
+            {/* Accept & Contact with Popconfirm */}
+            <Popconfirm
+              title="Accept & Contact Freelancer"
+              description={
+                <div>
+                  <p>Are you sure you want to accept this freelancer?</p>
+                  <p>
+                    <strong>This will:</strong>
+                  </p>
+                  <ul>
+                    <li>Create a work contract</li>
+                    <li>Move to proposal stage</li>
+                    <li>Notify the freelancer</li>
+                  </ul>
+                </div>
+              }
+              icon={<ExclamationCircleOutlined style={{ color: "#52c41a" }} />}
+              onConfirm={() => handleReplyMatching("accepted", "")}
+              okText="Yes, Accept"
+              cancelText="Cancel"
+              okType="primary"
+              okButtonProps={{
+                type: "primary",
+                ghost: true,
+                loading: loading,
+              }}
+            >
+              <Button type="success" ghost loading={loading}>
+                Accept & Contact
+              </Button>
+            </Popconfirm>
+
+            {/* Reject Button */}
+            <Button
+              type="danger"
+              onClick={() => setRejectModalVisible(true)}
+              ghost
+              loading={loading}
+            >
+              Refuse
             </Button>
-          </Popconfirm>
 
-          {/* Reject Button */}
-          <Button
-            type="danger"
-            onClick={() => setRejectModalVisible(true)}
-            ghost
-            loading={loading}>
-            Refuse
-          </Button>
-
-          {/* Rejection Modal */}
-          <Modal
-            title="Reject Freelancer"
-            open={rejectModalVisible}
-            onOk={() => handleReplyMatching("rejected", rejectReason)}
-            onCancel={() => {
-              setRejectModalVisible(false);
-              setRejectReason("");
-            }}
-            okText="Confirm Rejection"
-            cancelText="Cancel"
-            okButtonProps={{
-              danger: true,
-              loading: loading,
-            }}
-            width={600}>
-            <div style={{ marginBottom: 16 }}>
-              <p>
-                <strong>Please provide a reason for rejection:</strong>
-              </p>
-
-              {/* Suggested Reasons */}
+            {/* Rejection Modal */}
+            <Modal
+              title="Reject Freelancer"
+              open={rejectModalVisible}
+              onOk={() => handleReplyMatching("rejected", rejectReason)}
+              onCancel={() => {
+                setRejectModalVisible(false);
+                setRejectReason("");
+              }}
+              okText="Confirm Rejection"
+              cancelText="Cancel"
+              okButtonProps={{
+                danger: true,
+                loading: loading,
+              }}
+              width={600}
+            >
               <div style={{ marginBottom: 16 }}>
-                <p style={{ marginBottom: 8, fontSize: "12px", color: "#666" }}>
-                  Suggested reasons (click to select):
+                <p>
+                  <strong>Please provide a reason for rejection:</strong>
                 </p>
-                <Space wrap>
-                  {suggestedReasons.map((reason, index) => (
-                    <Button
-                      key={index}
-                      size="small"
-                      type={rejectReason === reason ? "primary" : "default"}
-                      onClick={() => handleReasonSelect(reason)}
-                      style={{ fontSize: "12px" }}>
-                      {reason}
-                    </Button>
-                  ))}
-                </Space>
+
+                {/* Suggested Reasons */}
+                <div style={{ marginBottom: 16 }}>
+                  <p
+                    style={{ marginBottom: 8, fontSize: "12px", color: "#666" }}
+                  >
+                    Suggested reasons (click to select):
+                  </p>
+                  <Space wrap>
+                    {suggestedReasons.map((reason, index) => (
+                      <Button
+                        key={index}
+                        size="small"
+                        type={rejectReason === reason ? "primary" : "default"}
+                        onClick={() => handleReasonSelect(reason)}
+                        style={{ fontSize: "12px" }}
+                      >
+                        {reason}
+                      </Button>
+                    ))}
+                  </Space>
+                </div>
+
+                {/* Custom Reason Input */}
+                <TextArea
+                  rows={4}
+                  placeholder="Or write your custom rejection reason..."
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  maxLength={500}
+                  showCount
+                />
               </div>
 
-              {/* Custom Reason Input */}
-              <TextArea
-                rows={4}
-                placeholder="Or write your custom rejection reason..."
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                maxLength={500}
-                showCount
-              />
-            </div>
-
-            <div
-              style={{
-                padding: "12px",
-                backgroundColor: "#fff2f0",
-                border: "1px solid #ffccc7",
-                borderRadius: "6px",
-              }}>
-              <ExclamationCircleOutlined
-                style={{ color: "#ff4d4f", marginRight: 8 }}
-              />
-              <span style={{ fontSize: "12px", color: "#666" }}>
-                This action cannot be undone. The freelancer will be notified of
-                your decision.
-              </span>
-            </div>
-          </Modal>
-        </Space>
+              <div
+                style={{
+                  padding: "12px",
+                  backgroundColor: "#fff2f0",
+                  border: "1px solid #ffccc7",
+                  borderRadius: "6px",
+                }}
+              >
+                <ExclamationCircleOutlined
+                  style={{ color: "#ff4d4f", marginRight: 8 }}
+                />
+                <span style={{ fontSize: "12px", color: "#666" }}>
+                  This action cannot be undone. The freelancer will be notified
+                  of your decision.
+                </span>
+              </div>
+            </Modal>
+          </Space>
+        )
       }
       width={800}
       centered
-      className="rounded-lg">
+      className="rounded-lg"
+    >
       <div className="p-4">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row gap-6 items-center mb-6">
@@ -210,7 +226,8 @@ const ProfileModal = ({ profile, visible, onClose }) => {
             <Avatar
               size={120}
               src={data?.user_profile?.avatar}
-              className="border-2 border-blue-100">
+              className="border-2 border-blue-100"
+            >
               {!data?.user_profile?.avatar &&
                 (data?.user_profile?.first_name?.charAt(0) ||
                   data?.user_profile?.username?.charAt(0) ||
@@ -337,7 +354,8 @@ const ProfileModal = ({ profile, visible, onClose }) => {
               {data?.skills?.map((skill, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
+                  className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm"
+                >
                   {skill}
                 </span>
               ))}
@@ -398,7 +416,8 @@ const ProfileModal = ({ profile, visible, onClose }) => {
                 {data?.certifications?.map((cert, index) => (
                   <div
                     key={index}
-                    className="border-l-4 border-orange-200 pl-4">
+                    className="border-l-4 border-orange-200 pl-4"
+                  >
                     <h6 className="font-medium text-gray-900">{cert.name}</h6>
                     <p className="text-gray-700">{cert.issuing_organization}</p>
                     <p className="text-sm text-gray-500">
@@ -409,7 +428,8 @@ const ProfileModal = ({ profile, visible, onClose }) => {
                         href={cert.credential_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-800 text-sm">
+                        className="text-blue-600 hover:text-blue-800 text-sm"
+                      >
                         View Credential
                       </a>
                     )}
@@ -432,7 +452,8 @@ const ProfileModal = ({ profile, visible, onClose }) => {
                     href={link.url || link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200">
+                    className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200"
+                  >
                     {link.name || link}
                   </a>
                 ))}

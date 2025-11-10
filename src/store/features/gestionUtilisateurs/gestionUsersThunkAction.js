@@ -6,7 +6,15 @@ import {
   profileFreelancerService,
   updateProfileFreelancerService,
   profileEmployeurService,
-  updateProfileEmployeurService
+  updateProfileEmployeurService,
+  // New services
+  getListeSubscriptionPlansService,
+  subscribeToPlanService,
+  savePaiementHistoryService,
+  createCvService,
+  getListCvService,
+  updateCvService,
+  getListeFreelancers
 } from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
@@ -34,9 +42,57 @@ import {
 
   updateProfileEmployeurPending,
   updateProfileEmployeurFulfilled,
-  updateProfileEmployeurRejected
+  updateProfileEmployeurRejected,
+
+  // New actions
+  getListeSubscriptionPlansPending,
+  getListeSubscriptionPlansFulfilled,
+  getListeSubscriptionPlansRejected,
+
+  subscribeToPlanPending,
+  subscribeToPlanFulfilled,
+  subscribeToPlanRejected,
+
+  savePaiementHistoryPending,
+  savePaiementHistoryFulfilled,
+  savePaiementHistoryRejected,
+
+  createCvPending,
+  createCvFulfilled,
+  createCvRejected,
+
+  getListCvPending,
+  getListCvFulfilled,
+  getListCvRejected,
+
+  updateCvPending,
+  updateCvFulfilled,
+  updateCvRejected,
+
+  listeFreelancersPending,
+  listeFreelancersFulfilled,
+  listeFreelancersRejected
 } from "./gestionUsersSlice";
 
+export const getListeFreelancersAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(listeFreelancersPending());
+    try {
+      const response = await getListeFreelancers(params);
+      const data = await response.data;
+      dispatch(listeFreelancersFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(listeFreelancersRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const signUpEmployeurAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(signUpEmployeurPending());
@@ -118,6 +174,7 @@ export const profileFreelancerAsync = (
     }
   };
 };
+
 export const updateProfileFreelancerAsync = (
   params,
   handleResponse = false
@@ -161,6 +218,7 @@ export const profileEmployeurAsync = (
     }
   };
 };
+
 export const updateProfileEmployeurAsync = (
   params,
   handleResponse = false
@@ -197,6 +255,128 @@ export const logoutAsync = (refreshToken, handleResponse = false) => {
       dispatch(logoutRejected(error));
       if (handleResponse) {
         handleResponse(true, error);
+      }
+    }
+  };
+};
+
+// New Thunks for Subscription Plans and CV Management
+
+export const getListeSubscriptionPlansAsync = (handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(getListeSubscriptionPlansPending());
+    try {
+      const response = await getListeSubscriptionPlansService();
+      const data = await response.data;
+      dispatch(getListeSubscriptionPlansFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(getListeSubscriptionPlansRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+export const subscribeToPlanAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(subscribeToPlanPending());
+    try {
+      const response = await subscribeToPlanService(params);
+      const data = await response.data;
+      dispatch(subscribeToPlanFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(subscribeToPlanRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+export const savePaiementHistoryAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(savePaiementHistoryPending());
+    try {
+      const response = await savePaiementHistoryService(params);
+      const data = await response.data;
+      dispatch(savePaiementHistoryFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(savePaiementHistoryRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+export const createCvAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(createCvPending());
+    try {
+      const response = await createCvService(params);
+      const data = await response.data;
+      dispatch(createCvFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(createCvRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+export const getListCvAsync = (userId, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(getListCvPending());
+    try {
+      const response = await getListCvService(userId);
+      const data = await response.data;
+      dispatch(getListCvFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(getListCvRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+export const updateCvAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(updateCvPending());
+    try {
+      const response = await updateCvService(params);
+      const data = await response.data;
+      dispatch(updateCvFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(updateCvRejected(error));
+      if (handleResponse) {
+        handleResponse(true, error?.response?.data?.detail);
       }
     }
   };

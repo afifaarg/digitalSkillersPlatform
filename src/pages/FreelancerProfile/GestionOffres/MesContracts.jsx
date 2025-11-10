@@ -56,7 +56,8 @@ const MesContracts = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
+  const { getUserRole } = useToken();
+  const userRole = getUserRole();
   const {
     loading,
     isError,
@@ -290,7 +291,11 @@ const MesContracts = () => {
           <NavLink
             type="primary"
             size="small"
-            to={`/freelancer/MesContracts/${record.id}`}
+            to={
+              userRole.toLowerCase() == "freelancer"
+                ? `/freelancer/MesContracts/${record.id}`
+                : `/employer/MesContracts/${record.id}`
+            }
             className="bg-blue-600 hover:bg-blue-700 border-blue-600"
           >
             View

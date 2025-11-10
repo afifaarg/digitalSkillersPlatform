@@ -19,6 +19,7 @@ import {
   Typography,
   Statistic,
   Tooltip,
+  message,
 } from "antd";
 import {
   CrownOutlined,
@@ -34,6 +35,7 @@ import {
   BankOutlined,
 } from "@ant-design/icons";
 import PricingPage from "../PricingPage";
+import HistoryPaiement from "./HistoryPaiement";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -48,119 +50,161 @@ const SubscriptionPlans = () => {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [activeTab, setActiveTab] = useState("current");
 
-  // Mock data - Replace with actual API calls
+  // Get subscription data from token
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setCurrentPlan({
-        id: 1,
-        name: "Professional Plan",
-        type: "professional",
-        price: 99,
-        currency: "USD",
-        duration: "monthly",
-        features: [
-          "Unlimited job posts",
-          "Featured listings",
-          "Advanced analytics",
-          "Priority support",
-          "Candidate matching",
-        ],
-        startDate: "2024-01-15",
-        endDate: "2024-02-15",
-        status: "active",
-        usage: {
-          jobPosts: { used: 3, total: 999 },
-          featuredListings: { used: 1, total: 5 },
-          candidateContacts: { used: 15, total: 50 },
-        },
-      });
+    const fetchSubscriptionData = async () => {
+      try {
+        setLoading(true);
 
-      setPlanHistory([
-        {
-          id: 1,
-          name: "Starter Plan",
-          type: "starter",
-          price: 29,
-          duration: "monthly",
-          status: "completed",
-          period: "Dec 2023 - Jan 2024",
-          startDate: "2023-12-01",
-          endDate: "2024-01-01",
-        },
-        {
-          id: 2,
-          name: "Basic Plan",
-          type: "basic",
-          price: 49,
-          duration: "monthly",
-          status: "completed",
-          period: "Nov 2023 - Dec 2023",
-          startDate: "2023-11-01",
-          endDate: "2023-12-01",
-        },
-      ]);
+        // Get current user from token
+        const currentUser = JSON.parse(
+          atob(localStorage.getItem("accessToken").split(".")[1])
+        );
 
-      setAvailablePlans([
-        {
-          id: 1,
-          name: "Starter Plan",
-          type: "starter",
-          price: 29,
-          duration: "monthly",
-          icon: <RocketOutlined />,
-          color: "#1890ff",
-          features: [
-            "5 job posts per month",
-            "Basic analytics",
-            "Email support",
-            "Standard listing",
-          ],
-          bestFor: "Small businesses getting started",
-        },
-        {
-          id: 2,
-          name: "Professional Plan",
-          type: "professional",
-          price: 99,
-          duration: "monthly",
-          icon: <CrownOutlined />,
-          color: "#faad14",
-          features: [
-            "Unlimited job posts",
-            "Advanced analytics",
-            "Priority support",
-            "Featured listings",
-            "Candidate matching",
-          ],
-          bestFor: "Growing businesses and agencies",
-          popular: true,
-        },
-        {
-          id: 3,
-          name: "Enterprise Plan",
-          type: "enterprise",
-          price: 199,
-          duration: "monthly",
-          icon: <BankOutlined />,
-          color: "#722ed1",
-          features: [
-            "Unlimited everything",
-            "Dedicated account manager",
-            "Custom branding",
-            "API access",
-            "White-label solutions",
-          ],
-          bestFor: "Large organizations",
-        },
-      ]);
+        if (currentUser?.active_subscription && currentUser?.subscription) {
+          const subscription = currentUser.subscription;
 
-      setLoading(false);
-    }, 1000);
+          // Map the token subscription data to the component's format
+          const mappedCurrentPlan = {
+            id: 1,
+            name: `${
+              subscription.plan.charAt(0).toUpperCase() +
+              subscription.plan.slice(1)
+            } Plan`,
+            type: subscription.plan.toLowerCase(),
+            price: getPlanPrice(subscription.plan), // You'll need to implement this function
+            currency: "USD",
+            duration: "monthly",
+            features: Object.entries(subscription.features).map(
+              ([key, value]) => `${key}: ${value === true ? "Included" : value}`
+            ),
+            startDate: new Date().toISOString().split("T")[0], // Current date as start
+            endDate: new Date(
+              Date.now() + subscription.duration_days * 24 * 60 * 60 * 1000
+            )
+              .toISOString()
+              .split("T")[0],
+            status: "active",
+            usage: {
+              jobPosts: {
+                used: 0,
+                total: getFeatureLimit(subscription.features, "jobPosts"),
+              },
+              featuredListings: {
+                used: 0,
+                total: getFeatureLimit(
+                  subscription.features,
+                  "featuredListings"
+                ),
+              },
+              candidateContacts: {
+                used: 0,
+                total: getFeatureLimit(
+                  subscription.features,
+                  "candidateContacts"
+                ),
+              },
+            },
+          };
+
+          setCurrentPlan(mappedCurrentPlan);
+        }
+
+        // You might want to keep the mock data for available plans and history
+        // or fetch them from your API
+        setAvailablePlans([
+          {
+            id: 1,
+            name: "Starter Plan",
+            type: "starter",
+            price: 29,
+            duration: "monthly",
+            icon: <RocketOutlined />,
+            color: "#1890ff",
+            features: [
+              "5 job posts per month",
+              "Basic analytics",
+              "Email support",
+              "Standard listing",
+            ],
+            bestFor: "Small businesses getting started",
+          },
+          {
+            id: 2,
+            name: "Professional Plan",
+            type: "professional",
+            price: 99,
+            duration: "monthly",
+            icon: <CrownOutlined />,
+            color: "#faad14",
+            features: [
+              "Unlimited job posts",
+              "Advanced analytics",
+              "Priority support",
+              "Featured listings",
+              "Candidate matching",
+            ],
+            bestFor: "Growing businesses and agencies",
+            popular: true,
+          },
+          {
+            id: 3,
+            name: "Enterprise Plan",
+            type: "enterprise",
+            price: 199,
+            duration: "monthly",
+            icon: <BankOutlined />,
+            color: "#722ed1",
+            features: [
+              "Unlimited everything",
+              "Dedicated account manager",
+              "Custom branding",
+              "API access",
+              "White-label solutions",
+            ],
+            bestFor: "Large organizations",
+          },
+        ]);
+
+        // For plan history, you might want to fetch from your API
+        setPlanHistory([]); // Initialize empty, fetch from API if needed
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching subscription data:", error);
+        setLoading(false);
+      }
+    };
+
+    fetchSubscriptionData();
   }, []);
+
+  // Helper function to get plan price based on plan name
+  const getPlanPrice = (planName) => {
+    const priceMap = {
+      testplan: 0,
+      starter: 29,
+      professional: 99,
+      enterprise: 199,
+    };
+    return priceMap[planName.toLowerCase()] || 0;
+  };
+
+  // Helper function to get feature limits
+  const getFeatureLimit = (features, featureType) => {
+    // Map your feature names to the usage types
+    const featureMap = {
+      jobPosts: features["Offre Deposit"] === "Unlimited" ? 999 : 5,
+      featuredListings: 5,
+      candidateContacts:
+        features["Freelance Database"] === "Unlimited" ? 999 : 10,
+    };
+    return featureMap[featureType] || 0;
+  };
 
   const getPlanColor = (type) => {
     const colors = {
+      testplan: "blue",
       starter: "blue",
       basic: "green",
       professional: "gold",
@@ -176,12 +220,16 @@ const SubscriptionPlans = () => {
 
   const handleUpgradeConfirm = (values) => {
     setLoading(true);
+    // Here you would make an API call to update the subscription
     setTimeout(() => {
       message.success(`Successfully upgraded to ${selectedPlan.name}!`);
       setUpgradeModalVisible(false);
       setSelectedPlan(null);
       setLoading(false);
       setActiveTab("current");
+
+      // Refresh the page or update the current plan
+      window.location.reload(); // Or update state with new subscription data
     }, 1500);
   };
 
@@ -218,7 +266,9 @@ const SubscriptionPlans = () => {
             </Title>
             <div className="text-3xl font-bold text-gray-800 mb-1">
               ${currentPlan.price}
-              <span className="text-lg text-gray-500">/month</span>
+              {currentPlan.price > 0 && (
+                <span className="text-lg text-gray-500">/month</span>
+              )}
             </div>
             <Text type="secondary">
               {calculateDaysRemaining(currentPlan.endDate)} days remaining
@@ -244,54 +294,56 @@ const SubscriptionPlans = () => {
           />
         </div>
 
-        <div>
-          <Text strong>Usage Statistics</Text>
-          <div className="space-y-3 mt-3">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <Text>Job Posts</Text>
-                <Text>
-                  {currentPlan.usage.jobPosts.used}
-                  {currentPlan.usage.jobPosts.total === 999
-                    ? ""
-                    : `/${currentPlan.usage.jobPosts.total}`}
-                </Text>
+        {currentPlan.price > 0 && (
+          <div>
+            <Text strong>Usage Statistics</Text>
+            <div className="space-y-3 mt-3">
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <Text>Job Posts</Text>
+                  <Text>
+                    {currentPlan.usage.jobPosts.used}
+                    {currentPlan.usage.jobPosts.total === 999
+                      ? ""
+                      : `/${currentPlan.usage.jobPosts.total}`}
+                  </Text>
+                </div>
+                <Progress
+                  percent={
+                    currentPlan.usage.jobPosts.total === 999
+                      ? 0
+                      : Math.round(
+                          (currentPlan.usage.jobPosts.used /
+                            currentPlan.usage.jobPosts.total) *
+                            100
+                        )
+                  }
+                  size="small"
+                  showInfo={false}
+                />
               </div>
-              <Progress
-                percent={
-                  currentPlan.usage.jobPosts.total === 999
-                    ? 0
-                    : Math.round(
-                        (currentPlan.usage.jobPosts.used /
-                          currentPlan.usage.jobPosts.total) *
-                          100
-                      )
-                }
-                size="small"
-                showInfo={false}
-              />
-            </div>
 
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <Text>Featured Listings</Text>
-                <Text>
-                  {currentPlan.usage.featuredListings.used}/
-                  {currentPlan.usage.featuredListings.total}
-                </Text>
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <Text>Featured Listings</Text>
+                  <Text>
+                    {currentPlan.usage.featuredListings.used}/
+                    {currentPlan.usage.featuredListings.total}
+                  </Text>
+                </div>
+                <Progress
+                  percent={Math.round(
+                    (currentPlan.usage.featuredListings.used /
+                      currentPlan.usage.featuredListings.total) *
+                      100
+                  )}
+                  size="small"
+                  showInfo={false}
+                />
               </div>
-              <Progress
-                percent={Math.round(
-                  (currentPlan.usage.featuredListings.used /
-                    currentPlan.usage.featuredListings.total) *
-                    100
-                )}
-                size="small"
-                showInfo={false}
-              />
             </div>
           </div>
-        </div>
+        )}
 
         <div className="bg-blue-50 p-3 rounded-lg">
           <div className="flex justify-between items-center">
@@ -322,58 +374,6 @@ const SubscriptionPlans = () => {
         <PricingPage />
       </Row>
     </div>
-  );
-
-  const PlanHistoryTab = () => (
-    <Card className="border-0">
-      {planHistory.length > 0 ? (
-        <Table
-          dataSource={planHistory}
-          pagination={false}
-          columns={[
-            {
-              title: "Plan",
-              dataIndex: "name",
-              key: "name",
-              render: (text, record) => (
-                <Space>
-                  <Tag color={getPlanColor(record.type)}>{text}</Tag>
-                </Space>
-              ),
-            },
-            {
-              title: "Price",
-              dataIndex: "price",
-              key: "price",
-              render: (price) => <Text strong>${price}/month</Text>,
-            },
-            {
-              title: "Period",
-              dataIndex: "period",
-              key: "period",
-            },
-            {
-              title: "Status",
-              dataIndex: "status",
-              key: "status",
-              render: (status) => (
-                <Badge
-                  status={status === "active" ? "success" : "default"}
-                  text={<Text className="capitalize">{status}</Text>}
-                />
-              ),
-            },
-          ]}
-          rowKey="id"
-          size="middle"
-        />
-      ) : (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No subscription history found"
-        />
-      )}
-    </Card>
   );
 
   if (loading) {
@@ -440,7 +440,7 @@ const SubscriptionPlans = () => {
                   History
                 </Space>
               ),
-              children: <PlanHistoryTab />,
+              children: <HistoryPaiement />,
             },
           ]}
         />
@@ -489,7 +489,9 @@ const SubscriptionPlans = () => {
                     ${selectedPlan.price}
                   </div>
                 </div>
-                <Badge count="Popular" showIcon color="gold" />
+                {selectedPlan.popular && (
+                  <Badge count="Popular" showIcon color="gold" />
+                )}
               </div>
             </div>
 

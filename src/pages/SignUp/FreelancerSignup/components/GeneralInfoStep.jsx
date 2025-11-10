@@ -136,21 +136,6 @@ const GeneralInfoStep = ({
         </Row>
 
         <Form.Item
-          name="email"
-          label="Email"
-          rules={[
-            { required: true, message: "Please enter your email!" },
-            { type: "email", message: "Please enter a valid email!" },
-          ]}
-        >
-          <Input
-            prefix={<MailOutlined className="text-gray-400" />}
-            placeholder="john.doe@example.com"
-            size="large"
-          />
-        </Form.Item>
-
-        <Form.Item
           name="phone"
           label="Phone Number"
           rules={[

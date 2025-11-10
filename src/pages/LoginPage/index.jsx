@@ -77,6 +77,7 @@ const LoginPage = () => {
       }
     }
   };
+
   const onFinish = (values) => {
     const payload = {
       username: values["username"],
@@ -89,7 +90,6 @@ const LoginPage = () => {
   };
 
   const handleForgotPasswordSubmit = (values) => {
-    console.log("Forgot password values:", values);
     message.success(
       `Un lien de réinitialisation a été envoyé à ${values.email} `
     );
@@ -131,25 +131,6 @@ const LoginPage = () => {
             initialValues={{ remember: true }}
             onFinish={onFinish}
             layout="vertical">
-            {/* <Form.Item
-              name="userType"
-              label="Vous êtes"
-              help="Sélectionnez votre profil pour pouvoir vous connecter."
-              rules={[
-                {
-                  required: true,
-                  message: "Veuillez sélectionner votre profil!",
-                },
-              ]}>
-              <Select
-                size="large"
-                onChange={handleUserTypeChange}
-                placeholder="Sélectionnez votre profil">
-                <Option value="serviceSeeker">Service Seeker </Option>
-                <Option value="freelancer">Service Provider</Option>
-              </Select>
-            </Form.Item> */}
-
             <Form.Item
               name="username"
               label="Nom d'utilisateur"
@@ -163,7 +144,6 @@ const LoginPage = () => {
                 prefix={<MailOutlined className="text-gray-400" />}
                 placeholder="vote username"
                 size="large"
-                //
               />
             </Form.Item>
 

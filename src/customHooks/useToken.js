@@ -62,6 +62,25 @@ const useToken = () => {
   const getIdUser = () => {
     return localStorage.getItem("Userid") || "";
   };
+  const getSubscriptionData = () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) {
+        console.warn("No access token found in localStorage");
+        return null;
+      }
+
+      const payload = JSON.parse(atob(token.split(".")[1]));
+
+      return {
+        active_subscription: payload.active_subscription,
+        subscription: payload.subscription,
+      };
+    } catch (error) {
+      console.error("Error decoding token:", error);
+      return null;
+    }
+  };
   return {
     accessToken: authData?.access || null,
     refreshToken: authData?.refresh || null,
@@ -72,6 +91,7 @@ const useToken = () => {
     getIdUser,
     isAuthenticated,
     getUserRole,
+    getSubscriptionData,
     getUserId,
   };
 };

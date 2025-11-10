@@ -3,17 +3,15 @@ import axios from "axios";
 import config from "../config/config";
 
 const lang = localStorage.getItem("i18nextLng");
-let userToken = localStorage.getItem("accessToken");
-let refreshToken = localStorage.getItem("refreshToken");
 
 const axiosInstance = axios.create({
   baseURL: config.api.API_ROOT_URL,
   timeout: 500000,
-  // withCredentials: true,
   headers: {
     accept: "*/*",
   },
 });
+
 const axiosInstancePublic = axios.create({
   baseURL: config.api.API_ROOT_URL,
   timeout: 500000,
@@ -22,7 +20,8 @@ const axiosInstancePublic = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const accessToken = userToken || "";
+    // Get token fresh from localStorage on every request
+    const accessToken = localStorage.getItem("accessToken");
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
