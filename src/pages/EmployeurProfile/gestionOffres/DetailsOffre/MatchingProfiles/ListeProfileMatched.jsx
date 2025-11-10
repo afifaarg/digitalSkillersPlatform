@@ -11,10 +11,7 @@ import {
   Typography,
   Empty,
 } from "antd";
-import {
-  TeamOutlined,
-
-} from "@ant-design/icons";
+import { TeamOutlined } from "@ant-design/icons";
 import { getMatchingProfiles } from "../../../mockApi";
 import ProfileModal from "./ProfileModal";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,7 +19,6 @@ import { getMatchingFreelancersAsync } from "../../../../../store/features/gesti
 import { selectGetMatchingFreelancers } from "../../../../../store/features/gestionOffres/gestionOffresSlice";
 
 const { Text, Title } = Typography;
-
 
 const ListeProfileMatched = ({ matchingProfiles }) => {
   const { id } = useParams();
@@ -32,13 +28,17 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const dispatch = useDispatch();
-  const {data: matchingProfilesData, loading: matchingProfilesLoading, isError: matchingProfilesError} = useSelector(selectGetMatchingFreelancers)
+  const {
+    data: matchingProfilesData,
+    loading: matchingProfilesLoading,
+    isError: matchingProfilesError,
+  } = useSelector(selectGetMatchingFreelancers);
 
   useEffect(() => {
     handleMatchProfiles();
   }, [id]);
   const handleMatchProfiles = async () => {
-   const payload = {Offer : id }
+    const payload = { Offer: id };
     dispatch(getMatchingFreelancersAsync(payload));
   };
   console.log("matchingProfilesList", matchingProfilesData);
@@ -82,18 +82,6 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
                     onClick={() => handleViewProfile(profile)}>
                     View Profile
                   </Button>,
-                  // <Button
-                  //   type="success"
-                  //   onClick={() => handleContactProfile(profile)}
-                  //   ghost>
-                  //   Accept & Contact
-                  // </Button>,
-                  // <Button
-                  //   type="danger"
-                  //   onClick={() => handleContactProfile(profile)}
-                  //   ghost>
-                  //   Refuse
-                  // </Button>
                 ]}>
                 <List.Item.Meta
                   avatar={<Avatar src={profile.avatar} size="large" />}
@@ -108,22 +96,26 @@ const ListeProfileMatched = ({ matchingProfiles }) => {
                           showInfo={false}
                         />
                         <Text type="bold">
-                          Total Match: <Text strong>{profile.match_score}%</Text>
+                          Total Match:{" "}
+                          <Text strong>{profile.match_score}%</Text>
                         </Text>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         <Text type="secondary">
-                          Skill Match: <Text strong>{profile.skills_match}%</Text>
+                          Skill Match:{" "}
+                          <Text strong>{profile.skills_match}%</Text>
                         </Text>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         <Text type="secondary">
-                          Experience Match: <Text strong>{profile.experience_match}%</Text>
+                          Experience Match:{" "}
+                          <Text strong>{profile.experience_match}%</Text>
                         </Text>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         <Text type="secondary">
-                          Skill Match: <Text strong>{profile.budget_match}%</Text>
+                          Skill Match:{" "}
+                          <Text strong>{profile.budget_match}%</Text>
                         </Text>
                       </div>
                     </div>

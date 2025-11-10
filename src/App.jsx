@@ -25,15 +25,18 @@ import EmployerProfile from "./pages/EmployeurProfile/ProfilePage";
 import MesContracts from "./pages/FreelancerProfile/GestionOffres/MesContracts";
 import DetailsContractFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsContractFreelancer";
 import OffresPostulables from "./pages/FreelancerProfile/OffresPostulables/OffresPostulables";
-import { offersUrl } from "./store/appUrls/gestionUsersUrls";
+import { signInUrl } from "./store/appUrls/gestionUsersUrls";
+import { useEffect } from "react";
+import { axiosInstance } from "./store/axiosConfig";
 
-function App() {
+const App = () => {
   const refreshAccessToken = async () => {
+    console.log("trying");
     try {
       const refreshToken = localStorage.getItem("refreshToken");
       if (!refreshToken) throw new Error("No refresh token found");
 
-      const response = await axiosInstance.post(`${offersUrl}/refresh/`, {
+      const response = await axiosInstance.post(`${signInUrl}refresh/`, {
         refresh: refreshToken,
       });
 
@@ -42,13 +45,14 @@ function App() {
       return newAccessToken;
     } catch (error) {
       console.error("Failed to refresh token:", error);
-      localStorage.clear();
-      window.location.href = "/login";
+      // localStorage.clear();
+      // window.location.href = "/login";
     }
   };
 
   useEffect(() => {
     const refreshToken = localStorage.getItem("refreshToken");
+    console.log("Refreshj token ", refreshToken);
     if (refreshToken) {
       refreshAccessToken();
       const interval = setInterval(refreshAccessToken, 5 * 60 * 1000);
@@ -192,6 +196,6 @@ function App() {
       </BrowserRouter>
     </ConfigProvider>
   );
-}
+};
 
 export default App;
