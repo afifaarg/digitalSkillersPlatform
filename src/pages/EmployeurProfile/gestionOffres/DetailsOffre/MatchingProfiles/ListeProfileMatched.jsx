@@ -199,8 +199,7 @@ const ListeProfileMatched = () => {
           <Button
             type="link"
             icon={<EyeOutlined />}
-            onClick={() => handleViewProfile(record)}
-          >
+            onClick={() => handleViewProfile(record)}>
             See Details
           </Button>
         ),
@@ -253,21 +252,18 @@ const ListeProfileMatched = () => {
               <Button
                 type="primary"
                 icon={<CrownOutlined />}
-                onClick={handleNavigateToUpgrade}
-              >
+                onClick={handleNavigateToUpgrade}>
                 Upgrade to See All
               </Button>
             )}
             <Button
               icon={<TeamOutlined />}
               loading={loading}
-              onClick={handleMatchProfiles}
-            >
+              onClick={handleMatchProfiles}>
               Refresh
             </Button>
           </div>
-        }
-      >
+        }>
         {hasHiddenProfiles && (
           <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
             <div className="flex items-center justify-between">
@@ -288,8 +284,7 @@ const ListeProfileMatched = () => {
               <Button
                 type="primary"
                 icon={<CrownOutlined />}
-                onClick={handleNavigateToUpgrade}
-              >
+                onClick={handleNavigateToUpgrade}>
                 Unlock All Profiles
               </Button>
             </div>
@@ -322,8 +317,7 @@ const ListeProfileMatched = () => {
                     type="primary"
                     icon={<CrownOutlined />}
                     onClick={handleUpgradeClick}
-                    size="small"
-                  >
+                    size="small">
                     Upgrade to View All Matches
                   </Button>
                 </div>
@@ -341,8 +335,7 @@ const ListeProfileMatched = () => {
               type="primary"
               onClick={handleMatchProfiles}
               loading={loading}
-              icon={<TeamOutlined />}
-            >
+              icon={<TeamOutlined />}>
               Find Matching Profiles
             </Button>
           </div>

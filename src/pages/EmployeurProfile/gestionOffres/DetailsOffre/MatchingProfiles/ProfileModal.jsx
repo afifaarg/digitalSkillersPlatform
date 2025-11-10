@@ -23,7 +23,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { profileFreelancerAsync } from "../../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { selectFreelancerProfile } from "../../../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
-import { updateMatchingFreelancersAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { getMatchingFreelancersAsync, updateMatchingFreelancersAsync } from "../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import ResultModal from "../../../../../components/ResultModal";
 
 const { TextArea } = Input;
 const { Text, Title } = Typography;
@@ -31,7 +32,7 @@ const { Text, Title } = Typography;
 const ProfileModal = ({ profile, visible, onClose }) => {
   if (!profile) return null;
   const dispatch = useDispatch();
-  const profileMatched = profile?.status == "matched";
+  const profileMatched = profile?.status == "accepted";
   const { data, loading, isError } = useSelector(selectFreelancerProfile);
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -74,11 +75,37 @@ const ProfileModal = ({ profile, visible, onClose }) => {
         offer_id: id,
         employer_notes: motif,
       };
-      dispatch(updateMatchingFreelancersAsync(payload));
+      dispatch(updateMatchingFreelancersAsync(payload,handleResponse));
+    }
+  };
+const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      showModal(
+        "error",
+        error || "Error occurred. Please check your information."
+      );
+    } else {
+      showModal("success", "Operation completed successfully!");
     }
   };
 
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    onClose();
+    dispatch(getMatchingFreelancersAsync({ Offer: offer?.id }));
+  };
   return (
+    <>
     <Modal
       title={
         <h3 className="text-xl font-semibold text-gray-800">
@@ -125,16 +152,16 @@ const ProfileModal = ({ profile, visible, onClose }) => {
                 loading: loading,
               }}
             >
-              <Button type="success" ghost loading={loading}>
+              <Button type="primary" color="#52c41a" loading={loading}>
                 Accept & Contact
               </Button>
             </Popconfirm>
 
             {/* Reject Button */}
             <Button
-              type="danger"
+              color="danger"
               onClick={() => setRejectModalVisible(true)}
-              ghost
+              variant="dashed"
               loading={loading}
             >
               Refuse
@@ -463,6 +490,16 @@ const ProfileModal = ({ profile, visible, onClose }) => {
         </div>
       </div>
     </Modal>
+    {modalVisible && (
+        <ResultModal
+          modalVisible={modalVisible}
+          modalMessage={modalMessage}
+          closeModal={closeModal}
+          setModalVisible={setModalVisible}
+          modalType={modalType}
+        />
+      )}
+    </>
   );
 };
 

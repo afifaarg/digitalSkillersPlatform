@@ -162,8 +162,7 @@ const App = () => {
         token: {
           colorPrimary: "#004792",
         },
-      }}
-    >
+      }}>
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>

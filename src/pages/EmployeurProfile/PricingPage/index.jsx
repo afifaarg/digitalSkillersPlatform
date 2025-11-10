@@ -30,6 +30,7 @@ import {
   getListeSubscriptionPlansAsync,
   subscribeToPlanAsync,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import StripePayment from "./Modals/StripePayment";
 
 const PricingPage = () => {
   const primaryColor = "#004792";
@@ -56,7 +57,6 @@ const PricingPage = () => {
     getCurrentUserPlanFromToken();
   }, []);
 
-  // Function to get current user plan from token
   const getCurrentUserPlanFromToken = () => {
     try {
       const token =
@@ -85,25 +85,20 @@ const PricingPage = () => {
     }
   };
 
-  // Map API plan to display features
   const mapPlanToDisplayFeatures = (plan) => {
     const features = [];
-
-    // Job posting features
     if (plan.UnlimitedOffreDeposit) {
       features.push("Unlimited job postings");
     } else if (plan.NbrOffreDeposit > 0) {
       features.push(`${plan.NbrOffreDeposit} job postings included`);
     }
 
-    // Profile matching features
     if (plan.UnlimitedProfileMatched) {
       features.push("Unlimited profile matching");
     } else if (plan.NbrProfileMatched > 0) {
       features.push(`${plan.NbrProfileMatched} matched profiles included`);
     }
 
-    // Freelance database features
     if (plan.UnlimitedFreelanceDatabase) {
       features.push("Full access to freelance database");
     } else if (plan.NbrFreelanceDatabase > 0) {
@@ -128,7 +123,6 @@ const PricingPage = () => {
     return features;
   };
 
-  // Get plan icon based on plan name or properties
   const getPlanIcon = (plan) => {
     const planName = plan.name_plan.toLowerCase();
 
@@ -147,7 +141,6 @@ const PricingPage = () => {
     }
   };
 
-  // Format price display
   const formatPrice = (plan) => {
     if (plan?.priceSurDevis) {
       return "Custom quote";
@@ -157,7 +150,6 @@ const PricingPage = () => {
     }/month`;
   };
 
-  // Get plan description
   const getPlanDescription = (plan) => {
     const unlimitedFeatures = [];
 
@@ -177,13 +169,10 @@ const PricingPage = () => {
   };
 
   const handleChoosePlan = (plan) => {
-    // Check if user is already on this plan
     if (currentUserPlan && currentUserPlan.id === plan.id) {
       message.info(`You are already subscribed to ${plan.name_plan}`);
       return;
     }
-
-    // Check if user is trying to downgrade
     if (currentUserPlan && isDowngrade(currentUserPlan, plan)) {
       Modal.confirm({
         title: "Plan Change Confirmation",
@@ -197,7 +186,6 @@ const PricingPage = () => {
     }
   };
 
-  // Helper function to check if it's a downgrade
   const isDowngrade = (currentPlan, newPlan) => {
     return parseFloat(newPlan.price) < parseFloat(currentPlan.price);
   };
@@ -235,9 +223,7 @@ const PricingPage = () => {
 
   const handleSubmitStripePayment = async (values) => {
     setPaymentProcessing(true);
-
     try {
-      // Calculate start and end dates
       const startDate = new Date().toISOString();
       const endDate = new Date();
       endDate.setDate(endDate.getDate() + selectedPlan.duration_days);
@@ -264,11 +250,9 @@ const PricingPage = () => {
           message: `You have successfully subscribed to ${selectedPlan.name_plan}. Your subscription will be activated shortly.`,
         });
 
-        // Update user plan in local state
         setCurrentUserPlan(selectedPlan);
         updateUserPlanInStorage(selectedPlan);
 
-        // Close modals after delay
         setTimeout(() => {
           setStripeModalVisible(false);
           setSelectedPlan(null);
@@ -383,34 +367,10 @@ const PricingPage = () => {
             color: "#666",
             maxWidth: "700px",
             margin: "0 auto",
-          }}
-        >
+          }}>
           Select a plan tailored to your requirements to maximize your
           experience on our matching platform.
         </p>
-
-        {/* Current Plan Display */}
-        {currentPlanInfo && (
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "15px",
-              backgroundColor: "#f0f8ff",
-              border: `2px solid ${primaryColor}`,
-              borderRadius: "8px",
-              display: "inline-block",
-            }}
-          >
-            <h3 style={{ color: primaryColor, margin: 0 }}>
-              Your current plan: <strong>{currentPlanInfo.name_plan}</strong>
-            </h3>
-            {currentPlanInfo.price && !currentPlanInfo.priceSurDevis && (
-              <p style={{ margin: "5px 0 0 0", color: "#666" }}>
-                {formatPrice(currentPlanInfo)}
-              </p>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Custom Quote Section */}
@@ -421,128 +381,101 @@ const PricingPage = () => {
           padding: "20px",
           backgroundColor: "#f9f9f9",
           borderRadius: "8px",
-        }}
-      >
+        }}>
         <p style={{ fontSize: "18px", marginBottom: "10px" }}>
           Want a custom quote?{" "}
           <a
             onClick={() => setCustomQuoteModalVisible(true)}
-            style={{ color: primaryColor, cursor: "pointer" }}
-          >
+            style={{ color: primaryColor, cursor: "pointer" }}>
             Contact our sales team
           </a>
         </p>
       </div>
 
       {/* Pricing Cards */}
-   <div className="grid grid-cols-3 gap-4">
-  <Spin spinning={loading}>
-    {isError ? (
-      <p style={{ color: "red", textAlign: "center" }}>
-        An error occurred while loading pricing plans. Please try again later.
-      </p>
-    ) : subscriptionPlans && subscriptionPlans.length > 0 ? (
-      subscriptionPlans.map((plan) =>   (
-          <Card hoverable key={plan.id} className="relative shadow-md">
-            {/* Plan Header */}
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <div style={{ marginBottom: "10px" }}>{getPlanIcon(plan)}</div>
-              <h2
-                style={{
-                  fontSize: "22px",
-                  fontWeight: "600",
-                  color: primaryColor,
-                }}
-              >
-                {plan.name_plan}
-              </h2>
-              <p style={{ color: "#666", marginBottom: "5px" }}>
-                {getPlanDescription(plan)}
-              </p>
-            </div>
+      <div>
+        <Spin spinning={loading}>
+          {isError ? (
+            <p className="text-center text-red-500">
+              Error loading pricing plans. Please try again.
+            </p>
+          ) : (
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {subscriptionPlans?.map((plan) => {
+                const isCurrent = currentPlanInfo?.id === plan.id;
+                const isCustomQuote = plan.priceSurDevis;
+                const features = mapPlanToDisplayFeatures(plan);
 
-            {/* Price Section */}
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <div
-                style={{
-                  fontSize: "28px",
-                  fontWeight: "700",
-                  color: "#333",
-                }}
-              >
-                {plan.priceSurDevis ? "Custom Quote" : formatPrice(plan)}
-              </div>
-              {plan.duration_days && (
-                <div
-                  style={{
-                    fontSize: "16px",
-                    color: "#666",
-                    marginTop: "5px",
-                  }}
-                >
-                  Duration: {plan.duration_days} days
-                </div>
-              )}
-            </div>
+                return (
+                  <Card
+                    key={plan.id}
+                    hoverable
+                    className={`relative rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 ${
+                      isCurrent ? "bg-gray-100" : "bg-white"
+                    }`}>
+                    {isCurrent && (
+                      <Tag
+                        color="green"
+                        className="absolute top-3 left-3 text-sm font-semibold px-3 py-1 rounded-lg">
+                        Current
+                      </Tag>
+                    )}
 
-            <Divider />
+                    <div className="text-center mb-6">
+                      <div className="mb-4">{getPlanIcon(plan)}</div>
+                      <h2 className="text-2xl font-bold text-gray-800">
+                        {plan.name_plan}
+                      </h2>
+                      <p className="text-gray-500 mt-2 text-sm">
+                        {isCustomQuote
+                          ? "Tailored to your needs"
+                          : "Everything you need to hire effectively"}
+                      </p>
+                      <div className="text-3xl font-extrabold text-gray-800 mt-4">
+                        {formatPrice(plan)}
+                      </div>
+                    </div>
 
-            {/* Features */}
-            <div style={{ flex: 1, marginBottom: "20px" }}>
-              <ul style={{ paddingLeft: "20px" }}>
-                {mapPlanToDisplayFeatures(plan).map((feature, index) => (
-                  <li
-                    key={index}
-                    style={{
-                      marginBottom: "10px",
-                      listStyleType: "none",
-                      display: "flex",
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <CheckOutlined
+                    <ul className="space-y-3 mb-8">
+                      {features.map((feature, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2 text-gray-700 text-sm">
+                          <CheckOutlined className="text-blue-600 mt-1" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <Button
+                      type={isCurrent ? "default" : "primary"}
+                      size="large"
+                      block
                       style={{
-                        color: primaryColor,
-                        marginRight: "8px",
-                        marginTop: "4px",
+                        backgroundColor: isCurrent ? "#e5e7eb" : primaryColor,
+                        borderColor: isCurrent ? "#e5e7eb" : primaryColor,
+                        color: isCurrent ? "#000" : "white",
+                        height: "45px",
+                        borderRadius: "10px",
                       }}
-                    />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
+                      onClick={() =>
+                        isCustomQuote
+                          ? setCustomQuoteModalVisible(true)
+                          : handleChoosePlan(plan)
+                      }>
+                      {isCurrent
+                        ? "Current Plan"
+                        : isCustomQuote
+                        ? "Request a Quote"
+                        : "Choose Plan"}
+                    </Button>
+                  </Card>
+                );
+              })}
             </div>
-
-            {/* Action Button */}
-            <Button
-              type="primary"
-              size="large"
-              block
-              style={{
-                backgroundColor: primaryColor,
-                borderColor: primaryColor,
-                color: "white",
-                height: "45px",
-                fontSize: "16px",
-                fontWeight: "500",
-              }}
-              onClick={() =>
-                plan.priceSurDevis
-                  ? setCustomQuoteModalVisible(true)
-                  : handleChoosePlan(plan)
-              }
-            >
-              {plan.priceSurDevis ? "Request a Quote" : "Choose This Plan"}
-            </Button>
-          </Card>
-        )
-      )
-    ) : (
-      <Empty description="No subscription plans available" />
-    )}
-  </Spin>
-</div>
-
+          )}
+        </Spin>
+      </div>
 
       {/* Payment Modal */}
       <Modal
@@ -550,8 +483,7 @@ const PricingPage = () => {
         open={!!selectedPlan}
         onCancel={() => setSelectedPlan(null)}
         footer={null}
-        width={600}
-      >
+        width={600}>
         {selectedPlan && (
           <div>
             {currentUserPlan && (
@@ -562,14 +494,12 @@ const PricingPage = () => {
                   backgroundColor: "#fff7e6",
                   border: "1px solid #ffd591",
                   borderRadius: "6px",
-                }}
-              >
+                }}>
                 <strong>Plan Change:</strong> You are switching from{" "}
                 <strong>{currentUserPlan.name_plan}</strong> to{" "}
                 <strong>{selectedPlan.name_plan}</strong>
               </div>
             )}
-
             <div style={{ marginBottom: "24px" }}>
               <h4 style={{ marginBottom: "12px", color: primaryColor }}>
                 Choose Payment Method
@@ -586,8 +516,7 @@ const PricingPage = () => {
                     flex: 1,
                     backgroundColor: "#635bff",
                     borderColor: "#635bff",
-                  }}
-                >
+                  }}>
                   Pay with Stripe
                 </Button>
 
@@ -600,8 +529,7 @@ const PricingPage = () => {
                     backgroundColor: "#25D366",
                     color: "white",
                     borderColor: "#25D366",
-                  }}
-                >
+                  }}>
                   Contact Support
                 </Button>
               </div>
@@ -653,8 +581,7 @@ const PricingPage = () => {
                 type="default"
                 onClick={handleSubmitPayment}
                 style={{ marginTop: "16px", width: "100%" }}
-                disabled={!proofFile}
-              >
+                disabled={!proofFile}>
                 Submit Bank Transfer Proof
               </Button>
             </div>
@@ -663,163 +590,13 @@ const PricingPage = () => {
       </Modal>
 
       {/* Stripe Payment Modal */}
-      <Modal
-        title={
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <CreditCardOutlined />
-            <span>Secure Payment - {selectedPlan?.name_plan}</span>
-          </div>
-        }
-        open={stripeModalVisible}
-        onCancel={() => !paymentProcessing && setStripeModalVisible(false)}
-        footer={null}
-        width={500}
-        closable={!paymentProcessing}
-      >
-        {paymentResult ? (
-          <div style={{ textAlign: "center", padding: "20px" }}>
-            <Alert
-              message={paymentResult.title}
-              description={paymentResult.message}
-              type={paymentResult.type}
-              showIcon
-              style={{ marginBottom: "20px" }}
-            />
-            {paymentResult.type === "success" && (
-              <div style={{ marginTop: "16px" }}>
-                <Spin size="large" />
-                <p style={{ marginTop: "8px", color: "#666" }}>
-                  Redirecting to dashboard...
-                </p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <Form
-            form={paymentForm}
-            layout="vertical"
-            onFinish={handleSubmitStripePayment}
-          >
-            <div
-              style={{
-                marginBottom: "16px",
-                padding: "12px",
-                backgroundColor: "#f5f5f5",
-                borderRadius: "6px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: "8px",
-                }}
-              >
-                <span>Plan:</span>
-                <strong>{selectedPlan?.name_plan}</strong>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: "8px",
-                }}
-              >
-                <span>Amount:</span>
-                <strong>{formatPrice(selectedPlan)}</strong>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>Duration:</span>
-                <strong>{selectedPlan?.duration_days} days</strong>
-              </div>
-            </div>
-
-            <Form.Item
-              label="Card Number"
-              name="cardNumber"
-              rules={[
-                { required: true, message: "Please enter your card number" },
-                {
-                  pattern: /^[0-9]{16}$/,
-                  message: "Please enter a valid 16-digit card number",
-                },
-              ]}
-            >
-              <Input
-                placeholder="1234 5678 9012 3456"
-                maxLength={16}
-                addonBefore={<CreditCardOutlined />}
-              />
-            </Form.Item>
-
-            <div style={{ display: "flex", gap: "16px" }}>
-              <Form.Item
-                label="Expiry Date"
-                name="expiryDate"
-                rules={[
-                  { required: true, message: "Please enter expiry date" },
-                  {
-                    pattern: /^(0[1-9]|1[0-2])\/([0-9]{2})$/,
-                    message: "Format: MM/YY",
-                  },
-                ]}
-                style={{ flex: 1 }}
-              >
-                <Input placeholder="MM/YY" maxLength={5} />
-              </Form.Item>
-
-              <Form.Item
-                label="CVV"
-                name="cvv"
-                rules={[
-                  { required: true, message: "Please enter CVV" },
-                  { pattern: /^[0-9]{3,4}$/, message: "3 or 4 digits" },
-                ]}
-                style={{ flex: 1 }}
-              >
-                <Input placeholder="123" maxLength={4} />
-              </Form.Item>
-            </div>
-
-            <Form.Item
-              label="Cardholder Name"
-              name="cardholderName"
-              rules={[
-                { required: true, message: "Please enter cardholder name" },
-              ]}
-            >
-              <Input placeholder="John Doe" />
-            </Form.Item>
-
-            <div style={{ marginTop: "24px" }}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={paymentProcessing}
-                disabled={paymentProcessing}
-                style={{ width: "100%", height: "45px", fontSize: "16px" }}
-              >
-                {paymentProcessing
-                  ? "Processing Payment..."
-                  : `Pay ${formatPrice(selectedPlan)}`}
-              </Button>
-
-              <div style={{ textAlign: "center", marginTop: "12px" }}>
-                <img
-                  src="/api/placeholder/200/40"
-                  alt="Secure Payment"
-                  style={{ height: "24px", opacity: 0.7 }}
-                />
-                <p
-                  style={{ fontSize: "12px", color: "#999", marginTop: "8px" }}
-                >
-                  Your payment is secure and encrypted
-                </p>
-              </div>
-            </div>
-          </Form>
-        )}
-      </Modal>
+      {
+        <StripePayment
+          selectedPlan={selectedPlan}
+          stripeModalVisible={stripeModalVisible}
+          setStripeModalVisible={setStripeModalVisible}
+        />
+      }
 
       {/* Custom Quote Modal */}
       <Modal
@@ -835,12 +612,10 @@ const PricingPage = () => {
             type="primary"
             icon={<WhatsAppOutlined />}
             onClick={handleCustomQuoteWhatsApp}
-            style={{ backgroundColor: "#25D366", color: "white" }}
-          >
+            style={{ backgroundColor: "#25D366", color: "white" }}>
             Contact Sales on WhatsApp
           </Button>,
-        ]}
-      >
+        ]}>
         <div style={{ marginBottom: "16px" }}>
           <p>
             You will be redirected to WhatsApp to discuss your specific needs

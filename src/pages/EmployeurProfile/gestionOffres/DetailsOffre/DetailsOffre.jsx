@@ -17,6 +17,7 @@ import {
   Row,
   Col,
   Statistic,
+  Tooltip,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -38,30 +39,32 @@ import { getMatchingProfiles } from "../../mockApi";
 import UpdateOfferModal from "./UpdateOffre/UpdateOfferModal";
 import ListeProfileMatched from "./MatchingProfiles/ListeProfileMatched";
 import { useDispatch, useSelector } from "react-redux";
-import { getOffersDetailsAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { getOffersDetailsAsync, updateOfferAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
 import { selectDetailsOffer } from "../../../../store/features/gestionOffres/gestionOffresSlice";
+import ResultModal from "../../../../components/ResultModal";
 
 const { TabPane } = Tabs;
 const { Text, Title } = Typography;
 
 const statusConfig = {
   draft: {
-    color: "default",
+    color: "gray",
     icon: <ClockCircleOutlined />,
     text: "Draft",
   },
   published: {
-    color: "processing",
+    color: "green",
     icon: <CheckCircleOutlined />,
     text: "Published",
   },
-  closed: {
-    color: "error",
-    icon: <CloseCircleOutlined />,
-    text: "Closed",
+  inprogress: {
+    color: "orange",
+    icon: <ClockCircleOutlined />,
+    text: "In Progress",
   },
+ 
   active: {
-    color: "success",
+    color: "green",
     icon: <CheckCircleOutlined />,
     text: "Active",
   },
@@ -116,9 +119,35 @@ const DetailsOffre = () => {
     }
   };
 
-  const handleStatusChange = (newStatus) => {
-    // Here you would typically dispatch an action to update the status
-    message.success(`Offer status updated to ${newStatus}`);
+  const handleStatusChange = () => {
+    const updatedOffer = { ...offer, status: "published" };
+   dispatch(updateOfferAsync(updatedOffer, handleResponse));
+  };
+ const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      showModal(
+        "error",
+        error || "Error occurred. Please check your information."
+      );
+    } else {
+      showModal("success", "Operation completed successfully!");
+    }
+  };
+
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setEditModalVisible(false);
+    dispatch(getOffersDetailsAsync(offer?.id));
   };
 
   const downloadAttachment = (file) => {
@@ -127,15 +156,15 @@ const DetailsOffre = () => {
 
   const statusMenu = (
     <Menu onClick={({ key }) => handleStatusChange(key)}>
-      <Menu.Item key="draft" icon={<ClockCircleOutlined />}>
+      {/* <Menu.Item key="draft" icon={<ClockCircleOutlined />}>
         Mark as Draft
-      </Menu.Item>
+      </Menu.Item> */}
       <Menu.Item key="active" icon={<CheckCircleOutlined />}>
-        Activate Offer
+        Publish Offer
       </Menu.Item>
-      <Menu.Item key="closed" icon={<CloseCircleOutlined />} danger>
+      {/* <Menu.Item key="closed" icon={<CloseCircleOutlined />} danger>
         Close Offer
-      </Menu.Item>
+      </Menu.Item> */}
     </Menu>
   );
 
@@ -159,9 +188,8 @@ const DetailsOffre = () => {
     );
   }
 
-  const currentStatus = offer.is_active
-    ? statusConfig.active
-    : statusConfig.draft;
+  const currentStatus = offer.status == "draft"
+    ? statusConfig.draft : offer.status == "published" ? statusConfig.published : statusConfig.inprogress;
   const experienceLevel =
     experienceLevelConfig[offer.experience_level] ||
     experienceLevelConfig["entry-level"];
@@ -184,17 +212,19 @@ const DetailsOffre = () => {
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <Badge
-                status={currentStatus.color}
-                text={
-                  <Text className="font-medium capitalize">
+              <Tag
+                color={currentStatus.color}
+                icon={currentStatus.icon}
+              >
+                  <Text className="font-medium capitalize"  style={{color:currentStatus.color}}>
                     {currentStatus.text}
                   </Text>
-                }
-              />
-              <Dropdown overlay={statusMenu} trigger={["click"]}>
-                <Button type="text" size="small" icon={<EllipsisOutlined />} />
-              </Dropdown>
+              </Tag>
+              {offer.status == "draft" && (
+                <Dropdown overlay={statusMenu} trigger={["click"]}>
+                  <Button type="text" size="small" icon={<EllipsisOutlined />} />
+                </Dropdown>
+              )}
             </div>
             <Title level={1} className="!mb-2 !text-3xl">
               {offer.title}
@@ -214,23 +244,28 @@ const DetailsOffre = () => {
           </div>
 
           <Space size="middle">
-            <Button
-              icon={<EditOutlined />}
-              onClick={() => setEditModalVisible(true)}
-              size="large"
-            >
-              Edit Offer
-            </Button>
-            <Button
-              type="primary"
-              icon={<TeamOutlined />}
-              loading={profilesLoading}
-              onClick={handleMatchProfiles}
-              disabled={!offer.is_active}
-              size="large"
-            >
-              Find Candidates
-            </Button>
+            <Tooltip title={offer.status !== "draft" ? "Only draft offers can be edited" : ""}>
+              <Button
+                icon={<EditOutlined />}
+                onClick={() => setEditModalVisible(true)}
+                disabled={offer.status !== "draft"}
+                size="large"
+              >
+                Edit Offer
+              </Button>
+            </Tooltip>
+            <Tooltip title={offer.status == "draft"? "Activate the offer to find candidates" : ""}>
+              <Button
+                type="primary"
+                icon={<TeamOutlined />}
+                loading={profilesLoading}
+                onClick={handleMatchProfiles}
+                disabled={offer.status !== "published"}
+                size="large"
+              >
+                Find Candidates
+              </Button>
+            </Tooltip>
           </Space>
         </div>
       </div>
@@ -411,7 +446,7 @@ const DetailsOffre = () => {
             </span>
           }
           key="2"
-          disabled={!offer.is_active}
+          disabled={offer.status === "draft"}
         >
           <ListeProfileMatched matchingProfiles={matchingProfiles} />
         </TabPane>
@@ -423,6 +458,15 @@ const DetailsOffre = () => {
         editModalVisible={editModalVisible}
         setEditModalVisible={setEditModalVisible}
       />
+      {modalVisible && (
+        <ResultModal
+          modalVisible={modalVisible}
+          modalMessage={modalMessage}
+          closeModal={closeModal}
+          setModalVisible={setModalVisible}
+          modalType={modalType}
+        />
+      )}
     </div>
   );
 };
