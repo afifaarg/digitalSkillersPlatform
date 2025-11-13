@@ -7,7 +7,10 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import ResultModal from "../../../../../../components/ResultModal";
-import { updateInvoiceStatusAsync } from "../../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import {
+  getListInvoiceAsync,
+  updateInvoiceStatusAsync,
+} from "../../../../../../store/features/gestionOffres/gestionOffresThunkAction";
 
 const EmployerDecision = ({
   selectedInvoice,
@@ -15,20 +18,17 @@ const EmployerDecision = ({
   setIsDecisionModalVisible,
 }) => {
   const [form] = Form.useForm();
+  const { id } = useParams();
   const dispatch = useDispatch();
   const [decision, setDecision] = useState("");
   const handleDecisionSubmit = async (values) => {
-    try {
-      const formData = {
-        invoice: selectedInvoice.id,
-        is_accepted: decision === "accept",
-        notes: decision === "request_update" ? values.update_request : "",
-      };
+    const formData = {
+      invoice: selectedInvoice.id,
+      is_accepted: decision === "accept",
+      notes: decision === "request_update" ? values.update_request : "",
+    };
 
-      dispatch(updateInvoiceStatusAsync(formData, handleResponse));
-    } catch (error) {
-      message.error("Failed to process decision");
-    }
+    dispatch(updateInvoiceStatusAsync(formData, handleResponse));
   };
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState("");
@@ -52,6 +52,7 @@ const EmployerDecision = ({
 
   const closeModal = () => {
     setModalVisible(false);
+    dispatch(getListInvoiceAsync(id));
   };
 
   return (
@@ -66,29 +67,22 @@ const EmployerDecision = ({
         }}
         onOk={() => form.submit()}
         confirmLoading={false}
-        okText="Submit Decision"
-      >
+        okText="Submit Decision">
         <Form form={form} layout="vertical" onFinish={handleDecisionSubmit}>
-          <Form.Item
-            name="decision"
-            label="Decision"
-            //rules={[{ required: true, message: 'Please select a decision' }]}
-          >
+          <Form.Item name="decision" label="Decision">
             <Space direction="vertical" style={{ width: "100%" }}>
               <Button
                 type={decision === "accept" ? "primary" : "default"}
                 icon={<CheckCircleOutlined />}
                 block
-                onClick={() => setDecision("accept")}
-              >
+                onClick={() => setDecision("accept")}>
                 Accept Invoice
               </Button>
               <Button
                 type={decision === "request_update" ? "primary" : "default"}
                 icon={<ExclamationCircleOutlined />}
                 block
-                onClick={() => setDecision("request_update")}
-              >
+                onClick={() => setDecision("request_update")}>
                 Request Update
               </Button>
             </Space>
@@ -103,8 +97,7 @@ const EmployerDecision = ({
                   required: true,
                   message: "Please provide details for the update request",
                 },
-              ]}
-            >
+              ]}>
               <Input.TextArea
                 rows={4}
                 placeholder="Please specify what needs to be updated in this invoice..."

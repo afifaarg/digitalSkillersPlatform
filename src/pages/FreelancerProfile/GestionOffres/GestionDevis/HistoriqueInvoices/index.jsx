@@ -256,8 +256,7 @@ const HistoriqueInvoices = () => {
               size="small"
               type="primary"
               icon={<ReloadOutlined />}
-              onClick={() => setRetryCallback(!retryCallback)}
-            >
+              onClick={() => setRetryCallback(!retryCallback)}>
               Retry
             </Button>
           }
@@ -274,14 +273,17 @@ const HistoriqueInvoices = () => {
         title="Invoice History"
         extra={
           <Tag color={isEmployer ? "blue" : "green"}>Role: {userRole}</Tag>
-        }
-      >
+        }>
+        <Alert
+          message="Only 3 Attempts available"
+          description="You can only have 3versions of invoices if the third one is not accepted! the contract will be automatically cancelled"
+          type="error"
+        />
         <Spin
           spinning={loading}
           tip="Loading invoices..."
           size="large"
-          delay={300}
-        >
+          delay={300}>
           {isEmpty && !loading ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}

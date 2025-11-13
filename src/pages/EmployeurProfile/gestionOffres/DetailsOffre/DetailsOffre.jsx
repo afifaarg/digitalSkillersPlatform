@@ -39,7 +39,10 @@ import { getMatchingProfiles } from "../../mockApi";
 import UpdateOfferModal from "./UpdateOffre/UpdateOfferModal";
 import ListeProfileMatched from "./MatchingProfiles/ListeProfileMatched";
 import { useDispatch, useSelector } from "react-redux";
-import { getOffersDetailsAsync, updateOfferAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import {
+  getOffersDetailsAsync,
+  updateOfferAsync,
+} from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
 import { selectDetailsOffer } from "../../../../store/features/gestionOffres/gestionOffresSlice";
 import ResultModal from "../../../../components/ResultModal";
 
@@ -62,7 +65,7 @@ const statusConfig = {
     icon: <ClockCircleOutlined />,
     text: "In Progress",
   },
- 
+
   active: {
     color: "green",
     icon: <CheckCircleOutlined />,
@@ -121,9 +124,9 @@ const DetailsOffre = () => {
 
   const handleStatusChange = () => {
     const updatedOffer = { ...offer, status: "published" };
-   dispatch(updateOfferAsync(updatedOffer, handleResponse));
+    dispatch(updateOfferAsync(updatedOffer, handleResponse));
   };
- const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState("");
   const [modalMessage, setModalMessage] = useState("");
 
@@ -188,8 +191,12 @@ const DetailsOffre = () => {
     );
   }
 
-  const currentStatus = offer.status == "draft"
-    ? statusConfig.draft : offer.status == "published" ? statusConfig.published : statusConfig.inprogress;
+  const currentStatus =
+    offer.status == "draft"
+      ? statusConfig.draft
+      : offer.status == "published"
+      ? statusConfig.published
+      : statusConfig.inprogress;
   const experienceLevel =
     experienceLevelConfig[offer.experience_level] ||
     experienceLevelConfig["entry-level"];
@@ -204,25 +211,27 @@ const DetailsOffre = () => {
           icon={<ArrowLeftOutlined />}
           onClick={() => navigate("/offers")}
           className="mb-4"
-          type="text"
-        >
+          type="text">
           Back to Offers
         </Button>
 
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <Tag
-                color={currentStatus.color}
-                icon={currentStatus.icon}
-              >
-                  <Text className="font-medium capitalize"  style={{color:currentStatus.color}}>
-                    {currentStatus.text}
-                  </Text>
+              <Tag color={currentStatus.color} icon={currentStatus.icon}>
+                <Text
+                  className="font-medium capitalize"
+                  style={{ color: currentStatus.color }}>
+                  {currentStatus.text}
+                </Text>
               </Tag>
               {offer.status == "draft" && (
                 <Dropdown overlay={statusMenu} trigger={["click"]}>
-                  <Button type="text" size="small" icon={<EllipsisOutlined />} />
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<EllipsisOutlined />}
+                  />
                 </Dropdown>
               )}
             </div>
@@ -244,25 +253,33 @@ const DetailsOffre = () => {
           </div>
 
           <Space size="middle">
-            <Tooltip title={offer.status !== "draft" ? "Only draft offers can be edited" : ""}>
+            <Tooltip
+              title={
+                offer.status !== "draft"
+                  ? "Only draft offers can be edited"
+                  : ""
+              }>
               <Button
                 icon={<EditOutlined />}
                 onClick={() => setEditModalVisible(true)}
                 disabled={offer.status !== "draft"}
-                size="large"
-              >
+                size="large">
                 Edit Offer
               </Button>
             </Tooltip>
-            <Tooltip title={offer.status == "draft"? "Activate the offer to find candidates" : ""}>
+            <Tooltip
+              title={
+                offer.status == "draft"
+                  ? "Activate the offer to find candidates"
+                  : ""
+              }>
               <Button
                 type="primary"
                 icon={<TeamOutlined />}
                 loading={profilesLoading}
                 onClick={handleMatchProfiles}
                 disabled={offer.status !== "published"}
-                size="large"
-              >
+                size="large">
                 Find Candidates
               </Button>
             </Tooltip>
@@ -378,8 +395,7 @@ const DetailsOffre = () => {
                 <Tag
                   key={skill}
                   color="blue"
-                  className="py-2 px-4 text-sm font-medium rounded-full"
-                >
+                  className="py-2 px-4 text-sm font-medium rounded-full">
                   {skill}
                 </Tag>
               ))}
@@ -394,8 +410,7 @@ const DetailsOffre = () => {
                   <Tag
                     key={language}
                     color="green"
-                    className="py-2 px-4 text-sm font-medium rounded-full"
-                  >
+                    className="py-2 px-4 text-sm font-medium rounded-full">
                     <GlobalOutlined /> {language}
                   </Tag>
                 ))}
@@ -425,8 +440,7 @@ const DetailsOffre = () => {
                       icon={<DownloadOutlined />}
                       onClick={() => downloadAttachment(file)}
                       type="text"
-                      className="text-blue-500"
-                    >
+                      className="text-blue-500">
                       Download
                     </Button>
                   </List.Item>
@@ -446,8 +460,7 @@ const DetailsOffre = () => {
             </span>
           }
           key="2"
-          disabled={offer.status === "draft"}
-        >
+          disabled={offer.status === "draft"}>
           <ListeProfileMatched matchingProfiles={matchingProfiles} />
         </TabPane>
       </Tabs>

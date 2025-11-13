@@ -13,8 +13,12 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { selectUpdateInvoiceFreelancer } from "../../../../../../store/features/gestionOffres/gestionOffresSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { updateInvoiceFreelancerAsync } from "../../../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import {
+  getListInvoiceAsync,
+  updateInvoiceFreelancerAsync,
+} from "../../../../../../store/features/gestionOffres/gestionOffresThunkAction";
 import ResultModal from "../../../../../../components/ResultModal";
+import { useParams } from "react-router-dom";
 
 const InvoiceEdditing = ({
   selectedInvoice,
@@ -26,7 +30,7 @@ const InvoiceEdditing = ({
 }) => {
   const [editForm] = Form.useForm();
   const [showEditForm, setShowEditForm] = useState(false);
-
+  const { id } = useParams();
   const calculateTotalAmount = () =>
     editableItems
       .reduce((total, item) => total + parseFloat(item.total_price || 0), 0)
@@ -66,7 +70,6 @@ const InvoiceEdditing = ({
 
   const { loading, isError, data } = useSelector(selectUpdateInvoiceFreelancer);
   const dispatch = useDispatch();
-  // ✅ Handle freelancer response = refused
   const handleReject = async () => {
     dispatch(
       updateInvoiceFreelancerAsync(
@@ -79,13 +82,11 @@ const InvoiceEdditing = ({
     );
   };
 
-  // ✅ Handle freelancer accepting to edit
   const handleAccept = () => {
     message.info("You accepted the employer's decision. You can now edit.");
     setShowEditForm(true);
   };
 
-  // ✅ Handle edit + acceptance submission
   const handleEditSubmit = async (values) => {
     const payload = {
       freelancer_response: "accepted",
@@ -122,6 +123,7 @@ const InvoiceEdditing = ({
 
   const closeModal = () => {
     setModalVisible(false);
+    dispatch(getListInvoiceAsync(id));
   };
   return (
     <>
@@ -139,8 +141,7 @@ const InvoiceEdditing = ({
         okButtonProps={{
           style: { display: showEditForm ? "inline-block" : "none" },
         }}
-        width={700}
-      >
+        width={700}>
         {!showEditForm && (
           <>
             <Divider orientation="left">Employer Decision</Divider>
@@ -180,8 +181,7 @@ const InvoiceEdditing = ({
             <Form.Item
               name="due_date"
               label="Due Date"
-              rules={[{ required: true, message: "Please select due date" }]}
-            >
+              rules={[{ required: true, message: "Please select due date" }]}>
               <Input type="date" />
             </Form.Item>
 
@@ -192,8 +192,7 @@ const InvoiceEdditing = ({
                 type="dashed"
                 icon={<PlusOutlined />}
                 onClick={handleAddItem}
-                block
-              >
+                block>
                 Add Item
               </Button>
             </div>
@@ -207,8 +206,7 @@ const InvoiceEdditing = ({
                   padding: 16,
                   marginBottom: 16,
                   position: "relative",
-                }}
-              >
+                }}>
                 <Button
                   type="text"
                   danger
@@ -271,8 +269,7 @@ const InvoiceEdditing = ({
                 textAlign: "right",
                 fontSize: "16px",
                 fontWeight: "bold",
-              }}
-            >
+              }}>
               Total Amount: ${calculateTotalAmount()}
             </div>
           </Form>

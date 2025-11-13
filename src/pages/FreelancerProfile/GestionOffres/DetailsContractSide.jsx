@@ -173,7 +173,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
         {contract.status === "under_review" && (
           <Alert
             message="Contract Under Review"
-            description="Waiting for client to review and accept the contract."
+            description="Waiting for client to review and accept the contract. You can check the Invoices history"
             type="info"
             showIcon
             icon={<ClockCircleOutlined />}
@@ -186,8 +186,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               <Button
                 icon={<DollarOutlined />}
                 onClick={handleCreateInvoice}
-                block
-              >
+                block>
                 Create Invoice
               </Button>
             )}
@@ -196,8 +195,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               icon={<CloseCircleFilled />}
               onClick={showCancelModal}
               block
-              danger
-            >
+              danger>
               Cancel Contract
             </Button>
           </div>
@@ -205,14 +203,6 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
 
         {contract.status === "inprogress" && (
           <div className="flex flex-col space-y-3">
-            {/* <Button
-              icon={<DollarOutlined />}
-              onClick={handleCreateInvoice}
-              type="primary"
-              block
-            >
-              Create Invoice
-            </Button> */}
             {isFreelancer && (
               <Button icon={<FileTextOutlined />} type="dashed" block>
                 Submit Work
@@ -223,8 +213,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
                 <Button
                   icon={<CheckCircleOutlined />}
                   block
-                  className="bg-green-500 text-white border-green-500 hover:bg-green-600 hover:border-green-600"
-                >
+                  className="bg-green-500 text-white border-green-500 hover:bg-green-600 hover:border-green-600">
                   Mark as Complete
                 </Button>
               </>
@@ -233,8 +222,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               icon={<PauseCircleOutlined />}
               onClick={showCancelModal}
               block
-              danger
-            >
+              danger>
               Cancel Contract
             </Button>
           </div>
@@ -250,17 +238,17 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
           />
         )}
 
-        {(contract.status === "rejected" ||
+        {(contract.status === "cancelled" ||
           contract.status === "terminated") && (
           <Alert
             message={
-              contract.status === "rejected"
-                ? "Contract Rejected"
+              contract.status === "cancelled"
+                ? "Contract cancelled"
                 : "Contract Terminated"
             }
             description={
-              contract.status === "rejected"
-                ? "This contract offer was rejected by the client."
+              contract.status === "cancelled"
+                ? "This contract offer was cancelled by the client."
                 : "This contract has been terminated."
             }
             type="error"
@@ -289,13 +277,11 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
             danger
             loading={isSubmitting}
             onClick={handleCancelContract}
-            disabled={cancelReasons.length === 0}
-          >
+            disabled={cancelReasons.length === 0}>
             Confirm Cancellation
           </Button>,
         ]}
-        width={600}
-      >
+        width={600}>
         <div className="space-y-4">
           <Alert
             message="Important Notice"
@@ -314,8 +300,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               value={cancelReasons}
               onChange={setCancelReasons}
               style={{ width: "100%" }}
-              size="large"
-            >
+              size="large">
               {cancellationReasons.map((reason, index) => (
                 <Option key={index} value={reason}>
                   {reason}
@@ -343,7 +328,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
               Before cancelling, consider:
             </h4>
             <ul className="text-xs text-gray-600 list-disc pl-4 space-y-1">
-              <li>Discussing issues with the client first</li>
+              <li>Discussing issues with the client/freelancer first</li>
               <li>Requesting contract modification instead of cancellation</li>
               <li>The impact on your completion rate and reputation</li>
               <li>Potential penalties for frequent cancellations</li>

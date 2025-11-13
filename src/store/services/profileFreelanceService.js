@@ -49,7 +49,11 @@ export const deleteCertificationService = (params) => {
 };
 export const mesContractsService = (freelancerId) => {
   const role = localStorage.getItem("role") || "";
-  return axiosInstance.get(`${freelancerContractUrl}?${role.toLocaleLowerCase == "freelancer" ? "freelancer_profile": "employer_id"}=${freelancerId}`);
+  return axiosInstance.get(
+    `${freelancerContractUrl}?${
+      role.toLowerCase() == "freelancer" ? "freelancer_profile" : "employer_id"
+    }=${freelancerId}`
+  );
 };
 
 export const detailsContractService = (contractId) => {
