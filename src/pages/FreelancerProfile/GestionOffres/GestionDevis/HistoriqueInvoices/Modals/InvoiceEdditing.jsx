@@ -141,7 +141,8 @@ const InvoiceEdditing = ({
         okButtonProps={{
           style: { display: showEditForm ? "inline-block" : "none" },
         }}
-        width={700}>
+        width={700}
+      >
         {!showEditForm && (
           <>
             <Divider orientation="left">Employer Decision</Divider>
@@ -181,7 +182,8 @@ const InvoiceEdditing = ({
             <Form.Item
               name="due_date"
               label="Due Date"
-              rules={[{ required: true, message: "Please select due date" }]}>
+              rules={[{ required: true, message: "Please select due date" }]}
+            >
               <Input type="date" />
             </Form.Item>
 
@@ -192,7 +194,8 @@ const InvoiceEdditing = ({
                 type="dashed"
                 icon={<PlusOutlined />}
                 onClick={handleAddItem}
-                block>
+                block
+              >
                 Add Item
               </Button>
             </div>
@@ -206,7 +209,8 @@ const InvoiceEdditing = ({
                   padding: 16,
                   marginBottom: 16,
                   position: "relative",
-                }}>
+                }}
+              >
                 <Button
                   type="text"
                   danger
@@ -269,7 +273,8 @@ const InvoiceEdditing = ({
                 textAlign: "right",
                 fontSize: "16px",
                 fontWeight: "bold",
-              }}>
+              }}
+            >
               Total Amount: ${calculateTotalAmount()}
             </div>
           </Form>

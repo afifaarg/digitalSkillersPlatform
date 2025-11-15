@@ -91,8 +91,8 @@ export const createCvService = (parametres) => {
   });
 };
 
-export const getListCvService = (userId) => {
-  return axiosInstance.get(`${getListCvUrl}${userId}/`);
+export const getListCvService = (idCv="") => {
+  return axiosInstance.get(`${getListCvUrl}/${idCv? idCv : "" }`);
 };
 
 export const updateCvService = (params) => {

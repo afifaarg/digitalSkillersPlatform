@@ -67,6 +67,18 @@ const initialState = {
     loading: false,
     success: false,
   },
+  updateContractStatus:{
+    data: null,
+    isError: false,
+    loading: false,
+    success: false,
+  },
+  freelancerRating : {
+    data:null,
+    isError:false,
+    loading:false,
+    success:false
+  }
 };
 
 export const gestionOffersSlice = createSlice({
@@ -279,6 +291,46 @@ export const gestionOffersSlice = createSlice({
       state.updateInvoiceFreelancer.isError = true;
       state.updateInvoiceFreelancer.success = false;
     },
+
+    // update contract status
+    updateContractStatusPending: (state) => {
+      state.updateContractStatus.loading = true;
+      state.updateContractStatus.isError = false;
+      state.updateContractStatus.success = false;
+    },
+    updateContractStatusFulfilled: (state, action) => {
+      state.updateContractStatus.data = action.payload; 
+      state.updateContractStatus.loading = false;
+      state.updateContractStatus.isError = false;
+      state.updateContractStatus.success = true;
+    },
+    updateContractStatusRejected: (state, action) => {
+      state.updateContractStatus.data = null;
+      state.updateContractStatus.loading = false;
+      state.updateContractStatus.isError = true;
+      state.updateContractStatus.success = false;
+    },
+
+    //Rating freelancer 
+    freelancerRatingPending: (state) => {
+      state.freelancerRating.loading = true;
+      state.freelancerRating.isError = false;
+      state.freelancerRating.success = false;
+    },
+    freelancerRatingFulfilled: (state, action) => {
+      state.freelancerRating.data = action.payload; 
+      state.freelancerRating.loading = false;
+      state.freelancerRating.isError = false;
+      state.freelancerRating.success = true;
+    },
+    freelancerRatingRejected: (state, action) => {
+      state.freelancerRating.data = null;
+      state.freelancerRating.loading = false;
+      state.freelancerRating.isError = true;
+      state.freelancerRating.success = false;
+    },
+
+
   },
 });
 
@@ -333,7 +385,16 @@ export const {
   // update vInvoices
   updateInvoiceFreelancerPending,
   updateInvoiceFreelancerFulfilled,
-  updateInvoiceFreelancerRejected
+  updateInvoiceFreelancerRejected,
+
+  // update contract status
+  updateContractStatusPending,
+  updateContractStatusFulfilled,
+  updateContractStatusRejected,
+
+  freelancerRatingPending,
+  freelancerRatingFulfilled,
+  freelancerRatingRejected,
 } = gestionOffersSlice.actions;
 
 // Selectors
@@ -341,6 +402,7 @@ export const selectCreateOffer = (state) => state.gestionOffers.createOffer;
 export const selectDetailsOffer = (state) => state.gestionOffers.detailsOffer;
 export const selectDeleteOffer = (state) => state.gestionOffers.deleteOffer;
 export const selectGetOffersList = (state) => state.gestionOffers.getOffersList;
+export const selectUpdateContractStatus = (state) => state.gestionOffers.updateContractStatus;
 export const selectGetMatchingFreelancers = (state) =>
   state.gestionOffers.getMatchingFreelancers;
 export const selectUpdateMatchingFreelancers = (state) =>
@@ -351,4 +413,5 @@ export const selectSubmitInvoice = (state) => state.gestionOffers.submitInvoice;
 export const selectUpdateInvoiceStatus = (state) => state.gestionOffers.updateInvoiceStatus;
 export const selectGetListInvoices = (state) => state.gestionOffers.getListInvoices;
 export const selectUpdateInvoiceFreelancer = (state) => state.gestionOffers.updateInvoiceFreelancer;
+export const selectRateFreelancer = (state) => state.gestionOffers.freelancerRating;
 export default gestionOffersSlice.reducer;

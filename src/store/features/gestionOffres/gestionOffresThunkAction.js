@@ -10,7 +10,9 @@ import {
   submitInvoiceService,
   getInvoiceService,
   updateInvoiceStatusService,
-  updateInvoiceFreelancerService
+  updateInvoiceFreelancerService,
+  updateContractStatusService,
+  rateFreelancerService
 } from "../../services/gestionOffresServices";
 
 import {
@@ -51,15 +53,65 @@ import {
   updateInvoiceStatusPending,
   updateInvoiceStatusFulfilled,
   updateInvoiceStatusRejected,
+
   getListInvoicesPending,
   getListInvoicesFulfilled,
   getListInvoicesRejected,
+
   updateInvoiceFreelancerPending,
   updateInvoiceFreelancerFulfilled,
-  updateInvoiceFreelancerRejected
+  updateInvoiceFreelancerRejected,
+
+  updateContractStatusPending,
+  updateContractStatusFulfilled,
+  updateContractStatusRejected,
+
+  freelancerRatingPending,
+  freelancerRatingFulfilled,
+  freelancerRatingRejected,
 } from "./gestionOffresSlice";
 
-// Create Offer Async Thunk
+
+export const rateFreelancerAsync = ( params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(freelancerRatingPending());
+    try {
+      const response = await rateFreelancerService( params);
+      const data = await response.data;
+      dispatch(freelancerRatingFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(freelancerRatingRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
+// update contract status async thunk
+export const updateContractStatusAsync = (contractId, params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(updateContractStatusPending());
+    try {
+      const response = await updateContractStatusService(contractId, params);
+      const data = await response.data;
+      dispatch(updateContractStatusFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(updateContractStatusRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
+// Update Invoice Freelancer Async Thunk
 export const updateInvoiceFreelancerAsync = (invoiceId, params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(updateInvoiceFreelancerPending());

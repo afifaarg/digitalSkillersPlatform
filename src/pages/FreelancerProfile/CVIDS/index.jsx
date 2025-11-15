@@ -1,74 +1,49 @@
 import React, { useState, useEffect } from "react";
-import { Table, Button, Modal, Descriptions, Tag, Typography } from "antd";
+import {
+  Table,
+  Button,
+  Modal,
+  Card,
+  Tag,
+  Typography,
+  Spin,
+  Alert,
+  Empty,
+  Space,
+  Divider,
+  List,
+  Avatar,
+  Row,
+  Col,
+} from "antd";
+import {
+  UserOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  EnvironmentOutlined,
+  GlobalOutlined,
+  BookOutlined,
+  TrophyOutlined,
+  BankOutlined,
+  FileTextOutlined,
+  EyeOutlined,
+  CloseOutlined,
+} from "@ant-design/icons";
+import { NavLink } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { getListCvAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { selectListeCv } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 
-const { Title } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 const CVIDS = () => {
-  const [cvs, setCvs] = useState([]);
   const [selectedCv, setSelectedCv] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const dispatch = useDispatch();
+  const { data: cvs, isError, loading } = useSelector(selectListeCv);
 
   useEffect(() => {
-    // Simuler les données (à remplacer par un appel API)
-    const data = [
-      {
-        id: 1,
-        freelancer: 1,
-        name: "Jane Doe",
-        title: "Frontend Developer",
-        email: "jane.doe@example.com",
-        phone: "+213 555 123 456",
-        location: "Algiers, Algeria",
-        website: "https://janedoe.dev",
-        summary:
-          "Creative and detail-oriented frontend developer with 3+ years of experience building responsive and user-friendly web interfaces.",
-        photo: null,
-        experience: [
-          {
-            role: "Frontend Developer",
-            company: "DIVATECH",
-            start_date: "2023-01-10",
-            end_date: "2024-08-15",
-            description:
-              "Developed and maintained modern web interfaces using React and Tailwind CSS.",
-          },
-          {
-            role: "Web Developer Intern",
-            company: "CERIST",
-            start_date: "2022-07-01",
-            end_date: "2022-12-30",
-            description:
-              "Assisted in backend development using Django and database integration.",
-          },
-        ],
-        education: [
-          {
-            degree: "Master in Software Engineering",
-            institution:
-              "University of Science and Technology Houari Boumediene",
-            start_year: 2019,
-            end_year: 2021,
-          },
-          {
-            degree: "Bachelor in Computer Science",
-            institution: "University of Algiers",
-            start_year: 2016,
-            end_year: 2019,
-          },
-        ],
-        skills: [
-          "JavaScript",
-          "React.js",
-          "Django",
-          "Tailwind CSS",
-          "REST APIs",
-        ],
-        languages: "Arabic, English, French",
-        certifications: "Google Frontend Developer Certificate",
-      },
-    ];
-
-    setCvs(data);
+    dispatch(getListCvAsync());
   }, []);
 
   const showDetails = (cv) => {
@@ -83,120 +58,352 @@ const CVIDS = () => {
 
   const columns = [
     {
-      title: "Nom",
+      title: "Candidat",
       dataIndex: "name",
       key: "name",
+      render: (name, record) => (
+        <Space>
+          <Avatar size="small" icon={<UserOutlined />} />
+          <div>
+            <Text strong>{name}</Text>
+            <br />
+            <Text type="secondary" style={{ fontSize: "12px" }}>
+              {record.title}
+            </Text>
+          </div>
+        </Space>
+      ),
     },
     {
-      title: "Titre",
-      dataIndex: "title",
-      key: "title",
-    },
-    {
-      title: "Email",
+      title: "Contact",
       dataIndex: "email",
       key: "email",
-    },
-    {
-      title: "Téléphone",
-      dataIndex: "phone",
-      key: "phone",
+      render: (email, record) => (
+        <div>
+          <div>
+            <MailOutlined style={{ marginRight: 8, color: "#1890ff" }} />
+            {email}
+          </div>
+          {record.phone && (
+            <div style={{ marginTop: 4 }}>
+              <PhoneOutlined style={{ marginRight: 8, color: "#52c41a" }} />
+              <Text type="secondary">{record.phone}</Text>
+            </div>
+          )}
+        </div>
+      ),
     },
     {
       title: "Actions",
       key: "actions",
+      align: "center",
       render: (_, record) => (
-        <Button type="link" onClick={() => showDetails(record)}>
-          Détails
+        <Button
+          type="primary"
+          ghost
+          icon={<EyeOutlined />}
+          onClick={() => showDetails(record)}
+        >
+          Voir CV
         </Button>
       ),
     },
   ];
 
-  return (
-    <div style={{ padding: "2rem" }}>
-      <Title level={2}>Liste des CVs</Title>
-      <Table
-        dataSource={cvs}
-        columns={columns}
-        rowKey="id"
-        pagination={false}
-      />
+  const InfoItem = ({ icon, title, content, isLast = false }) => (
+    <div style={{ marginBottom: isLast ? 0 : 16 }}>
+      <Space align="start">
+        {icon}
+        <div>
+          <Text strong>{title}</Text>
+          <br />
+          {content}
+        </div>
+      </Space>
+    </div>
+  );
 
-      {selectedCv && (
-        <Modal
-          title={`Détails du CV - ${selectedCv.name}`}
-          open={isModalVisible}
-          onCancel={handleClose}
-          footer={[
-            <Button key="close" onClick={handleClose}>
-              Fermer
-            </Button>,
-          ]}
-          width={800}
-        >
-          <Descriptions bordered column={1} size="middle">
-            <Descriptions.Item label="Nom">{selectedCv.name}</Descriptions.Item>
-            <Descriptions.Item label="Titre">
-              {selectedCv.title}
-            </Descriptions.Item>
-            <Descriptions.Item label="Email">
-              {selectedCv.email}
-            </Descriptions.Item>
-            <Descriptions.Item label="Téléphone">
-              {selectedCv.phone}
-            </Descriptions.Item>
-            <Descriptions.Item label="Localisation">
-              {selectedCv.location}
-            </Descriptions.Item>
-            <Descriptions.Item label="Site Web">
-              <a href={selectedCv.website} target="_blank" rel="noreferrer">
-                {selectedCv.website}
-              </a>
-            </Descriptions.Item>
-            <Descriptions.Item label="Résumé">
-              {selectedCv.summary}
-            </Descriptions.Item>
-            <Descriptions.Item label="Compétences">
-              {selectedCv.skills.map((skill) => (
-                <Tag key={skill} color="blue">
-                  {skill}
-                </Tag>
-              ))}
-            </Descriptions.Item>
-            <Descriptions.Item label="Langues">
-              {selectedCv.languages}
-            </Descriptions.Item>
-            <Descriptions.Item label="Certification">
-              {selectedCv.certifications}
-            </Descriptions.Item>
-            <Descriptions.Item label="Expérience">
-              {selectedCv.experience.map((exp, idx) => (
-                <div key={idx}>
-                  <strong>
-                    {exp.role} - {exp.company}
-                  </strong>
-                  <br />
-                  {exp.start_date} → {exp.end_date}
-                  <br />
-                  <em>{exp.description}</em>
-                  <hr />
-                </div>
-              ))}
-            </Descriptions.Item>
-            <Descriptions.Item label="Éducation">
-              {selectedCv.education.map((edu, idx) => (
-                <div key={idx}>
-                  <strong>{edu.degree}</strong> - {edu.institution}
-                  <br />
-                  {edu.start_year} → {edu.end_year}
-                  <hr />
-                </div>
-              ))}
-            </Descriptions.Item>
-          </Descriptions>
-        </Modal>
-      )}
+  return (
+    <div style={{ padding: "24px", maxWidth: 1200, margin: "0 auto" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+        }}
+      >
+        <Title level={2} style={{ margin: 0 }}>
+          Liste des CVs
+        </Title>
+        <NavLink to={"/freelancer/CvMaker"}>
+          <Button type="primary">Créer mon CV SKILLID</Button>
+        </NavLink>
+      </div>
+
+      <Card
+        bordered={false}
+        style={{
+          boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+          borderRadius: 8,
+        }}
+      >
+        <Spin spinning={loading} size="large">
+          {isError ? (
+            <Alert
+              type="error"
+              message="Erreur"
+              description="Une erreur est survenue. Veuillez réessayer plus tard."
+              showIcon
+              style={{ marginBottom: 16 }}
+            />
+          ) : cvs?.length > 0 ? (
+            <Table
+              dataSource={cvs}
+              columns={columns}
+              rowKey="id"
+              pagination={{
+                pageSize: 10,
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) =>
+                  `${range[0]}-${range[1]} sur ${total} CVs`,
+              }}
+              style={{ marginTop: 16 }}
+            />
+          ) : (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="Aucun CV trouvé"
+              style={{ padding: "40px 0" }}
+            />
+          )}
+        </Spin>
+      </Card>
+
+      <Modal
+        title={
+          <Space>
+            <FileTextOutlined />
+            <span>CV de {selectedCv?.name}</span>
+          </Space>
+        }
+        open={isModalVisible}
+        onCancel={handleClose}
+        footer={[
+          <Button key="close" onClick={handleClose} icon={<CloseOutlined />}>
+            Fermer
+          </Button>,
+        ]}
+        width={900}
+        style={{ top: 20 }}
+      >
+        {selectedCv && (
+          <div
+            style={{ maxHeight: "70vh", overflowY: "auto", padding: "0 8px" }}
+          >
+            {/* Header Section */}
+            <Card
+              style={{
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                color: "white",
+                marginBottom: 24,
+              }}
+            >
+              <div style={{ textAlign: "center", padding: "20px 0" }}>
+                <Title level={2} style={{ color: "white", margin: 0 }}>
+                  {selectedCv.name}
+                </Title>
+                <Text
+                  style={{ color: "rgba(255,255,255,0.9)", fontSize: "16px" }}
+                >
+                  {selectedCv.title}
+                </Text>
+              </div>
+            </Card>
+
+            <Row gutter={[24, 24]}>
+              {/* Left Column - Personal Info */}
+              <Col xs={24} md={8}>
+                <Card
+                  size="small"
+                  title="Informations Personnelles"
+                  style={{ marginBottom: 16 }}
+                >
+                  <Space direction="vertical" style={{ width: "100%" }}>
+                    <InfoItem
+                      icon={<MailOutlined style={{ color: "#1890ff" }} />}
+                      title="Email"
+                      content={selectedCv.email}
+                    />
+                    {selectedCv.phone && (
+                      <InfoItem
+                        icon={<PhoneOutlined style={{ color: "#52c41a" }} />}
+                        title="Téléphone"
+                        content={selectedCv.phone}
+                      />
+                    )}
+                    {selectedCv.location && (
+                      <InfoItem
+                        icon={
+                          <EnvironmentOutlined style={{ color: "#fa541c" }} />
+                        }
+                        title="Localisation"
+                        content={selectedCv.location}
+                      />
+                    )}
+                    {selectedCv.website && (
+                      <InfoItem
+                        icon={<GlobalOutlined style={{ color: "#722ed1" }} />}
+                        title="Site Web"
+                        content={
+                          <a
+                            href={selectedCv.website}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {selectedCv.website}
+                          </a>
+                        }
+                      />
+                    )}
+                  </Space>
+                </Card>
+
+                {/* Skills */}
+                {selectedCv.skills?.length > 0 && (
+                  <Card
+                    size="small"
+                    title="Compétences"
+                    style={{ marginBottom: 16 }}
+                  >
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {selectedCv.skills.map((skill, index) => (
+                        <Tag
+                          key={skill}
+                          color={
+                            ["blue", "green", "orange", "purple", "cyan"][
+                              index % 5
+                            ]
+                          }
+                          style={{ margin: 0 }}
+                        >
+                          {skill}
+                        </Tag>
+                      ))}
+                    </div>
+                  </Card>
+                )}
+
+                {/* Languages & Certifications */}
+                <Space direction="vertical" style={{ width: "100%" }}>
+                  {selectedCv.languages && (
+                    <Card size="small" title="Langues">
+                      <Text>{selectedCv.languages}</Text>
+                    </Card>
+                  )}
+                  {selectedCv.certifications && (
+                    <Card size="small" title="Certifications">
+                      <Text>{selectedCv.certifications}</Text>
+                    </Card>
+                  )}
+                </Space>
+              </Col>
+
+              {/* Right Column - Professional Info */}
+              <Col xs={24} md={16}>
+                {/* Summary */}
+                {selectedCv.summary && (
+                  <Card
+                    size="small"
+                    title="Profil"
+                    style={{ marginBottom: 16 }}
+                  >
+                    <Paragraph style={{ margin: 0 }}>
+                      {selectedCv.summary}
+                    </Paragraph>
+                  </Card>
+                )}
+
+                {/* Experience */}
+                {selectedCv.experience?.length > 0 && (
+                  <Card
+                    size="small"
+                    title="Expérience Professionnelle"
+                    style={{ marginBottom: 16 }}
+                  >
+                    <List
+                      dataSource={selectedCv.experience}
+                      renderItem={(exp, idx) => (
+                        <List.Item key={idx}>
+                          <List.Item.Meta
+                            avatar={
+                              <BankOutlined
+                                style={{ fontSize: 16, color: "#1890ff" }}
+                              />
+                            }
+                            title={
+                              <Space direction="vertical" size={0}>
+                                <Text strong>{exp.role}</Text>
+                                <Text type="secondary">{exp.company}</Text>
+                                <Text
+                                  type="secondary"
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {exp.start_date} → {exp.end_date}
+                                </Text>
+                              </Space>
+                            }
+                            description={
+                              exp.description && (
+                                <Text style={{ fontSize: "13px" }}>
+                                  {exp.description}
+                                </Text>
+                              )
+                            }
+                          />
+                        </List.Item>
+                      )}
+                    />
+                  </Card>
+                )}
+
+                {/* Education */}
+                {selectedCv.education?.length > 0 && (
+                  <Card size="small" title="Formation">
+                    <List
+                      dataSource={selectedCv.education}
+                      renderItem={(edu, idx) => (
+                        <List.Item key={idx}>
+                          <List.Item.Meta
+                            avatar={
+                              <BankOutlined
+                                style={{ fontSize: 16, color: "#52c41a" }}
+                              />
+                            }
+                            title={
+                              <Space direction="vertical" size={0}>
+                                <Text strong>{edu.degree}</Text>
+                                <Text type="secondary">{edu.institution}</Text>
+                                <Text
+                                  type="secondary"
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {edu.start_year} → {edu.end_year}
+                                </Text>
+                              </Space>
+                            }
+                          />
+                        </List.Item>
+                      )}
+                    />
+                  </Card>
+                )}
+              </Col>
+            </Row>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

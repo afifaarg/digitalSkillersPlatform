@@ -342,18 +342,17 @@ export const createCvAsync = (params, handleResponse = false) => {
   };
 };
 
-export const getListCvAsync = (userId, handleResponse = false) => {
+export const getListCvAsync = (idCv = "", handleResponse = false) => {
   return async (dispatch) => {
     dispatch(getListCvPending());
     try {
-      const response = await getListCvService(userId);
+      const response = await getListCvService(idCv);
       const data = await response.data;
       dispatch(getListCvFulfilled(data));
       if (handleResponse) {
         handleResponse(false);
       }
     } catch (error) {
-      console.log("error", error);
       dispatch(getListCvRejected(error));
       if (handleResponse) {
         handleResponse(true, error?.response?.data?.detail);

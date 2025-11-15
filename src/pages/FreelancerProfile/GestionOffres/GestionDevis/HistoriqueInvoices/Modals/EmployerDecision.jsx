@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Space, Modal, Form, Input, message } from "antd";
+import { Button, Space, Modal, Form, Input, message, Alert } from "antd";
 import {
   CheckCircleOutlined,
   ExclamationCircleOutlined,
@@ -52,6 +52,9 @@ const EmployerDecision = ({
 
   const closeModal = () => {
     setModalVisible(false);
+    setIsDecisionModalVisible(false);
+    setDecision("");
+    form.resetFields();
     dispatch(getListInvoiceAsync(id));
   };
 
@@ -67,7 +70,8 @@ const EmployerDecision = ({
         }}
         onOk={() => form.submit()}
         confirmLoading={false}
-        okText="Submit Decision">
+        okText="Submit Decision"
+      >
         <Form form={form} layout="vertical" onFinish={handleDecisionSubmit}>
           <Form.Item name="decision" label="Decision">
             <Space direction="vertical" style={{ width: "100%" }}>
@@ -75,16 +79,26 @@ const EmployerDecision = ({
                 type={decision === "accept" ? "primary" : "default"}
                 icon={<CheckCircleOutlined />}
                 block
-                onClick={() => setDecision("accept")}>
+                onClick={() => setDecision("accept")}
+              >
                 Accept Invoice
               </Button>
-              <Button
-                type={decision === "request_update" ? "primary" : "default"}
-                icon={<ExclamationCircleOutlined />}
-                block
-                onClick={() => setDecision("request_update")}>
-                Request Update
-              </Button>
+              {selectedInvoice?.version_number == 3 ? (
+                <Alert
+                  message="Maximum number of updates reached (3) . You cannot request further updates. You can either accept or cancel the contract."
+                  type="warning"
+                  showIcon
+                />
+              ) : (
+                <Button
+                  type={decision === "request_update" ? "primary" : "default"}
+                  icon={<ExclamationCircleOutlined />}
+                  block
+                  onClick={() => setDecision("request_update")}
+                >
+                  Request Update
+                </Button>
+              )}
             </Space>
           </Form.Item>
 
@@ -97,7 +111,8 @@ const EmployerDecision = ({
                   required: true,
                   message: "Please provide details for the update request",
                 },
-              ]}>
+              ]}
+            >
               <Input.TextArea
                 rows={4}
                 placeholder="Please specify what needs to be updated in this invoice..."

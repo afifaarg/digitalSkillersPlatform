@@ -29,6 +29,7 @@ import { useEffect, useState } from "react";
 import { axiosInstance } from "./store/axiosConfig";
 import CVIDS from "./pages/FreelancerProfile/CVIDS";
 import FreelancerDataBase from "./pages/EmployeurProfile/FreelancerDataBase";
+import CvIdMaker from "./pages/FreelancerProfile/CVIDS/CvIdMaker";
 
 const App = () => {
   const [isTokenValid, setIsTokenValid] = useState(true);
@@ -162,7 +163,8 @@ const App = () => {
         token: {
           colorPrimary: "#004792",
         },
-      }}>
+      }}
+    >
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -230,7 +232,6 @@ const App = () => {
                 />
               }
             />
-
             <Route
               path="/freelancer/OffresPostulables/:id"
               element={
@@ -238,6 +239,12 @@ const App = () => {
                   role="freelancer"
                   element={<DetailsOffreFreelancer />}
                 />
+              }
+            />
+            <Route
+              path="/freelancer/CvMaker"
+              element={
+                <PrivateRoute role="freelancer" element={<CvIdMaker />} />
               }
             />
           </Route>
