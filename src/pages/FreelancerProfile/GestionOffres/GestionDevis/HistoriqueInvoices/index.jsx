@@ -141,8 +141,7 @@ const HistoriqueInvoices = () => {
           <Popover
             trigger={"hover"}
             content={<div style={{ maxWidth: 250 }}>{lastDecision.notes}</div>}
-            title="Employer Notes"
-          >
+            title="Employer Notes">
             <Tag color="orange" className="cursor-pointer">
               Update Requested
             </Tag>
@@ -265,8 +264,7 @@ const HistoriqueInvoices = () => {
               size="small"
               type="primary"
               icon={<ReloadOutlined />}
-              onClick={() => setRetryCallback(!retryCallback)}
-            >
+              onClick={() => setRetryCallback(!retryCallback)}>
               Retry
             </Button>
           }
@@ -283,8 +281,7 @@ const HistoriqueInvoices = () => {
         title="Invoice History"
         extra={
           <Tag color={isEmployer ? "blue" : "green"}>Role: {userRole}</Tag>
-        }
-      >
+        }>
         <Alert
           message="Only 3 Attempts available"
           description="You can only have 3versions of invoices if the third one is not accepted! the contract will be automatically cancelled"
@@ -294,8 +291,7 @@ const HistoriqueInvoices = () => {
           spinning={loading}
           tip="Loading invoices..."
           size="large"
-          delay={300}
-        >
+          delay={300}>
           {isEmpty && !loading ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}

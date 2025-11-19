@@ -140,7 +140,6 @@ const PricingPage = () => {
       return <StarOutlined style={{ fontSize: "24px", color: primaryColor }} />;
     }
   };
-
   const formatPrice = (plan) => {
     if (plan?.priceSurDevis) {
       return "Custom quote";
@@ -149,25 +148,6 @@ const PricingPage = () => {
       plan?.currency
     }/month`;
   };
-
-  const getPlanDescription = (plan) => {
-    const unlimitedFeatures = [];
-
-    if (plan.UnlimitedOffreDeposit)
-      unlimitedFeatures.push("unlimited job postings");
-    if (plan.UnlimitedProfileMatched)
-      unlimitedFeatures.push("unlimited matching");
-    if (plan.UnlimitedFreelanceDatabase)
-      unlimitedFeatures.push("full freelance database");
-    if (plan.UnlimitedPostulant) unlimitedFeatures.push("unlimited applicants");
-
-    if (unlimitedFeatures.length > 0) {
-      return `Complete package with ${unlimitedFeatures.join(", ")}`;
-    }
-
-    return "Plan tailored to your recruitment needs";
-  };
-
   const handleChoosePlan = (plan) => {
     if (currentUserPlan && currentUserPlan.id === plan.id) {
       message.info(`You are already subscribed to ${plan.name_plan}`);
@@ -219,61 +199,6 @@ const PricingPage = () => {
   const handleStripePayment = () => {
     setStripeModalVisible(true);
     setPaymentResult(null);
-  };
-
-  const handleSubmitStripePayment = async (values) => {
-    setPaymentProcessing(true);
-    try {
-      const startDate = new Date().toISOString();
-      const endDate = new Date();
-      endDate.setDate(endDate.getDate() + selectedPlan.duration_days);
-
-      const subscriptionPayload = {
-        employer: null, // Will be set from token/user context in the backend
-        plan: selectedPlan.id,
-        start_date: startDate,
-        end_date: endDate.toISOString(),
-        is_active: false, // Will be activated after successful payment
-        // payment_method: "stripe",
-        // card_last4: values.cardNumber.slice(-4),
-      };
-
-      // Dispatch subscription action
-      const result = dispatch(subscribeToPlanAsync(subscriptionPayload));
-
-      setPaymentProcessing(false);
-
-      if (result && result.meta && result.meta.requestStatus === "fulfilled") {
-        setPaymentResult({
-          type: "success",
-          title: "Payment Successful!",
-          message: `You have successfully subscribed to ${selectedPlan.name_plan}. Your subscription will be activated shortly.`,
-        });
-
-        setCurrentUserPlan(selectedPlan);
-        updateUserPlanInStorage(selectedPlan);
-
-        setTimeout(() => {
-          setStripeModalVisible(false);
-          setSelectedPlan(null);
-          message.success(
-            `Congratulations! You are now subscribed to ${selectedPlan.name_plan}`
-          );
-          navigate("/employer/dashboard");
-        }, 3000);
-      } else {
-        throw new Error("Subscription failed");
-      }
-    } catch (error) {
-      setPaymentProcessing(false);
-      setPaymentResult({
-        type: "error",
-        title: "Payment Failed",
-        message:
-          "There was an error processing your payment. Please try again or contact support.",
-      });
-      console.error("Payment submission error:", error);
-    }
   };
 
   const handleSubmitPayment = async () => {
@@ -593,6 +518,7 @@ const PricingPage = () => {
       {
         <StripePayment
           selectedPlan={selectedPlan}
+          setSelectedPlan={setSelectedPlan}
           stripeModalVisible={stripeModalVisible}
           setStripeModalVisible={setStripeModalVisible}
         />

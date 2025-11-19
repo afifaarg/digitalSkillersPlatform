@@ -1,4 +1,108 @@
-const StripePayment = ({ stripeModalVisible, setStripeModalVisible }) => {
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  Button,
+  Divider,
+  Tag,
+  Modal,
+  message,
+  Row,
+  Col,
+  Spin,
+  Form,
+  Input,
+  Alert,
+  Empty,
+} from "antd";
+import {
+  CheckOutlined,
+  CrownOutlined,
+  RocketOutlined,
+  StarOutlined,
+  WhatsAppOutlined,
+  CreditCardOutlined,
+} from "@ant-design/icons";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
+import { selectSubscribeToPlan } from "../../../../store/features/gestionUtilisateurs/gestionUsersSlice";
+import {
+  logoutAsync,
+  subscribeToPlanAsync,
+} from "../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import useToken from "../../../../customHooks/useToken";
+const StripePayment = ({
+  selectedPlan,
+  setSelectedPlan,
+  stripeModalVisible,
+  setStripeModalVisible,
+}) => {
+  const { data, isError, loading } = useSelector(selectSubscribeToPlan);
+  const [paymentForm] = Form.useForm();
+  const navigate = useNavigate();
+  const formatPrice = (plan) => {
+    if (plan?.priceSurDevis) {
+      return "Custom quote";
+    }
+    return `${parseFloat(plan?.price).toLocaleString("en-US")} ${
+      plan?.currency
+    }/month`;
+  };
+  const dispatch = useDispatch();
+  const { refreshToken } = useToken();
+  const handleSubmitStripePayment = async (values) => {
+    const startDate = new Date().toISOString();
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + selectedPlan.duration_days);
+
+    const subscriptionPayload = {
+      employer: null,
+      plan: selectedPlan.id,
+      start_date: startDate,
+      end_date: endDate.toISOString(),
+      is_active: false,
+    };
+
+    dispatch(subscribeToPlanAsync(subscriptionPayload, handleResponse));
+  };
+  const handleResponse = (isError) => {
+    if (isError) {
+      setPaymentResult({
+        type: "error",
+        title: "Payment Failed",
+        message:
+          "There was an error processing your payment. Please try again or contact support.",
+      });
+    } else {
+      setPaymentResult({
+        type: "success",
+        title: "Payment Successful!",
+        message: `You have successfully subscribed to ${selectedPlan.name_plan}. Your subscription will be activated shortly.`,
+      });
+
+      setTimeout(() => {
+        setStripeModalVisible(false);
+        setSelectedPlan(null);
+        message.success(
+          `Congratulations! You are now subscribed to ${selectedPlan.name_plan}`
+        );
+        dispatch(logoutAsync(refreshToken, handleResponseLogout));
+      }, 3000);
+    }
+  };
+  const handleResponseLogout = (isError, error) => {
+    if (isError) {
+      console.error("Logout error:", error);
+      alert("Failed to logout. Please try again.");
+    } else {
+      localStorage.removeItem("user_id");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("role");
+      navigate("/login");
+    }
+  };
+  const [paymentResult, setPaymentResult] = useState(null);
   return (
     <Modal
       title={
@@ -8,10 +112,10 @@ const StripePayment = ({ stripeModalVisible, setStripeModalVisible }) => {
         </div>
       }
       open={stripeModalVisible}
-      onCancel={() => !paymentProcessing && setStripeModalVisible(false)}
+      onCancel={() => !loading && setStripeModalVisible(false)}
       footer={null}
       width={500}
-      closable={!paymentProcessing}>
+      closable={!loading}>
       {paymentResult ? (
         <div style={{ textAlign: "center", padding: "20px" }}>
           <Alert
@@ -123,10 +227,10 @@ const StripePayment = ({ stripeModalVisible, setStripeModalVisible }) => {
             <Button
               type="primary"
               htmlType="submit"
-              loading={paymentProcessing}
-              disabled={paymentProcessing}
+              loading={loading}
+              disabled={loading}
               style={{ width: "100%", height: "45px", fontSize: "16px" }}>
-              {paymentProcessing
+              {loading
                 ? "Processing Payment..."
                 : `Pay ${formatPrice(selectedPlan)}`}
             </Button>
