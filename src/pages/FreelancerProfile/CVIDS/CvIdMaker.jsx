@@ -34,7 +34,6 @@ import html2pdf from "html2pdf.js";
 import {
   createCvAsync,
   updateCvAsync,
-  getCvByIdAsync,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 
 const { Title, Text } = Typography;
@@ -47,15 +46,9 @@ const CvIdMaker = () => {
   const cvAreaRef = useRef(null);
   const [skillInput, setSkillInput] = useState("");
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const { data: cvs, isError, loading } = useSelector(selectListeCv);
 
-  // Get CV data from Redux store
-  const { currentCv, loading: cvLoading } = useSelector(
-    (state) => state.gestionUtilisateurs
-  );
-
-  // Initial data structure
   const [data, setData] = useState({
     name: "",
     title: "",
@@ -87,13 +80,11 @@ const CvIdMaker = () => {
     certifications: "",
   });
 
-  // Fetch CV data if in edit mode
   useEffect(() => {
     if (id) {
       setIsEditing(true);
       fetchCvData();
     } else {
-      // Set default data for new CV
       setData((prev) => ({
         ...prev,
         name: "Jane Doe",
@@ -109,18 +100,9 @@ const CvIdMaker = () => {
   }, [id]);
 
   const fetchCvData = async () => {
-    setLoading(true);
-    try {
-      await dispatch(getListCvAsync(id));
-    } catch (error) {
-      message.error("Error loading CV");
-      console.error("Error fetching CV:", error);
-    } finally {
-      setLoading(false);
-    }
+    dispatch(getListCvAsync(id));
   };
 
-  // Update local state when CV data is fetched
   useEffect(() => {
     if (currentCv && isEditing) {
       const formattedData = {
