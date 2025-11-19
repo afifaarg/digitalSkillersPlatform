@@ -76,7 +76,6 @@ const Navbar = () => {
     const menuItems = [];
 
     // Common menu items
-    
 
     // Role-specific dashboard
     if (userRole === "FREELANCER") {
@@ -138,7 +137,6 @@ const Navbar = () => {
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("role");
       navigate("/login");
-      window.location.reload();
     }
   };
   return (
@@ -174,26 +172,29 @@ const Navbar = () => {
             </ul>
           </nav>
           <div className="flex items-center space-x-4">
-          {!isAuthenticated() && (
-            <>
+            {!isAuthenticated() && (
+              <>
+                <button
+                  onClick={() =>
+                    navigate("/FreelancerSignUp", {
+                      state: { gender: "female" },
+                    })
+                  }
+                  className="bg-[#FF8DA1] cursor-pointer px-4 py-2 text-white rounded-full text-sm lg:text-base no-underline transition-opacity duration-300 hover:opacity-70 font-bold">
+                  Her Skills
+                </button>
+              </>
+            )}
+
             <button
-                onClick={() => navigate('/FreelancerSignUp', { state: { gender: 'female' } })}
-                className="bg-[#FF8DA1] cursor-pointer px-4 py-2 text-white rounded-full text-sm lg:text-base no-underline transition-opacity duration-300 hover:opacity-70 font-bold"
-                
-              >
-                Her Skills
-              </button>
-            </>
-          )}
-          
-          <button 
-            className="bg-yellow-600 cursor-pointer text-white font-bold rounded-full px-4 py-2 text-sm"
-            onClick={() => window.location.href = 'https://thedigitalskillers.com/cvMaker.html'}
-          >
-            Skill ID
-          </button>
+              className="bg-yellow-600 cursor-pointer text-white font-bold rounded-full px-4 py-2 text-sm"
+              onClick={() =>
+                (window.location.href =
+                  "https://thedigitalskillers.com/cvMaker.html")
+              }>
+              Skill ID
+            </button>
           </div>
-            
 
           {/* Auth Buttons - Desktop */}
           {isAuthenticated() ? (
@@ -258,7 +259,6 @@ const Navbar = () => {
             <div className="flex flex-col px-2 space-y-2">
               {isAuthenticated() ? (
                 <>
-                 
                   {getUserRole() === "FREELANCER" ? (
                     <NavLink to="/freelancer/dashboard">
                       <Button type="text" className="w-full text-left">

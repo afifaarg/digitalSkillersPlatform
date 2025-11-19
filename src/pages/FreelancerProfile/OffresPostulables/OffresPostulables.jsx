@@ -47,6 +47,7 @@ import {
   UserOutlined,
   CodeOutlined,
   MessageOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { freelancerOffers } from "../mockData";
@@ -60,6 +61,7 @@ import {
   offresPostulablesAsync,
 } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import useToken from "../../../customHooks/useToken";
+import ResultModal from "../../../components/ResultModal";
 
 const { Search, TextArea } = Input;
 const { Option } = Select;
@@ -121,8 +123,7 @@ const OffresPostulables = () => {
       <Badge
         color={config.color}
         text={config.text}
-        className="flex items-center gap-1"
-      >
+        className="flex items-center gap-1">
         {config.icon}
       </Badge>
     );
@@ -138,30 +139,9 @@ const OffresPostulables = () => {
     setIsApplyModalVisible(true);
   };
 
-  const handleApplySubmit = async (values) => {
-    try {
-      // Here you would typically send the application to your backend
-      console.log("Application submitted:", {
-        offerId: selectedOffer.id,
-        ...values,
-      });
-
-      message.success("Application submitted successfully!");
-      setIsApplyModalVisible(false);
-      applyForm.resetFields();
-    } catch (error) {
-      message.error("Failed to submit application");
-    }
-  };
-
   const handleCloseModal = () => {
     setIsModalVisible(false);
     setSelectedOffer(null);
-  };
-
-  const handleCloseApplyModal = () => {
-    setIsApplyModalVisible(false);
-    applyForm.resetFields();
   };
 
   const filteredOffers =
@@ -232,8 +212,7 @@ const OffresPostulables = () => {
               : level === "mid-level"
               ? "orange"
               : "red"
-          }
-        >
+          }>
           {level?.replace("-", " ").toUpperCase()}
         </Tag>
       ),
@@ -276,8 +255,7 @@ const OffresPostulables = () => {
             size="small"
             icon={<EyeOutlined />}
             onClick={() => handleViewDetails(record)}
-            className="bg-blue-600 hover:bg-blue-700 border-blue-600"
-          >
+            className="bg-blue-600 hover:bg-blue-700 border-blue-600">
             View
           </Button>
           <Button
@@ -285,8 +263,7 @@ const OffresPostulables = () => {
             size="small"
             icon={<SendOutlined />}
             onClick={() => handleApply(record)}
-            className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-          >
+            className="bg-green-600 hover:bg-green-700 text-white border-green-600">
             Apply
           </Button>
         </Space>
@@ -345,8 +322,7 @@ const OffresPostulables = () => {
                       ? "green"
                       : "orange"
                   }
-                  icon={<StarOutlined />}
-                >
+                  icon={<StarOutlined />}>
                   {selectedOffer.experience_level
                     ?.replace("-", " ")
                     .toUpperCase()}
@@ -365,8 +341,7 @@ const OffresPostulables = () => {
                 setIsModalVisible(false);
                 handleApply(selectedOffer);
               }}
-              className="bg-green-600 hover:bg-green-700 border-green-600"
-            >
+              className="bg-green-600 hover:bg-green-700 border-green-600">
               Apply Now
             </Button>
           </div>
@@ -475,137 +450,48 @@ const OffresPostulables = () => {
       </div>
     );
   };
+  const handleApplySubmit = async (values) => {
+    const formData = new FormData();
+    if (values.cv_file && values.cv_file[0]) {
+      formData.append("cv_file", values.cv_file[0].originFileObj);
+    }
+    if (values.cover_letter) {
+      formData.append("cover_letter", values.cover_letter);
+    }
 
-  const renderApplyModal = () => {
-    if (!selectedOffer) return null;
+    formData.append("offer", selectedOffer.id);
+    formData.append("freelancer", currentUser.freelancerProfile.id);
 
-    return (
-      <Modal
-        title={
-          <div className="flex items-center">
-            <SendOutlined className="mr-2 text-green-600" />
-            Apply for {selectedOffer.title}
-          </div>
-        }
-        open={isApplyModalVisible}
-        onCancel={handleCloseApplyModal}
-        footer={null}
-        width={700}
-        centered
-      >
-        <Form
-          form={applyForm}
-          layout="vertical"
-          onFinish={handleApplySubmit}
-          className="mt-4"
-        >
-          <Row gutter={16}>
-            <Col xs={24}>
-              <Form.Item
-                label="Proposed Rate ($/hour)"
-                name="proposed_rate"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter your proposed rate",
-                  },
-                  {
-                    validator: (_, value) => {
-                      if (
-                        value &&
-                        (value < selectedOffer.budget_min ||
-                          value > selectedOffer.budget_max)
-                      ) {
-                        return Promise.reject(
-                          new Error(
-                            `Rate must be between $${selectedOffer.budget_min} and $${selectedOffer.budget_max}`
-                          )
-                        );
-                      }
-                      return Promise.resolve();
-                    },
-                  },
-                ]}
-              >
-                <AntInput
-                  type="number"
-                  placeholder={`Enter rate between $${selectedOffer.budget_min} - $${selectedOffer.budget_max}`}
-                  prefix={<DollarOutlined />}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+    dispatch(applyToOfferAsync(formData, handleResponse));
+  };
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
 
-          <Form.Item
-            label="Cover Letter"
-            name="cover_letter"
-            rules={[
-              { required: true, message: "Please write a cover letter" },
-              {
-                min: 50,
-                message: "Cover letter should be at least 50 characters",
-              },
-            ]}
-          >
-            <TextArea
-              rows={6}
-              placeholder="Describe why you're the best fit for this project, your relevant experience, and how you plan to approach the work..."
-              showCount
-              maxLength={1000}
-            />
-          </Form.Item>
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      showModal(
+        "error",
+        error || "Error occurred. Please check your information."
+      );
+    } else {
+      showModal("success", "Operation completed successfully!");
+    }
+  };
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
 
-          <Form.Item
-            label="Estimated Timeline (Days)"
-            name="estimated_timeline"
-            rules={[
-              { required: true, message: "Please estimate the timeline" },
-            ]}
-          >
-            <AntInput
-              type="number"
-              placeholder="Enter estimated days to complete"
-              suffix="days"
-            />
-          </Form.Item>
+  const closeModal = () => {
+    setModalVisible(false);
+    dispatch(getListInvoiceAsync(id));
+  };
 
-          <Form.Item
-            label="Portfolio/Work Samples (Optional)"
-            name="attachments"
-          >
-            <Upload.Dragger
-              name="files"
-              multiple
-              beforeUpload={() => false} // Prevent auto upload
-              accept=".pdf,.doc,.docx,.jpg,.png,.zip"
-            >
-              <p className="ant-upload-drag-icon">
-                <PaperClipOutlined />
-              </p>
-              <p className="ant-upload-text">Click or drag files to upload</p>
-              <p className="ant-upload-hint">
-                Support for PDF, DOC, images, or ZIP files
-              </p>
-            </Upload.Dragger>
-          </Form.Item>
-
-          <Divider />
-
-          <div className="flex justify-end gap-3">
-            <Button onClick={handleCloseApplyModal}>Cancel</Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              icon={<SendOutlined />}
-              className="bg-green-600 hover:bg-green-700 border-green-600"
-              size="large"
-            >
-              Submit Application
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-    );
+  const handleCloseApplyModal = () => {
+    setIsApplyModalVisible(false);
+    applyForm.resetFields();
   };
 
   return (
@@ -667,8 +553,7 @@ const OffresPostulables = () => {
         {/* Offers Table */}
         <Card
           className="border-0 shadow-sm rounded-xl overflow-hidden"
-          bodyStyle={{ padding: 0 }}
-        >
+          bodyStyle={{ padding: 0 }}>
           <Table
             columns={columns}
             dataSource={filteredOffers.map((offer) => ({
@@ -695,13 +580,115 @@ const OffresPostulables = () => {
           onCancel={handleCloseModal}
           footer={null}
           width={900}
-          centered
-        >
+          centered>
           {renderOfferDetails()}
         </Modal>
 
         {/* Apply Modal */}
-        {renderApplyModal()}
+        {isApplyModalVisible && (
+          <Modal
+            title={
+              <div className="flex items-center">
+                <SendOutlined className="mr-2 text-green-600" />
+                Apply for {selectedOffer.title}
+              </div>
+            }
+            open={isApplyModalVisible}
+            onCancel={handleCloseApplyModal}
+            footer={null}
+            width={600}
+            centered>
+            <Form
+              form={applyForm}
+              layout="vertical"
+              onFinish={handleApplySubmit}
+              className="mt-4">
+              {/* CV Upload */}
+              <Form.Item
+                label="CV/Resume"
+                name="cv_file"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please upload your CV/Resume",
+                  },
+                ]}>
+                <Upload.Dragger
+                  name="cv_file"
+                  maxCount={1}
+                  beforeUpload={() => false} // Prevent auto upload
+                  accept=".pdf,.doc,.docx"
+                  fileList={applyForm.getFieldValue("cv_file") || []}
+                  onChange={({ fileList }) => {
+                    applyForm.setFieldsValue({ cv_file: fileList });
+                  }}>
+                  <p className="ant-upload-drag-icon">
+                    <FileTextOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click or drag CV file to upload
+                  </p>
+                  <p className="ant-upload-hint">
+                    Support for PDF, DOC, DOCX files (Max: 5MB)
+                  </p>
+                </Upload.Dragger>
+              </Form.Item>
+
+              {/* Cover Letter Upload */}
+              <Form.Item
+                label="Cover Letter"
+                name="cover_letter"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please write a cover letter",
+                  },
+                  {
+                    min: 50,
+                    message: "Cover letter should be at least 50 characters",
+                  },
+                  {
+                    max: 2000,
+                    message: "Cover letter should not exceed 2000 characters",
+                  },
+                ]}>
+                <TextArea
+                  rows={6}
+                  placeholder="Describe why you're the best fit for this project, your relevant experience, and how you plan to approach the work..."
+                  showCount
+                  maxLength={2000}
+                />
+              </Form.Item>
+
+              <Divider />
+
+              <div className="flex justify-end gap-3">
+                <Button onClick={handleCloseApplyModal}>Cancel</Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  icon={<SendOutlined />}
+                  className="bg-green-600 hover:bg-green-700 border-green-600"
+                  size="large"
+                  loading={loading} // Add loading state from thunk
+                >
+                  Submit Application
+                </Button>
+              </div>
+            </Form>
+          </Modal>
+        )}
+
+        {/* Result Modal  */}
+        {modalVisible && (
+          <ResultModal
+            modalVisible={modalVisible}
+            modalMessage={modalMessage}
+            closeModal={closeModal}
+            setModalVisible={setModalVisible}
+            modalType={modalType}
+          />
+        )}
       </div>
     </>
   );

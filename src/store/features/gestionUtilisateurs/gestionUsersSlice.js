@@ -429,12 +429,11 @@ export const {
 
   listeFreelancersPending,
   listeFreelancersFulfilled,
-  listeFreelancersRejected
+  listeFreelancersRejected,
 } = gestionUtilisateursSlice.actions;
 
 export const selectGetListFreelancers = (state) =>
   state.gestionUtilisateurs.listeFreelancers;
-
 
 export const selectsignUpEmployeur = (state) =>
   state.gestionUtilisateurs.signUpEmployeur;
@@ -468,13 +467,10 @@ export const selectSubscribeToPlan = (state) =>
 export const selectPaiementHistory = (state) =>
   state.gestionUtilisateurs.paiementHistory;
 
-export const selectCreateCv = (state) =>
-  state.gestionUtilisateurs.createCv;
+export const selectCreateCv = (state) => state.gestionUtilisateurs.createCv;
 
-export const selectListeCv = (state) =>
-  state.gestionUtilisateurs.listeCv;
+export const selectListeCv = (state) => state.gestionUtilisateurs.listeCv;
 
-export const selectUpdateCv = (state) =>
-  state.gestionUtilisateurs.updateCv;
+export const selectUpdateCv = (state) => state.gestionUtilisateurs.updateCv;
 
 export default gestionUtilisateursSlice.reducer;

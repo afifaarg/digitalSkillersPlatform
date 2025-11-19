@@ -18,6 +18,7 @@ import {
   Col,
   Statistic,
   Tooltip,
+  Popconfirm,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -33,6 +34,7 @@ import {
   CalendarOutlined,
   CodeOutlined,
   GlobalOutlined,
+  InfoCircleFilled,
 } from "@ant-design/icons";
 
 import { getMatchingProfiles } from "../../mockApi";
@@ -124,6 +126,13 @@ const DetailsOffre = () => {
 
   const handleStatusChange = () => {
     const updatedOffer = { ...offer, status: "published" };
+    dispatch(updateOfferAsync(updatedOffer, handleResponse));
+  };
+  const handleMakeItPostulable = (valuePostulable) => {
+    const updatedOffer = {
+      ...offer,
+      postulable: valuePostulable,
+    };
     dispatch(updateOfferAsync(updatedOffer, handleResponse));
   };
   const [modalVisible, setModalVisible] = useState(false);
@@ -225,6 +234,9 @@ const DetailsOffre = () => {
                   {currentStatus.text}
                 </Text>
               </Tag>
+              <Tag color="blue" icon={<InfoCircleFilled />}>
+                {offer?.postulable ? "Applicable" : "Non-Applicable"}
+              </Tag>
               {offer.status == "draft" && (
                 <Dropdown overlay={statusMenu} trigger={["click"]}>
                   <Button
@@ -253,6 +265,49 @@ const DetailsOffre = () => {
           </div>
 
           <Space size="middle">
+            <Tooltip
+              title={
+                offer.postulable
+                  ? "Make Offer non-Applicable!"
+                  : "Make Offer Applicable"
+              }>
+              <Popconfirm
+                title={
+                  offer.postulable
+                    ? "Make Offer non-Applicable!"
+                    : "Make Offer Applicable"
+                }
+                description={`Are you sure you want to make this offer ${
+                  offer.postulable ? "non-applicable" : "applicable"
+                }?`}
+                onConfirm={() => handleMakeItPostulable(!offer.postulable)}
+                okText="Yes"
+                cancelText="No">
+                <Button
+                  icon={<CheckCircleOutlined />}
+                  size="large"
+                  type="primary"
+                  className="bg-green-600 hover:bg-green-700 border-green-600">
+                  {offer.postulable
+                    ? "Make Offer non-Applicable!"
+                    : "Make Offer Applicable"}
+                </Button>
+              </Popconfirm>
+            </Tooltip>
+            <Tooltip
+              title={
+                offer.status !== "draft"
+                  ? "Only draft offers can be edited"
+                  : ""
+              }>
+              <Button
+                icon={<EditOutlined />}
+                onClick={() => setEditModalVisible(true)}
+                disabled={offer.status !== "draft"}
+                size="large">
+                Edit Offer
+              </Button>
+            </Tooltip>
             <Tooltip
               title={
                 offer.status !== "draft"
@@ -463,6 +518,20 @@ const DetailsOffre = () => {
           disabled={offer.status === "draft"}>
           <ListeProfileMatched matchingProfiles={matchingProfiles} />
         </TabPane>
+
+        {offer.postulable && (
+          <TabPane
+            tab={
+              <span>
+                <TeamOutlined />
+                Applicants{" "}
+              </span>
+            }
+            key="3"
+            disabled={offer.status === "draft"}>
+            <ListeProfileMatched matchingProfiles={matchingProfiles} />
+          </TabPane>
+        )}
       </Tabs>
 
       {/* Edit Offer Modal */}
