@@ -1,7 +1,17 @@
 // your-service-file.js
-import { offersUrl, ratingUrl } from "../appUrls/gestionUsersUrls";
+import {
+  offerApplicationsUrl,
+  offersUrl,
+  ratingUrl,
+} from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
+export const applyToOfferService = (params) => {
+  return axiosInstance.post(offerApplicationsUrl, params);
+};
+export const getListOfferApplicationsService = (params) => {
+  return axiosInstance.get(offerApplicationsUrl, params);
+};
 export const createOfferService = (params) => {
   return axiosInstance.post(offersUrl, params);
 };
@@ -9,8 +19,9 @@ export const rateFreelancerService = (params) => {
   return axiosInstance.post(ratingUrl, params);
 };
 export const updateContractStatusService = (contractId, params) => {
-  return axiosInstance.post(`/work-contracts/${contractId}/update-status/`,
-   params,
+  return axiosInstance.post(
+    `/work-contracts/${contractId}/update-status/`,
+    params
   );
 };
 export const updateInvoiceFreelancerService = (invoiceId, params) => {

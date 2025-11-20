@@ -62,6 +62,7 @@ import {
 } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import useToken from "../../../customHooks/useToken";
 import ResultModal from "../../../components/ResultModal";
+import { applyToOfferAsync } from "../../../store/features/gestionOffres/gestionOffresThunkAction";
 
 const { Search, TextArea } = Input;
 const { Option } = Select;
@@ -460,7 +461,6 @@ const OffresPostulables = () => {
     }
 
     formData.append("offer", selectedOffer.id);
-    formData.append("freelancer", currentUser.freelancerProfile.id);
 
     dispatch(applyToOfferAsync(formData, handleResponse));
   };

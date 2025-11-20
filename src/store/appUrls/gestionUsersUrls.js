@@ -18,3 +18,4 @@ export const createCvUrl = "/cv-skillers/";
 export const getListCvUrl = "/cv-skillers";
 export const updateCvUrl = "/cv-skillers";
 export const ratingUrl = "/freelancer-ratings/";
+export const offerApplicationsUrl = "/offer-applicants/";

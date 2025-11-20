@@ -65,3 +65,4 @@ export const offresPostulablesService = () => {
 export const detailsOffrePostulableService = (offreId) => {
   return axiosInstance.get(`${offresPostualblesUrl}${offreId}`);
 };
+

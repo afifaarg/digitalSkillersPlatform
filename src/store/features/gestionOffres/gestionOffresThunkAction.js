@@ -1,4 +1,3 @@
-// // Assuming you have corresponding services for each action
 import {
   createOfferService,
   deleteOfferService,
@@ -12,7 +11,9 @@ import {
   updateInvoiceStatusService,
   updateInvoiceFreelancerService,
   updateContractStatusService,
-  rateFreelancerService
+  rateFreelancerService,
+  applyToOfferService,
+  getListOfferApplicationsService,
 } from "../../services/gestionOffresServices";
 
 import {
@@ -45,38 +46,78 @@ import {
   updateMatchingFreelancersPending,
   updateMatchingFreelancersFulfilled,
   updateMatchingFreelancersRejected,
-
   submitInvoicePending,
   submitInvoiceFulfilled,
   submitInvoiceRejected,
-
   updateInvoiceStatusPending,
   updateInvoiceStatusFulfilled,
   updateInvoiceStatusRejected,
-
   getListInvoicesPending,
   getListInvoicesFulfilled,
   getListInvoicesRejected,
-
   updateInvoiceFreelancerPending,
   updateInvoiceFreelancerFulfilled,
   updateInvoiceFreelancerRejected,
-
   updateContractStatusPending,
   updateContractStatusFulfilled,
   updateContractStatusRejected,
-
   freelancerRatingPending,
   freelancerRatingFulfilled,
   freelancerRatingRejected,
+  applyToOfferPending,
+  applyToOfferFulfilled,
+  applyToOfferRejected,
+  listOfferApplicationsPending,
+  listOfferApplicationsFulfilled,
+  listOfferApplicationsRejected,
 } from "./gestionOffresSlice";
 
+export const applyToOfferAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(applyToOfferPending());
+    try {
+      const response = await applyToOfferService(params);
+      const data = await response.data;
+      dispatch(applyToOfferFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(applyToOfferRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 
-export const rateFreelancerAsync = ( params, handleResponse = false) => {
+export const getListOfferApplicationsAsync = (
+  params,
+  handleResponse = false
+) => {
+  return async (dispatch) => {
+    dispatch(listOfferApplicationsPending());
+    try {
+      const response = await getListOfferApplicationsService(params);
+      const data = await response.data;
+      dispatch(listOfferApplicationsFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(listOfferApplicationsRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
+export const rateFreelancerAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(freelancerRatingPending());
     try {
-      const response = await rateFreelancerService( params);
+      const response = await rateFreelancerService(params);
       const data = await response.data;
       dispatch(freelancerRatingFulfilled(data));
       if (handleResponse) {
@@ -91,8 +132,11 @@ export const rateFreelancerAsync = ( params, handleResponse = false) => {
   };
 };
 
-// update contract status async thunk
-export const updateContractStatusAsync = (contractId, params, handleResponse = false) => {
+export const updateContractStatusAsync = (
+  contractId,
+  params,
+  handleResponse = false
+) => {
   return async (dispatch) => {
     dispatch(updateContractStatusPending());
     try {
@@ -111,8 +155,11 @@ export const updateContractStatusAsync = (contractId, params, handleResponse = f
   };
 };
 
-// Update Invoice Freelancer Async Thunk
-export const updateInvoiceFreelancerAsync = (invoiceId, params, handleResponse = false) => {
+export const updateInvoiceFreelancerAsync = (
+  invoiceId,
+  params,
+  handleResponse = false
+) => {
   return async (dispatch) => {
     dispatch(updateInvoiceFreelancerPending());
     try {
@@ -131,6 +178,7 @@ export const updateInvoiceFreelancerAsync = (invoiceId, params, handleResponse =
     }
   };
 };
+
 export const getListInvoiceAsync = (contractId, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(getListInvoicesPending());
@@ -150,6 +198,7 @@ export const getListInvoiceAsync = (contractId, handleResponse = false) => {
     }
   };
 };
+
 export const submitInvoiceAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(submitInvoicePending());
@@ -169,6 +218,7 @@ export const submitInvoiceAsync = (params, handleResponse = false) => {
     }
   };
 };
+
 export const updateInvoiceStatusAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(updateInvoiceStatusPending());
@@ -188,6 +238,7 @@ export const updateInvoiceStatusAsync = (params, handleResponse = false) => {
     }
   };
 };
+
 export const createOfferAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(createOfferPending());
@@ -228,7 +279,6 @@ export const deleteOfferAsync = (params, handleResponse = false) => {
   };
 };
 
-// Get Offers List Async Thunk
 export const getOffersListAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(getOffersListPending());
@@ -269,7 +319,6 @@ export const getOffersDetailsAsync = (params, handleResponse = false) => {
   };
 };
 
-// Get Matching Freelancers Async Thunk
 export const getMatchingFreelancersAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(getMatchingFreelancersPending());
@@ -290,7 +339,6 @@ export const getMatchingFreelancersAsync = (params, handleResponse = false) => {
   };
 };
 
-// update Matching Freelancers Async Thunk
 export const updateMatchingFreelancersAsync = (
   params,
   handleResponse = false
@@ -314,7 +362,6 @@ export const updateMatchingFreelancersAsync = (
   };
 };
 
-// Update Offer Async Thunk
 export const updateOfferAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(updateOfferPending());

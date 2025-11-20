@@ -441,11 +441,22 @@ export const {
   freelancerRatingPending,
   freelancerRatingFulfilled,
   freelancerRatingRejected,
+
+  applyToOfferPending,
+  applyToOfferFulfilled,
+  applyToOfferRejected,
+
+  listOfferApplicationsPending,
+  listOfferApplicationsFulfilled,
+  listOfferApplicationsRejected,
 } = gestionOffersSlice.actions;
 
 // Selectors
 export const selectCreateOffer = (state) => state.gestionOffers.createOffer;
 export const selectDetailsOffer = (state) => state.gestionOffers.detailsOffer;
+export const selectApplyToOffer = (state) => state.gestionOffers.applyToOffer;
+export const selectListApplicantOffer = (state) =>
+  state.gestionOffers.listOfferApplications;
 export const selectDeleteOffer = (state) => state.gestionOffers.deleteOffer;
 export const selectGetOffersList = (state) => state.gestionOffers.getOffersList;
 export const selectUpdateContractStatus = (state) =>
