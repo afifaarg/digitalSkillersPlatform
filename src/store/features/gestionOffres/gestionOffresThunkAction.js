@@ -14,6 +14,8 @@ import {
   rateFreelancerService,
   applyToOfferService,
   getListOfferApplicationsService,
+  acceptJobApplicationService,
+  refuseJobApplicationService
 } from "../../services/gestionOffresServices";
 
 import {
@@ -70,8 +72,52 @@ import {
   listOfferApplicationsPending,
   listOfferApplicationsFulfilled,
   listOfferApplicationsRejected,
+
+  acceptJobApplicationPending,
+  acceptJobApplicationFulfilled,
+  acceptJobApplicationRejected,
+
+  refuseJobApplicationPending,
+  refuseJobApplicationFulfilled,
+  refuseJobApplicationRejected
 } from "./gestionOffresSlice";
 
+export const acceptJobApplicationAsync = (applicationId, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(acceptJobApplicationPending());
+    try {
+      const response = await acceptJobApplicationService(applicationId);
+      const data = await response.data;
+      dispatch(acceptJobApplicationFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(acceptJobApplicationRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+export const refuseJobApplicationAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(refuseJobApplicationPending());
+    try {
+      const response = await refuseJobApplicationService(params);
+      const data = await response.data;
+      dispatch(refuseJobApplicationFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      dispatch(refuseJobApplicationRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
 export const applyToOfferAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(applyToOfferPending());
@@ -253,7 +299,8 @@ export const createOfferAsync = (params, handleResponse = false) => {
       console.log("error", error);
       dispatch(createOfferRejected(error));
       if (handleResponse) {
-        handleResponse(true);
+        const dataError = error?.response?.data?.detail
+        handleResponse(true, dataError);
       }
     }
   };

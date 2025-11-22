@@ -211,7 +211,7 @@ const App = () => {
               element={
                 <PrivateRoute
                   role="freelancer"
-                  element={<FreelancerDashboard />}
+                  element={<FreelancerProfile />}
                 />
               }
             />

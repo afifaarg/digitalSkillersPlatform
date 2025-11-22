@@ -34,7 +34,7 @@ import ResultModal from "../../../components/ResultModal";
 
 const { TextArea } = Input;
 
-const DetailsContractSide = ({ contract }) => {
+const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [submitWorkVisible, setSubmitWorkVisible] = useState(false);
@@ -142,7 +142,7 @@ const DetailsContractSide = ({ contract }) => {
   const isFreelancer = userRole.toLowerCase() === "freelancer";
 
   const canSubmitWork =
-    isFreelancer && ["active", "inprogress"].includes(contract.status);
+    isFreelancer && ["inprogress"].includes(contract.status);
   const canAcceptWork = isEmployer && contract.status === "completed";
   const canSubmitPayment = isEmployer && contract.status === "completed";
   const canCancel =
@@ -160,7 +160,17 @@ const DetailsContractSide = ({ contract }) => {
     dispatch(rateFreelancerAsync(ratingData, handleResponse));
   };
   const [ratingForm] = Form.useForm();
+  const formatDateTime = (dateString) => {
+    const date = new Date(dateString);
 
+    return date.toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
   return (
     <Card
       title="Contract Actions"
@@ -179,7 +189,17 @@ const DetailsContractSide = ({ contract }) => {
       </Descriptions>
 
       <Divider />
-      {contract.status === "terminated" ? (
+      {contract.status === "active" && isFreelancer && (
+        <Button
+          type="primary"
+          icon={<FileDoneOutlined />}
+          block
+          onClick={handleCreateInvoice}
+        >
+          Create Invoice
+        </Button>
+      )}
+      {contract.status === "terminated" && isEmployer ? (
         <Button
           type="primary"
           icon={<StarFilled />}
@@ -189,6 +209,22 @@ const DetailsContractSide = ({ contract }) => {
           {" "}
           Rate the freelancer
         </Button>
+      ) : contract.status === "cancelled" ? (
+        <Alert
+          type="error"
+          showIcon
+          message={
+            <div>
+              <div>
+                Contract Cancelled at {formatDateTime(contract.cancelled_at)}
+              </div>
+              <div style={{ marginTop: "4px" }}>
+                <strong>Reason of Cancellation:</strong>{" "}
+                {contract.termination_reason}
+              </div>
+            </div>
+          }
+        />
       ) : (
         <Space direction="vertical" style={{ width: "100%" }} size="middle">
           {/* Submit Work Button (Freelancer) */}
@@ -202,11 +238,14 @@ const DetailsContractSide = ({ contract }) => {
               Submit Work
             </Button>
           ) : (
-            <Alert
-              message="Waiting for work submission from freelancer."
-              type="info"
-              showIcon
-            />
+            contract.status === "inprogress" &&
+            isEmployer && (
+              <Alert
+                message="Waiting for work submission from freelancer."
+                type="info"
+                showIcon
+              />
+            )
           )}
 
           {/* Accept Work Button (Employer) */}
@@ -222,11 +261,14 @@ const DetailsContractSide = ({ contract }) => {
               </Button>
             </>
           ) : (
-            <Alert
-              message="Waiting for employer to accept the submitted work."
-              type="info"
-              showIcon
-            />
+            contract.status === "completed" &&
+            isFreelancer(
+              <Alert
+                message="Waiting for employer to accept the submitted work."
+                type="info"
+                showIcon
+              />
+            )
           )}
 
           {/* Cancel Contract Button (Both) */}

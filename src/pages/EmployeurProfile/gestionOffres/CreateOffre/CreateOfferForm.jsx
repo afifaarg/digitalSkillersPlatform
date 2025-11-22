@@ -28,8 +28,14 @@ import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons";
-import { useDispatch } from "react-redux";
-import { createOfferAsync } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  createOfferAsync,
+  getOffersListAsync,
+} from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
+import ResultModal from "../../../../components/ResultModal";
+import { useNavigate } from "react-router-dom";
+import { selectCreateOffer } from "../../../../store/features/gestionOffres/gestionOffresSlice";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -39,10 +45,7 @@ const { Step } = Steps;
 const CreateOfferForm = () => {
   const [form] = Form.useForm();
   const [previewVisible, setPreviewVisible] = useState(false);
-  const [confirmLoading, setConfirmLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-
-  // State to store all form values
   const [formData, setFormData] = useState({
     // Step 1: Job Details
     title: "",
@@ -69,7 +72,6 @@ const CreateOfferForm = () => {
 
   const dispatch = useDispatch();
 
-  // Available languages options
   const languageOptions = [
     "English",
     "Spanish",
@@ -83,7 +85,6 @@ const CreateOfferForm = () => {
     "Italian",
   ];
 
-  // Job categories and fields data
   const jobData = {
     categories: [
       "Web Development",
@@ -292,11 +293,9 @@ const CreateOfferForm = () => {
     },
   };
 
-  // Initialize job data
   useEffect(() => {
     setJobCategories(jobData.categories);
 
-    // Set form values from stored state when component mounts or step changes
     form.setFieldsValue(formData);
   }, [form, formData]);
 
@@ -307,11 +306,10 @@ const CreateOfferForm = () => {
     setJobFields(fields);
     setSkillsOptions(skills);
 
-    // Update form data state
     setFormData((prev) => ({
       ...prev,
       job_category: category,
-      job_field: "", // Reset job field when category changes
+      job_field: "",
     }));
   };
 
@@ -322,7 +320,6 @@ const CreateOfferForm = () => {
     }));
   };
 
-  // Update form data when any field changes
   const handleFormChange = (changedFields, allFields) => {
     const changedValues = {};
     changedFields.forEach((field) => {
@@ -726,10 +723,7 @@ const CreateOfferForm = () => {
 
   const next = async () => {
     try {
-      // Validate current step fields
       const values = await form.validateFields();
-
-      // Update form data with current step values
       setFormData((prev) => ({
         ...prev,
         ...values,
@@ -746,71 +740,62 @@ const CreateOfferForm = () => {
     setCurrentStep(currentStep - 1);
   };
 
+  const { isError, loading } = useSelector(selectCreateOffer);
+
   const handleSubmit = async () => {
-    try {
-      setConfirmLoading(true);
+    const values = await form.validateFields();
+    const finalData = {
+      ...formData,
+      ...values,
+    };
 
-      // Validate all fields one more time
-      const values = await form.validateFields();
+    const payload = {
+      title: finalData.title,
+      description: finalData.description,
+      job_category: finalData.job_category,
+      job_field: finalData.job_field,
+      required_skills: finalData.skills,
+      required_languages: finalData.languages,
+      experience_level: finalData.experience_level,
+      budget_min: finalData.budget_min,
+      budget_max: finalData.budget_max,
+      hourly_rate: finalData.budget_type === "hourly",
+      project_type: finalData.project_type,
+      work_preference: finalData.work_preference,
+    };
 
-      // Combine form data with any last changes
-      const finalData = {
-        ...formData,
-        ...values,
-      };
+    dispatch(createOfferAsync(payload, handleResponse));
+  };
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
 
-      const payload = {
-        title: finalData.title,
-        description: finalData.description,
-        job_category: finalData.job_category,
-        job_field: finalData.job_field,
-        required_skills: finalData.skills,
-        required_languages: finalData.languages,
-        experience_level: finalData.experience_level,
-        budget_min: finalData.budget_min,
-        budget_max: finalData.budget_max,
-        hourly_rate: finalData.budget_type === "hourly",
-        project_type: finalData.project_type,
-        work_preference: finalData.work_preference,
-      };
-
-      dispatch(createOfferAsync(payload));
-
-      message.success({
-        content: "Job offer created successfully!",
-        icon: <CheckCircleOutlined className="text-green-500" />,
-      });
-      setPreviewVisible(false);
-
-      // Reset form after successful submission
-      setFormData({
-        title: "",
-        job_category: "",
-        job_field: "",
-        project_type: "",
-        experience_level: "",
-        budget_min: 0,
-        budget_max: 0,
-        budget_type: "fixed",
-        skills: [],
-        languages: [],
-        description: "",
-        work_preference: [],
-      });
-      setCurrentStep(0);
-      form.resetFields();
-    } catch (error) {
-      console.error("Submit failed:", error);
-      message.error("Failed to create job offer. Please check all fields.");
-    } finally {
-      setConfirmLoading(false);
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      console.log("the error is :", error);
+      showModal(
+        "error",
+        error || "Error occurred. Please check your information."
+      );
+    } else {
+      showModal("success", "Operation completed successfully!");
     }
+  };
+  const showModal = (type, message) => {
+    setModalType(type);
+    setModalMessage(message);
+    setModalVisible(true);
+  };
+
+  const navigate = useNavigate();
+  const closeModal = () => {
+    setModalVisible(false);
+    navigate("/employer/offers");
   };
 
   const showPreview = async () => {
     try {
       const values = await form.validateFields();
-      // Combine with stored form data for preview
       const previewData = {
         ...formData,
         ...values,
@@ -935,7 +920,7 @@ const CreateOfferForm = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="w-full mx-auto px-4 py-8">
       <div className="text-center mb-8">
         <Title level={2} className="!text-gray-800 !mb-2">
           Create New Job Offer
@@ -1010,7 +995,7 @@ const CreateOfferForm = () => {
                   >
                     <Button
                       type="primary"
-                      loading={confirmLoading}
+                      loading={loading}
                       icon={<RocketOutlined />}
                       size="large"
                       className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600"
@@ -1049,7 +1034,7 @@ const CreateOfferForm = () => {
           >
             <Button
               type="primary"
-              loading={confirmLoading}
+              loading={loading}
               size="large"
               className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600"
             >
@@ -1060,6 +1045,15 @@ const CreateOfferForm = () => {
       >
         {renderPreview()}
       </Modal>
+      {modalVisible && (
+        <ResultModal
+          modalVisible={modalVisible}
+          modalMessage={modalMessage}
+          closeModal={closeModal}
+          setModalVisible={setModalVisible}
+          modalType={modalType}
+        />
+      )}
       <style jsx>{`
         .custom-steps .ant-steps-item-process .ant-steps-item-icon {
           background: #10b981;

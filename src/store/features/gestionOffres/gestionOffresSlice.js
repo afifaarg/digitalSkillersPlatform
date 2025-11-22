@@ -89,12 +89,53 @@ const initialState = {
     isError: false,
     loading: false,
   },
+  acceptJobApplication:{
+    data:null,
+    isError:false,
+    loading:false
+  },
+  refuseJobApplication:{
+    data:null,
+    isError:false,
+    loading:false
+  },
 };
 
 export const gestionOffersSlice = createSlice({
   name: "gestionOffers",
   initialState,
   reducers: {
+    // accept job application
+    acceptJobApplicationPending: (state) => {
+      state.acceptJobApplication.loading = true;
+      state.acceptJobApplication.isError = false;
+    },
+    acceptJobApplicationFulfilled: (state, action) => {
+      state.acceptJobApplication.data = action.payload;
+      state.acceptJobApplication.loading = false;
+      state.acceptJobApplication.isError = false;
+    },
+    acceptJobApplicationRejected: (state, action) => {
+      state.acceptJobApplication.data = null;
+      state.acceptJobApplication.loading = false;
+      state.acceptJobApplication.isError = true;
+    },
+
+    // refuseJobApplication
+    refuseJobApplicationPending: (state) => {
+      state.refuseJobApplication.loading = true;
+      state.refuseJobApplication.isError = false;
+    },
+    refuseJobApplicationFulfilled: (state, action) => {
+      state.refuseJobApplication.data = action.payload;
+      state.refuseJobApplication.loading = false;
+      state.refuseJobApplication.isError = false;
+    },
+    refuseJobApplicationRejected: (state, action) => {
+      state.refuseJobApplication.data = null;
+      state.refuseJobApplication.loading = false;
+      state.refuseJobApplication.isError = true;
+    },
     // Create Offer
     createOfferPending: (state) => {
       state.createOffer.loading = true;
@@ -449,9 +490,19 @@ export const {
   listOfferApplicationsPending,
   listOfferApplicationsFulfilled,
   listOfferApplicationsRejected,
+
+  acceptJobApplicationPending,
+  acceptJobApplicationFulfilled,
+  acceptJobApplicationRejected,
+
+  refuseJobApplicationPending,
+  refuseJobApplicationFulfilled,
+  refuseJobApplicationRejected
 } = gestionOffersSlice.actions;
 
 // Selectors
+export const selectAcceptJobApplication = (state) => state.gestionOffers.acceptJobApplication;
+export const selectRefuseJobApplication = (state) => state.gestionOffers.refuseJobApplication;
 export const selectCreateOffer = (state) => state.gestionOffers.createOffer;
 export const selectDetailsOffer = (state) => state.gestionOffers.detailsOffer;
 export const selectApplyToOffer = (state) => state.gestionOffers.applyToOffer;

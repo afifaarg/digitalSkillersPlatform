@@ -47,13 +47,14 @@ import {
 } from "../../../../store/features/gestionOffres/gestionOffresThunkAction";
 import { selectDetailsOffer } from "../../../../store/features/gestionOffres/gestionOffresSlice";
 import ResultModal from "../../../../components/ResultModal";
+import ListeOfferApplicants from "./offerApplicants/ListeOfferApplicants";
 
 const { TabPane } = Tabs;
 const { Text, Title } = Typography;
 
 const statusConfig = {
   draft: {
-    color: "gray",
+    color: "blue",
     icon: <ClockCircleOutlined />,
     text: "Draft",
   },
@@ -213,14 +214,15 @@ const DetailsOffre = () => {
     projectTypeConfig[offer.project_type] || projectTypeConfig["short-term"];
 
   return (
-    <div className="offer-details w-full mx-auto px-4 py-6 max-w-6xl">
+    <div className="offer-details w-full ">
       {/* Header Section */}
       <div className="mb-6">
         <Button
           icon={<ArrowLeftOutlined />}
-          onClick={() => navigate("/offers")}
+          onClick={() => navigate("/employer/offers")}
           className="mb-4"
-          type="text">
+          type="text"
+        >
           Back to Offers
         </Button>
 
@@ -230,7 +232,8 @@ const DetailsOffre = () => {
               <Tag color={currentStatus.color} icon={currentStatus.icon}>
                 <Text
                   className="font-medium capitalize"
-                  style={{ color: currentStatus.color }}>
+                  style={{ color: currentStatus.color }}
+                >
                   {currentStatus.text}
                 </Text>
               </Tag>
@@ -270,7 +273,8 @@ const DetailsOffre = () => {
                 offer.postulable
                   ? "Make Offer non-Applicable!"
                   : "Make Offer Applicable"
-              }>
+              }
+            >
               <Popconfirm
                 title={
                   offer.postulable
@@ -282,12 +286,14 @@ const DetailsOffre = () => {
                 }?`}
                 onConfirm={() => handleMakeItPostulable(!offer.postulable)}
                 okText="Yes"
-                cancelText="No">
+                cancelText="No"
+              >
                 <Button
                   icon={<CheckCircleOutlined />}
                   size="large"
                   type="primary"
-                  className="bg-green-600 hover:bg-green-700 border-green-600">
+                  className="bg-green-600 hover:bg-green-700 border-green-600"
+                >
                   {offer.postulable
                     ? "Make Offer non-Applicable!"
                     : "Make Offer Applicable"}
@@ -299,92 +305,39 @@ const DetailsOffre = () => {
                 offer.status !== "draft"
                   ? "Only draft offers can be edited"
                   : ""
-              }>
+              }
+            >
               <Button
                 icon={<EditOutlined />}
                 onClick={() => setEditModalVisible(true)}
                 disabled={offer.status !== "draft"}
-                size="large">
+                size="large"
+              >
                 Edit Offer
               </Button>
             </Tooltip>
-            <Tooltip
-              title={
-                offer.status !== "draft"
-                  ? "Only draft offers can be edited"
-                  : ""
-              }>
-              <Button
-                icon={<EditOutlined />}
-                onClick={() => setEditModalVisible(true)}
-                disabled={offer.status !== "draft"}
-                size="large">
-                Edit Offer
-              </Button>
-            </Tooltip>
+
             <Tooltip
               title={
                 offer.status == "draft"
                   ? "Activate the offer to find candidates"
                   : ""
-              }>
+              }
+            >
               <Button
                 type="primary"
                 icon={<TeamOutlined />}
                 loading={profilesLoading}
                 onClick={handleMatchProfiles}
                 disabled={offer.status !== "published"}
-                size="large">
+                size="large"
+              >
                 Find Candidates
               </Button>
             </Tooltip>
           </Space>
         </div>
       </div>
-
-      {/* Key Metrics */}
-      <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} sm={8}>
-          <Card className="text-center h-full">
-            <Statistic
-              title="Budget Range"
-              value={offer.budget_min}
-              suffix={`- $${offer.budget_max}`}
-              prefix={<DollarOutlined />}
-              valueStyle={{ color: "#3f8600" }}
-            />
-            <Text type="secondary" className="text-sm">
-              {offer.hourly_rate ? "Hourly Rate" : "Fixed Price"}
-            </Text>
-          </Card>
-        </Col>
-        <Col xs={24} sm={8}>
-          <Card className="text-center h-full">
-            <Statistic
-              title="Experience Level"
-              value={experienceLevel.label}
-              valueStyle={{
-                color:
-                  experienceLevel.color === "green"
-                    ? "#3f8600"
-                    : experienceLevel.color === "orange"
-                    ? "#fa8c16"
-                    : "#cf1322",
-                fontSize: "18px",
-              }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={8}>
-          <Card className="text-center h-full">
-            <Statistic
-              title="Project Type"
-              value={projectType.label}
-              valueStyle={{ fontSize: "18px" }}
-            />
-          </Card>
-        </Col>
-      </Row>
 
       <Tabs defaultActiveKey="1" className="custom-tabs" size="large">
         {/* Overview Tab */}
@@ -450,7 +403,8 @@ const DetailsOffre = () => {
                 <Tag
                   key={skill}
                   color="blue"
-                  className="py-2 px-4 text-sm font-medium rounded-full">
+                  className="py-2 px-4 text-sm font-medium rounded-full"
+                >
                   {skill}
                 </Tag>
               ))}
@@ -458,20 +412,21 @@ const DetailsOffre = () => {
           </Card>
 
           {/* Languages Section */}
-          {offer.required_languages && offer.required_languages.length > 0 && (
+          {/* {offer.required_languages && offer.required_languages.length > 0 && (
             <Card title="Required Languages" className="mt-6">
               <div className="flex flex-wrap gap-3">
                 {offer.required_languages.map((language) => (
                   <Tag
                     key={language}
                     color="green"
-                    className="py-2 px-4 text-sm font-medium rounded-full">
+                    className="py-2 px-4 text-sm font-medium rounded-full"
+                  >
                     <GlobalOutlined /> {language}
                   </Tag>
                 ))}
               </div>
             </Card>
-          )}
+          )} */}
 
           {/* Attachments Section */}
           {offer.attachments?.length > 0 && (
@@ -495,7 +450,8 @@ const DetailsOffre = () => {
                       icon={<DownloadOutlined />}
                       onClick={() => downloadAttachment(file)}
                       type="text"
-                      className="text-blue-500">
+                      className="text-blue-500"
+                    >
                       Download
                     </Button>
                   </List.Item>
@@ -515,7 +471,8 @@ const DetailsOffre = () => {
             </span>
           }
           key="2"
-          disabled={offer.status === "draft"}>
+          disabled={offer.status === "draft"}
+        >
           <ListeProfileMatched matchingProfiles={matchingProfiles} />
         </TabPane>
 
@@ -528,8 +485,9 @@ const DetailsOffre = () => {
               </span>
             }
             key="3"
-            disabled={offer.status === "draft"}>
-            <ListeProfileMatched matchingProfiles={matchingProfiles} />
+            disabled={offer.status === "draft"}
+          >
+            <ListeOfferApplicants matchingProfiles={matchingProfiles} />
           </TabPane>
         )}
       </Tabs>

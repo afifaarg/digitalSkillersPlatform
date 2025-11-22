@@ -24,12 +24,23 @@ export const updateContractStatusService = (contractId, params) => {
     params
   );
 };
+export const acceptJobApplicationService = (applicationId) => {
+  return axiosInstance.post(
+    `/offer-applicants/${applicationId}/accept_application/`
+  );
+};
+export const refuseJobApplicationService = (applicationId, params) => {
+  return axiosInstance.post(
+    `/offer-applicants/${applicationId}/accept_application/`,{params}
+    
+  );
+};
 export const updateInvoiceFreelancerService = (invoiceId, params) => {
   return axiosInstance.put(`/invoices/${invoiceId}/`, params);
 };
 
 export const deleteOfferService = (params) => {
-  return axiosInstance.delete(`${offersUrl}${params.id}/`);
+  return axiosInstance.delete(`${offersUrl}${params}/`);
 };
 
 export const getOffersListService = (params) => {

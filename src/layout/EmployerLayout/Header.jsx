@@ -9,12 +9,32 @@ import {
   MenuUnfoldOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { logoutAsync } from "../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import useToken from "../../customHooks/useToken";
 
 const { Header } = Layout;
 
 const AppHeader = ({ collapsed, toggleCollapse }) => {
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
+  const { isAuthenticated, getUserRole, refreshToken, accessToken, authData } =
+    useToken();
+  const handleLogout = () => {
+    dispatch(logoutAsync(refreshToken, handleResponse));
+  };
+  const handleResponse = (isError, error) => {
+    if (isError) {
+      console.error("Logout error:", error);
+      alert("Failed to logout. Please try again.");
+    } else {
+      localStorage.removeItem("user_id");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("role");
+      navigate("/login");
+    }
+  };
   const items = [
     {
       key: "employer/profile",
@@ -35,7 +55,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
       key: "logout",
       label: "Logout",
       icon: <LogoutOutlined />,
-      onClick: () => navigate("/login"),
+      onClick: () => handleLogout(),
     },
   ];
 

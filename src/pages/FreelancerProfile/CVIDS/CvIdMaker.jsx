@@ -36,6 +36,7 @@ import {
   getListCvAsync,
   updateCvAsync,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
+import { selectListeCv } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -48,8 +49,8 @@ const CvIdMaker = () => {
   const [skillInput, setSkillInput] = useState("");
   const [form] = Form.useForm();
   const [isEditing, setIsEditing] = useState(false);
-  const { data: cvs, isError, loading } = useSelector(selectListeCv);
-
+  const { data: cvs, isError, loading: cvLoading } = useSelector(selectListeCv);
+  const currentCv = cvs && cvs.length > 0 ? cvs[0] : {};
   const [data, setData] = useState({
     name: "",
     title: "",
@@ -428,7 +429,7 @@ const CvIdMaker = () => {
     },
   };
 
-  if (loading) {
+  if (cvLoading) {
     return (
       <Layout
         style={{
@@ -437,7 +438,8 @@ const CvIdMaker = () => {
           justifyContent: "center",
           alignItems: "center",
           background: "linear-gradient(135deg, #f0f4ff 0%, #e6f7ff 100%)",
-        }}>
+        }}
+      >
         <Spin size="large" />
       </Layout>
     );
@@ -448,7 +450,8 @@ const CvIdMaker = () => {
       style={{
         minHeight: "100vh",
         background: "linear-gradient(135deg, #f0f4ff 0%, #e6f7ff 100%)",
-      }}>
+      }}
+    >
       <Layout.Content style={{ padding: "24px" }}>
         <div style={{ maxWidth: 1400, margin: "0 auto" }}>
           {/* Header */}
@@ -460,11 +463,13 @@ const CvIdMaker = () => {
                 alignItems: "flex-start",
                 flexWrap: "wrap",
                 gap: 16,
-              }}>
+              }}
+            >
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                 <Button
                   icon={<ArrowLeftOutlined />}
-                  onClick={() => navigate(-1)}>
+                  onClick={() => navigate(-1)}
+                >
                   Back
                 </Button>
                 <div>
@@ -490,7 +495,8 @@ const CvIdMaker = () => {
                   type="primary"
                   icon={<DownloadOutlined />}
                   onClick={downloadPDF}
-                  loading={cvLoading}>
+                  loading={cvLoading}
+                >
                   Download PDF
                 </Button>
               </Space>
@@ -506,7 +512,8 @@ const CvIdMaker = () => {
                 onValuesChange={(changedValues, allValues) => {
                   setData((prev) => ({ ...prev, ...changedValues }));
                 }}
-                initialValues={data}>
+                initialValues={data}
+              >
                 {/* Personal Information */}
                 <Card title="Personal Information" style={{ marginBottom: 24 }}>
                   <Row gutter={16}>
@@ -533,7 +540,8 @@ const CvIdMaker = () => {
                     <Col span={24}>
                       <Form.Item
                         label="Location (city, country)"
-                        name="location">
+                        name="location"
+                      >
                         <Input placeholder="Algiers, Algeria" />
                       </Form.Item>
                     </Col>
@@ -545,7 +553,8 @@ const CvIdMaker = () => {
                     <Col span={24}>
                       <Form.Item
                         label="Professional summary (2-4 lines)"
-                        name="summary">
+                        name="summary"
+                      >
                         <TextArea
                           rows={4}
                           placeholder="Short summary for ATS and recruiters."
@@ -566,7 +575,8 @@ const CvIdMaker = () => {
                               icon={<DeleteOutlined />}
                               onClick={() =>
                                 setData((prev) => ({ ...prev, photo: null }))
-                              }>
+                              }
+                            >
                               Remove
                             </Button>
                           )}
@@ -604,7 +614,8 @@ const CvIdMaker = () => {
                             onClick={() => removeExperience(index)}
                           />
                         </Space>
-                      }>
+                      }
+                    >
                       <Row gutter={16}>
                         <Col span={24}>
                           <Form.Item label="Role/Title">
@@ -694,7 +705,8 @@ const CvIdMaker = () => {
                     type="dashed"
                     block
                     icon={<PlusOutlined />}
-                    onClick={() => addExperience(data.experience.length)}>
+                    onClick={() => addExperience(data.experience.length)}
+                  >
                     Add Experience
                   </Button>
                 </Card>
@@ -722,7 +734,8 @@ const CvIdMaker = () => {
                             onClick={() => removeEducation(index)}
                           />
                         </Space>
-                      }>
+                      }
+                    >
                       <Row gutter={16}>
                         <Col span={24}>
                           <Form.Item label="Degree">
@@ -799,7 +812,8 @@ const CvIdMaker = () => {
                     type="dashed"
                     block
                     icon={<PlusOutlined />}
-                    onClick={() => addEducation(data.education.length)}>
+                    onClick={() => addEducation(data.education.length)}
+                  >
                     Add Education
                   </Button>
                 </Card>
@@ -810,7 +824,8 @@ const CvIdMaker = () => {
                     <Col span={24}>
                       <Form.Item label="Skills">
                         <Space.Compact
-                          style={{ width: "100%", marginBottom: 16 }}>
+                          style={{ width: "100%", marginBottom: 16 }}
+                        >
                           <Input
                             value={skillInput}
                             onChange={(e) => setSkillInput(e.target.value)}
@@ -827,7 +842,8 @@ const CvIdMaker = () => {
                               key={index}
                               closable
                               onClose={() => removeSkill(index)}
-                              style={{ marginBottom: 8 }}>
+                              style={{ marginBottom: 8 }}
+                            >
                               {skill}
                             </Tag>
                           ))}
@@ -837,7 +853,8 @@ const CvIdMaker = () => {
                     <Col span={24}>
                       <Form.Item
                         label="Languages (comma separated)"
-                        name="languages">
+                        name="languages"
+                      >
                         <Input placeholder="Arabic, English, French" />
                       </Form.Item>
                     </Col>
@@ -865,7 +882,8 @@ const CvIdMaker = () => {
                   padding: 32,
                   borderRadius: 12,
                   boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                }}>
+                }}
+              >
                 {/* Header Section */}
                 <div
                   style={{
@@ -873,11 +891,13 @@ const CvIdMaker = () => {
                     justifyContent: "space-between",
                     alignItems: "flex-start",
                     marginBottom: 24,
-                  }}>
+                  }}
+                >
                   <div style={{ flex: 1 }}>
                     <Title
                       level={1}
-                      style={{ margin: "0 0 8px 0", color: "#1f2937" }}>
+                      style={{ margin: "0 0 8px 0", color: "#1f2937" }}
+                    >
                       {data.name || "Your Name"}
                     </Title>
                     <Text
@@ -887,7 +907,8 @@ const CvIdMaker = () => {
                         fontWeight: 500,
                         display: "block",
                         marginBottom: 16,
-                      }}>
+                      }}
+                    >
                       {data.title || "Professional Title"}
                     </Text>
                     <Space size={[16, 8]} wrap>
@@ -924,7 +945,8 @@ const CvIdMaker = () => {
                       backgroundColor: "#e2e8f0",
                       border: "4px solid white",
                       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                    }}>
+                    }}
+                  >
                     {!data.photo && "Photo"}
                   </Avatar>
                 </div>
@@ -933,7 +955,8 @@ const CvIdMaker = () => {
                 <div style={{ marginBottom: 24 }}>
                   <Divider
                     orientation="left"
-                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                  >
                     <Text strong style={{ fontSize: 16 }}>
                       Professional Summary
                     </Text>
@@ -948,7 +971,8 @@ const CvIdMaker = () => {
                 <div style={{ marginBottom: 24 }}>
                   <Divider
                     orientation="left"
-                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                  >
                     <Text strong style={{ fontSize: 16 }}>
                       Work Experience
                     </Text>
@@ -960,18 +984,21 @@ const CvIdMaker = () => {
                         borderLeft: "3px solid #3b82f6",
                         paddingLeft: 16,
                         marginBottom: 20,
-                      }}>
+                      }}
+                    >
                       <div
                         style={{
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "flex-start",
                           marginBottom: 8,
-                        }}>
+                        }}
+                      >
                         <div>
                           <Text
                             strong
-                            style={{ fontSize: 16, display: "block" }}>
+                            style={{ fontSize: 16, display: "block" }}
+                          >
                             {exp.role || "Job Title"}
                           </Text>
                           <Text style={{ color: "#3b82f6", fontWeight: 500 }}>
@@ -984,7 +1011,8 @@ const CvIdMaker = () => {
                             padding: "4px 8px",
                             borderRadius: 4,
                             color: "#6b7280",
-                          }}>
+                          }}
+                        >
                           {exp.start_date && exp.end_date
                             ? `${exp.start_date} - ${exp.end_date}`
                             : "Dates"}
@@ -996,7 +1024,8 @@ const CvIdMaker = () => {
                           whiteSpace: "pre-line",
                           fontSize: 14,
                           lineHeight: 1.6,
-                        }}>
+                        }}
+                      >
                         {exp.description ||
                           "Description of responsibilities and achievements..."}
                       </Text>
@@ -1008,7 +1037,8 @@ const CvIdMaker = () => {
                 <div style={{ marginBottom: 24 }}>
                   <Divider
                     orientation="left"
-                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                    style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                  >
                     <Text strong style={{ fontSize: 16 }}>
                       Education
                     </Text>
@@ -1020,7 +1050,8 @@ const CvIdMaker = () => {
                         borderLeft: "3px solid #3b82f6",
                         paddingLeft: 16,
                         marginBottom: 16,
-                      }}>
+                      }}
+                    >
                       <Text strong style={{ display: "block" }}>
                         {edu.degree || "Degree"}
                       </Text>
@@ -1032,7 +1063,8 @@ const CvIdMaker = () => {
                           display: "block",
                           fontSize: 14,
                           color: "#6b7280",
-                        }}>
+                        }}
+                      >
                         {edu.start_year && edu.end_year
                           ? `${edu.start_year} - ${edu.end_year}`
                           : "Graduation Date"}
@@ -1046,7 +1078,8 @@ const CvIdMaker = () => {
                   <Col span={12}>
                     <Divider
                       orientation="left"
-                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                    >
                       <Text strong style={{ fontSize: 16 }}>
                         Skills
                       </Text>
@@ -1061,7 +1094,8 @@ const CvIdMaker = () => {
                             border: "none",
                             borderRadius: 16,
                             marginBottom: 8,
-                          }}>
+                          }}
+                        >
                           {skill}
                         </Tag>
                       ))}
@@ -1070,7 +1104,8 @@ const CvIdMaker = () => {
                   <Col span={12}>
                     <Divider
                       orientation="left"
-                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                    >
                       <Text strong style={{ fontSize: 16 }}>
                         Languages
                       </Text>
@@ -1086,7 +1121,8 @@ const CvIdMaker = () => {
                   <div style={{ marginBottom: 24 }}>
                     <Divider
                       orientation="left"
-                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}>
+                      style={{ borderColor: "#3b82f6", borderWidth: 2 }}
+                    >
                       <Text strong style={{ fontSize: 16 }}>
                         Certifications & Awards
                       </Text>
@@ -1104,7 +1140,8 @@ const CvIdMaker = () => {
                     display: "block",
                     fontSize: 12,
                     color: "#6b7280",
-                  }}>
+                  }}
+                >
                   Generated with SkillId - DigitalSkillers
                 </Text>
               </div>

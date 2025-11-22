@@ -56,13 +56,11 @@ import {
   selectMesContracts,
   selectOffresPostulables,
 } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
-import {
-  mesContractsAsync,
-  offresPostulablesAsync,
-} from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
+import { offresPostulablesAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import useToken from "../../../customHooks/useToken";
 import ResultModal from "../../../components/ResultModal";
 import { applyToOfferAsync } from "../../../store/features/gestionOffres/gestionOffresThunkAction";
+import { formatDateOnly } from "../../../global/Utils/helperFunctions";
 
 const { Search, TextArea } = Input;
 const { Option } = Select;
@@ -121,12 +119,13 @@ const OffresPostulables = () => {
     const config = statusConfig[status] || statusConfig.pending;
 
     return (
-      <Badge
+      <Tag
+        icon={config.icon}
         color={config.color}
-        text={config.text}
-        className="flex items-center gap-1">
-        {config.icon}
-      </Badge>
+        className="flex items-center gap-1"
+      >
+        {config.text}
+      </Tag>
     );
   };
 
@@ -171,7 +170,17 @@ const OffresPostulables = () => {
       ]}
     />
   );
+  const formatDateTime = (dateString) => {
+    const date = new Date(dateString);
 
+    return date.toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
   const columns = [
     {
       title: "Project",
@@ -213,7 +222,8 @@ const OffresPostulables = () => {
               : level === "mid-level"
               ? "orange"
               : "red"
-          }>
+          }
+        >
           {level?.replace("-", " ").toUpperCase()}
         </Tag>
       ),
@@ -227,24 +237,11 @@ const OffresPostulables = () => {
       responsive: ["md"],
     },
     {
-      title: "Skills",
-      dataIndex: "required_skills",
-      key: "skills",
-      render: (skills) => (
-        <div className="max-w-[150px]">
-          {skills?.slice(0, 2).map((skill, index) => (
-            <Tag key={index} color="blue" className="mb-1">
-              {skill}
-            </Tag>
-          ))}
-          {skills?.length > 2 && (
-            <Tooltip title={skills.slice(2).join(", ")}>
-              <Tag>+{skills.length - 2} more</Tag>
-            </Tooltip>
-          )}
-        </div>
-      ),
-      responsive: ["lg"],
+      title: "Date",
+      dataIndex: "created_at",
+      render: (_, record) => {
+        return formatDateTime(record.created_at); // Add return here
+      },
     },
     {
       title: "Actions",
@@ -256,7 +253,8 @@ const OffresPostulables = () => {
             size="small"
             icon={<EyeOutlined />}
             onClick={() => handleViewDetails(record)}
-            className="bg-blue-600 hover:bg-blue-700 border-blue-600">
+            className="bg-blue-600 hover:bg-blue-700 border-blue-600"
+          >
             View
           </Button>
           <Button
@@ -264,7 +262,8 @@ const OffresPostulables = () => {
             size="small"
             icon={<SendOutlined />}
             onClick={() => handleApply(record)}
-            className="bg-green-600 hover:bg-green-700 text-white border-green-600">
+            className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+          >
             Apply
           </Button>
         </Space>
@@ -305,7 +304,7 @@ const OffresPostulables = () => {
     if (!selectedOffer) return null;
 
     return (
-      <div className="max-h-[70vh] overflow-y-auto">
+      <div className="">
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg mb-6">
           <div className="flex justify-between items-start">
@@ -323,7 +322,8 @@ const OffresPostulables = () => {
                       ? "green"
                       : "orange"
                   }
-                  icon={<StarOutlined />}>
+                  icon={<StarOutlined />}
+                >
                   {selectedOffer.experience_level
                     ?.replace("-", " ")
                     .toUpperCase()}
@@ -342,7 +342,8 @@ const OffresPostulables = () => {
                 setIsModalVisible(false);
                 handleApply(selectedOffer);
               }}
-              className="bg-green-600 hover:bg-green-700 border-green-600">
+              className="bg-green-600 hover:bg-green-700 border-green-600"
+            >
               Apply Now
             </Button>
           </div>
@@ -486,7 +487,7 @@ const OffresPostulables = () => {
 
   const closeModal = () => {
     setModalVisible(false);
-    dispatch(getListInvoiceAsync(id));
+    dispatch(offresPostulablesAsync());
   };
 
   const handleCloseApplyModal = () => {
@@ -496,7 +497,7 @@ const OffresPostulables = () => {
 
   return (
     <>
-      <div className="p-6 bg-gray-50 min-h-screen">
+      <div className="p-6  min-h-screen">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-800">Available Offers</h2>
           <p className="text-gray-600">
@@ -530,8 +531,8 @@ const OffresPostulables = () => {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               style={{ width: 300 }}
-              className="rounded-lg"
-              prefix={<SearchOutlined className="text-gray-400" />}
+              className="rounded-lg mb-4"
+              prefix={<SearchOutlined className="text-gray-400 " />}
             />
 
             <Space wrap>
@@ -548,12 +549,7 @@ const OffresPostulables = () => {
               )}
             </Space>
           </div>
-        </Card>
 
-        {/* Offers Table */}
-        <Card
-          className="border-0 shadow-sm rounded-xl overflow-hidden"
-          bodyStyle={{ padding: 0 }}>
           <Table
             columns={columns}
             dataSource={filteredOffers.map((offer) => ({
@@ -580,7 +576,8 @@ const OffresPostulables = () => {
           onCancel={handleCloseModal}
           footer={null}
           width={900}
-          centered>
+          centered
+        >
           {renderOfferDetails()}
         </Modal>
 
@@ -597,12 +594,14 @@ const OffresPostulables = () => {
             onCancel={handleCloseApplyModal}
             footer={null}
             width={600}
-            centered>
+            centered
+          >
             <Form
               form={applyForm}
               layout="vertical"
               onFinish={handleApplySubmit}
-              className="mt-4">
+              className="mt-4"
+            >
               {/* CV Upload */}
               <Form.Item
                 label="CV/Resume"
@@ -612,7 +611,8 @@ const OffresPostulables = () => {
                     required: true,
                     message: "Please upload your CV/Resume",
                   },
-                ]}>
+                ]}
+              >
                 <Upload.Dragger
                   name="cv_file"
                   maxCount={1}
@@ -621,7 +621,8 @@ const OffresPostulables = () => {
                   fileList={applyForm.getFieldValue("cv_file") || []}
                   onChange={({ fileList }) => {
                     applyForm.setFieldsValue({ cv_file: fileList });
-                  }}>
+                  }}
+                >
                   <p className="ant-upload-drag-icon">
                     <FileTextOutlined />
                   </p>
@@ -651,7 +652,8 @@ const OffresPostulables = () => {
                     max: 2000,
                     message: "Cover letter should not exceed 2000 characters",
                   },
-                ]}>
+                ]}
+              >
                 <TextArea
                   rows={6}
                   placeholder="Describe why you're the best fit for this project, your relevant experience, and how you plan to approach the work..."

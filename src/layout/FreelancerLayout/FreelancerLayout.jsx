@@ -1,6 +1,6 @@
 // components/Layout/MainLayout.jsx
 import { useState } from "react";
-import { Layout } from "antd";
+import { Card, Layout } from "antd";
 import AppHeader from "./Header";
 import AppSidebar from "./Sidebar";
 import { Outlet } from "react-router-dom";
@@ -16,9 +16,11 @@ const FreelancerLayout = ({ children }) => {
       <AppSidebar />
       <Layout>
         <Navbar />
-        <Content className="p-4 bg-gray-50">
-          <Outlet />
-        </Content>
+        <Card bordered style={{ margin: "14px" }}>
+          <Content className="">
+            <Outlet />
+          </Content>
+        </Card>
       </Layout>
     </Layout>
   );

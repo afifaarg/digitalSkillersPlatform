@@ -1,6 +1,6 @@
 // components/Layout/MainLayout.jsx
 import { useState } from "react";
-import { Layout } from "antd";
+import { Card, Layout } from "antd";
 import AppHeader from "./Header";
 import AppSidebar from "./Sidebar";
 import { Outlet } from "react-router-dom";
@@ -18,9 +18,11 @@ const MainLayout = ({ children }) => {
           collapsed={collapsed}
           toggleCollapse={() => setCollapsed(!collapsed)}
         />
-        <Content className="p-6 bg-gray-50">
-          <Outlet />
-        </Content>
+        <Card bordered style={{ margin: "14px" }}>
+          <Content className="p-6">
+            <Outlet />
+          </Content>
+        </Card>
       </Layout>
     </Layout>
   );
