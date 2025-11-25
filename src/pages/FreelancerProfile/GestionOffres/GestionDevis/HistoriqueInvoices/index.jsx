@@ -116,12 +116,7 @@ const HistoriqueInvoices = () => {
       key: "created_at",
       render: (date) => new Date(date).toLocaleDateString(),
     },
-    {
-      title: "Due Date",
-      dataIndex: "due_date",
-      key: "due_date",
-      render: (date) => new Date(date).toLocaleDateString(),
-    },
+    
     {
       title: "Employer Decision",
       key: "employer_decision",
@@ -200,12 +195,7 @@ const HistoriqueInvoices = () => {
       key: "total_amount",
       render: (amount) => `$${amount}`,
     },
-    {
-      title: "Items Count",
-      dataIndex: "items",
-      key: "items_count",
-      render: (items) => items?.length || 0,
-    },
+   
     {
       title: "Actions",
       key: "actions",

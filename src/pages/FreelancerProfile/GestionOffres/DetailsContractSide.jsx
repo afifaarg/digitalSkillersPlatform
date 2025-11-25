@@ -262,7 +262,7 @@ const DetailsContractSide = ({ contract, handleCreateInvoice }) => {
             </>
           ) : (
             contract.status === "completed" &&
-            isFreelancer(
+            isFreelancer &&(
               <Alert
                 message="Waiting for employer to accept the submitted work."
                 type="info"
