@@ -32,9 +32,10 @@ const LoginPage = () => {
   const [modalFieldsDisabled, setModalFieldsDisabled] = useState(true);
   const dispatch = useDispatch();
   const [modalVisible, setModalVisible] = useState(false);
-  const [modalType, setModalType] = useState(""); // 'success' or 'error'
+  const [modalType, setModalType] = useState("");
   const [modalMessage, setModalMessage] = useState("");
   const { data: authData, loading, isError } = useSelector(selectSignInAuth);
+
   const handleResponse = (isError, error) => {
     if (isError) {
       showModal(
@@ -44,7 +45,7 @@ const LoginPage = () => {
     } else {
       showModal(
         "success",
-        "Login successful! You can now login with your credentials."
+        "Login successful! You can now access your account."
       );
     }
   };
@@ -85,14 +86,13 @@ const LoginPage = () => {
     };
     dispatch(signInAuthAsync(payload, handleResponse));
   };
+
   const handleForgotPassword = () => {
     setForgotPasswordModalVisible(true);
   };
 
   const handleForgotPasswordSubmit = (values) => {
-    message.success(
-      `Un lien de réinitialisation a été envoyé à ${values.email} `
-    );
+    message.success(`A reset link has been sent to ${values.email}`);
     setForgotPasswordModalVisible(false);
     forgotPasswordForm.resetFields();
     setModalFieldsDisabled(true);
@@ -104,12 +104,12 @@ const LoginPage = () => {
     setModalFieldsDisabled(true);
   };
 
-  const handleUserTypeChange = (value) => {
+  const handleUserTypeChange = () => {
     setFieldsDisabled(false);
     form.setFieldsValue({ email: undefined, password: undefined });
   };
 
-  const handleModalUserTypeChange = (value) => {
+  const handleModalUserTypeChange = () => {
     setModalFieldsDisabled(false);
     forgotPasswordForm.setFieldsValue({ email: undefined });
   };
@@ -119,9 +119,9 @@ const LoginPage = () => {
       <div className="w-full md:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-primary">Connexion</h1>
+            <h1 className="text-3xl font-bold text-primary">Login</h1>
             <p className="text-gray-600">
-              Entrez vos identifiants pour accéder à votre compte
+              Enter your credentials to access your account
             </p>
           </div>
 
@@ -130,51 +130,53 @@ const LoginPage = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            layout="vertical">
+            layout="vertical"
+          >
             <Form.Item
               name="username"
-              label="Nom d'utilisateur"
+              label="Username"
               rules={[
                 {
                   required: true,
-                  message: "Veuillez entrer username!",
+                  message: "Please enter your username!",
                 },
-              ]}>
+              ]}
+            >
               <Input
                 prefix={<MailOutlined className="text-gray-400" />}
-                placeholder="vote username"
+                placeholder="your username"
                 size="large"
               />
             </Form.Item>
 
             <Form.Item
               name="password"
-              label="Mot de passe"
+              label="Password"
               rules={[
                 {
                   required: true,
-                  message: "Veuillez entrer votre mot de passe!",
+                  message: "Please enter your password!",
                 },
-              ]}>
+              ]}
+            >
               <Input.Password
                 prefix={<LockOutlined className="text-gray-400" />}
-                type="password"
                 placeholder="••••••••"
                 size="large"
-                //
               />
             </Form.Item>
 
             <div className="flex justify-between items-center mb-6">
               <Form.Item name="remember" valuePropName="checked" noStyle>
-                <Checkbox>Se souvenir de moi</Checkbox>
+                <Checkbox>Remember me</Checkbox>
               </Form.Item>
 
               <button
                 type="button"
                 onClick={handleForgotPassword}
-                className="text-primary hover:underline text-sm font-medium cursor-pointer">
-                Mot de passe oublié?
+                className="text-primary hover:underline text-sm font-medium cursor-pointer"
+              >
+                Forgot password?
               </button>
             </div>
 
@@ -185,35 +187,39 @@ const LoginPage = () => {
                 size="large"
                 block
                 loading={loading}
-                style={{ backgroundColor: "#004792", borderColor: "#004792" }}>
-                Se connecter
+                style={{ backgroundColor: "#004792", borderColor: "#004792" }}
+              >
+                Login
               </Button>
             </Form.Item>
 
-            <Divider plain>ou</Divider>
+            <Divider plain>or</Divider>
 
             <div className="text-center">
               <p className="text-gray-600">
-                Vous n'avez pas de compte?{" "}
+                Don’t have an account?{" "}
                 <Link
                   to="/signup"
-                  className="text-primary hover:text-[#003366] font-medium">
-                  S'inscrire
+                  className="text-primary hover:text-[#003366] font-medium"
+                >
+                  Sign up
                 </Link>
               </p>
             </div>
           </Form>
         </div>
       </div>
+
       <div className="w-full md:w-1/2 bg-gradient-to-br from-primary to-[#002d5a] flex items-center justify-center p-8">
         <div className="max-w-md text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
-            Bienvenue sur Mise en Relation
+            Welcome to our Platform
           </h2>
           <p className="text-gray-200 mb-8">
-            Connectez-vous pour accéder à votre espace personnel et commencer à
-            établir des relations professionnelles.
+            Log in to access your personal dashboard and start building
+            professional connections.
           </p>
+
           <div className="bg-white bg-opacity-20 rounded-lg p-4">
             <div className="h-64 flex items-center justify-center text-white">
               <svg
@@ -221,58 +227,67 @@ const LoginPage = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg">
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                ></path>
               </svg>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
       <Modal
-        title="Réinitialisation du mot de passe"
+        title="Password Reset"
         visible={forgotPasswordModalVisible}
         onCancel={handleCancelForgotPassword}
-        footer={null}>
+        footer={null}
+      >
         <Form
           form={forgotPasswordForm}
           layout="vertical"
-          onFinish={handleForgotPasswordSubmit}>
+          onFinish={handleForgotPasswordSubmit}
+        >
           <p className="mb-4">
-            Veuillez sélectionner votre profil et entrer votre adresse email.
-            Nous vous enverrons un lien pour réinitialiser votre mot de passe.
+            Please enter your email address. We will send you a link to reset
+            your password.
           </p>
 
           <Form.Item
             name="email"
-            label="Adresse Email"
+            label="Email Address"
             rules={[
               {
                 required: true,
-                message: "Veuillez entrer votre adresse email!",
+                message: "Please enter your email address!",
               },
               {
                 type: "email",
-                message: "Veuillez entrer une adresse email valide!",
+                message: "Please enter a valid email!",
               },
-            ]}>
+            ]}
+          >
             <Input
               prefix={<MailOutlined className="text-gray-400" />}
-              placeholder="votre@email.com"
+              placeholder="your@email.com"
               size="large"
             />
           </Form.Item>
 
           <Form.Item>
             <Button type="primary" htmlType="submit" size="large" block>
-              Envoyer le lien de réinitialisation
+              Send Reset Link
             </Button>
           </Form.Item>
         </Form>
       </Modal>
+
+      {/* Success/Error Modal */}
       <Modal
         visible={modalVisible}
         onOk={handleModalOk}
@@ -282,7 +297,8 @@ const LoginPage = () => {
         }
         okText={modalType === "success" ? "OK" : "Try Again"}
         closable={false}
-        maskClosable={false}>
+        maskClosable={false}
+      >
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           {modalType === "success" ? (
             <CheckCircleOutlined

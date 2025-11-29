@@ -89,7 +89,7 @@ const GeneralInfoStep = ({
       {accountType !== "individual" && (
         <>
           <Form.Item
-            name="companyName"
+            name="company_name"
             label="Company Name"
             rules={[
               {
@@ -97,7 +97,7 @@ const GeneralInfoStep = ({
                 message: "Please enter your company name!",
               },
             ]}
-            initialValue={initialValues.companyName}
+            initialValue={initialValues.company_name}
           >
             <Input
               prefix={<BankOutlined className="text-gray-400" />}
@@ -105,7 +105,7 @@ const GeneralInfoStep = ({
               size="large"
               onChange={(e) =>
                 onFormChange(
-                  [{ name: ["companyName"], value: e.target.value }],
+                  [{ name: ["company_name"], value: e.target.value }],
                   form.getFieldsValue()
                 )
               }
@@ -113,7 +113,7 @@ const GeneralInfoStep = ({
           </Form.Item>
 
           <Form.Item
-            name="commerceRegisterNumber"
+            name="registre_commerce"
             label="Commerce Register Number"
             rules={[
               {
@@ -121,14 +121,15 @@ const GeneralInfoStep = ({
                 message: "Please enter your register number!",
               },
             ]}
-            initialValue={initialValues.commerceRegisterNumber}
+            initialValue={initialValues.registre_commerce}
           >
             <Input
               placeholder="RC123456789"
+              value={initialValues.registre_commerce}
               size="large"
               onChange={(e) =>
                 onFormChange(
-                  [{ name: ["commerceRegisterNumber"], value: e.target.value }],
+                  [{ name: ["registre_commerce"], value: e.target.value }],
                   form.getFieldsValue()
                 )
               }
@@ -141,7 +142,7 @@ const GeneralInfoStep = ({
         <Row gutter={24}>
           <Col span={12}>
             <Form.Item
-              name="firstName"
+              name="first_name"
               label="First Name"
               rules={[
                 {
@@ -149,7 +150,7 @@ const GeneralInfoStep = ({
                   message: "Please enter your first name!",
                 },
               ]}
-              initialValue={initialValues.firstName}
+              initialValue={initialValues.first_name}
             >
               <Input
                 prefix={<UserOutlined className="text-gray-400" />}
@@ -157,7 +158,7 @@ const GeneralInfoStep = ({
                 size="large"
                 onChange={(e) =>
                   onFormChange(
-                    [{ name: ["firstName"], value: e.target.value }],
+                    [{ name: ["first_name"], value: e.target.value }],
                     form.getFieldsValue()
                   )
                 }
@@ -166,7 +167,7 @@ const GeneralInfoStep = ({
           </Col>
           <Col span={12}>
             <Form.Item
-              name="lastName"
+              name="last_name"
               label="Last Name"
               rules={[
                 {
@@ -174,7 +175,7 @@ const GeneralInfoStep = ({
                   message: "Please enter your last name!",
                 },
               ]}
-              initialValue={initialValues.lastName}
+              initialValue={initialValues.last_name}
             >
               <Input
                 prefix={<UserOutlined className="text-gray-400" />}
@@ -182,7 +183,7 @@ const GeneralInfoStep = ({
                 size="large"
                 onChange={(e) =>
                   onFormChange(
-                    [{ name: ["lastName"], value: e.target.value }],
+                    [{ name: ["last_name"], value: e.target.value }],
                     form.getFieldsValue()
                   )
                 }
@@ -224,7 +225,7 @@ const GeneralInfoStep = ({
 
       {accountType !== "individual" && (
         <Form.Item
-          name="companySize"
+          name="company_size"
           label="Company Size"
           rules={[
             {
@@ -232,14 +233,14 @@ const GeneralInfoStep = ({
               message: "Please select your company size!",
             },
           ]}
-          initialValue={initialValues.companySize}
+          initialValue={initialValues.company_size}
         >
           <Select
             placeholder="Select company size"
             size="large"
             onChange={(value) =>
               onFormChange(
-                [{ name: ["companySize"], value }],
+                [{ name: ["company_size"], value }],
                 form.getFieldsValue()
               )
             }
@@ -259,6 +260,16 @@ const GeneralInfoStep = ({
           {
             required: true,
             message: "Please select your country!",
+          },
+          {
+            validator: (_, value) => {
+              if (!value || countries.find((c) => c.value === value)) {
+                return Promise.resolve();
+              }
+              return Promise.reject(
+                new Error("Please select a valid country from the list!")
+              );
+            },
           },
         ]}
       >

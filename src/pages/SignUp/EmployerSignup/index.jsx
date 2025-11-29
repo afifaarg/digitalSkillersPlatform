@@ -31,12 +31,13 @@ const EmployerSignup = () => {
   const initialValues = {
     account_type: "company",
     company_name: "",
-    commerceRegisterNumber: "",
-    firstName: "",
-    lastName: "",
+    registre_commerce: "",
+    first_name: "",
+    last_name: "",
     industry: "",
     company_size: "",
     contact_person: "",
+    country: "",
     email: "",
     phone: "",
     address: "",
@@ -49,7 +50,6 @@ const EmployerSignup = () => {
 
   const [form] = Form.useForm();
 
-  // Handle form field changes
   const handleFormChange = (changedFields, allFields) => {
     const updatedValues = {};
     allFields.forEach((field) => {
@@ -79,7 +79,6 @@ const EmployerSignup = () => {
   };
 
   const prev = () => {
-    // Update form values before going back
     const currentValues = form.getFieldsValue(true);
     setFormValues((prev) => ({
       ...prev,
@@ -97,6 +96,7 @@ const EmployerSignup = () => {
       console.log("Submitting form data:", {
         ...formValues,
         ...finalValues,
+        is_foreign: formValues.country?.toLowerCase() !== "algeria",
         account_type: finalValues.account_type || accountType,
       });
 
@@ -106,6 +106,7 @@ const EmployerSignup = () => {
           {
             ...formValues,
             ...finalValues,
+            is_foreign: formValues.country?.toLowerCase() !== "algeria",
             account_type: finalValues.account_type || accountType,
           },
           handleResponseSignUp

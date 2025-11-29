@@ -25,7 +25,7 @@ const ContactInfoStep = ({
 
       {accountType !== "individual" && (
         <Form.Item
-          name="contactPerson"
+          name="contact_person"
           label="Contact Person"
           rules={[
             {
@@ -33,7 +33,7 @@ const ContactInfoStep = ({
               message: "Please enter contact person name!",
             },
           ]}
-          initialValue={initialValues.contactPerson}
+          initialValue={initialValues.contact_person}
         >
           <Input
             placeholder="Full name"
@@ -41,7 +41,7 @@ const ContactInfoStep = ({
             prefix={<UserOutlined className="text-gray-400" />}
             onChange={(e) =>
               onFormChange(
-                [{ name: ["contactPerson"], value: e.target.value }],
+                [{ name: ["contact_person"], value: e.target.value }],
                 form.getFieldsValue()
               )
             }
