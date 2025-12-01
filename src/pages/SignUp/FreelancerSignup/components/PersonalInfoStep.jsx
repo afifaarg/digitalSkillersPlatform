@@ -75,15 +75,13 @@ const PersonalInfoStep = ({
               borderBottom: `1px solid ${themeConfig.primaryColor}20`,
             }
           : {}
-      }
-    >
+      }>
       <Form
         form={form}
         layout="vertical"
         onValuesChange={onValuesChange}
         initialValues={initialValues}
-        onFieldsChange={onFormChange}
-      >
+        onFieldsChange={onFormChange}>
         <Divider
           orientation="left"
           style={
@@ -93,8 +91,7 @@ const PersonalInfoStep = ({
                   borderColor: themeConfig.primaryColor,
                 }
               : {}
-          }
-        >
+          }>
           {isFemaleTheme ? (
             <span>
               <WomanOutlined
@@ -110,15 +107,14 @@ const PersonalInfoStep = ({
         <Row gutter={24}>
           <Col span={12}>
             <Form.Item
-              name="firstName"
+              name="first_name"
               label="First Name"
               rules={[
                 {
                   required: true,
                   message: "Please enter your first name!",
                 },
-              ]}
-            >
+              ]}>
               <Input
                 prefix={
                   isFemaleTheme ? (
@@ -154,12 +150,11 @@ const PersonalInfoStep = ({
           </Col>
           <Col span={12}>
             <Form.Item
-              name="lastName"
+              name="last_name"
               label="Last Name"
               rules={[
                 { required: true, message: "Please enter your last name!" },
-              ]}
-            >
+              ]}>
               <Input
                 prefix={
                   isFemaleTheme ? (
@@ -201,8 +196,7 @@ const PersonalInfoStep = ({
           rules={[
             { required: true, message: "Please enter your email!" },
             { type: "email", message: "Please enter a valid email!" },
-          ]}
-        >
+          ]}>
           <Input
             prefix={
               <MailOutlined
@@ -248,8 +242,7 @@ const PersonalInfoStep = ({
               required: true,
               message: "Please enter your phone number!",
             },
-          ]}
-        >
+          ]}>
           <Input
             prefix={
               <PhoneOutlined
@@ -291,8 +284,7 @@ const PersonalInfoStep = ({
               required: true,
               message: "Please select your location!",
             },
-          ]}
-        >
+          ]}>
           <Select
             placeholder="Select your country"
             size="large"
@@ -303,8 +295,7 @@ const PersonalInfoStep = ({
             }
             notFoundContent={
               loadingCountries ? "Loading countries..." : "No countries found"
-            }
-          >
+            }>
             {countries.map((country) => (
               <Option key={country.value} value={country.value}>
                 {country.label}
@@ -334,16 +325,14 @@ const PersonalInfoStep = ({
             border: `1px solid ${themeConfig.primaryColor}20`,
             borderRadius: 6,
             textAlign: "center",
-          }}
-        >
+          }}>
           <p
             style={{
               margin: 0,
               color: themeConfig.textColor,
               fontSize: "14px",
               fontWeight: 500,
-            }}
-          >
+            }}>
             🌟 Join our community of talented women professionals! 🌟
           </p>
         </div>
