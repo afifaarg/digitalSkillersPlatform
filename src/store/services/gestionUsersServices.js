@@ -14,9 +14,25 @@ import {
   getListCvUrl,
   updateCvUrl,
   getListeNotificationsUrl,
+  reclamationsUrl,
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
+export const getListeReclamationsService = (params) => {
+  return axiosInstance.get(reclamationsUrl, { params });
+};
+
+export const addReclamationService = (data) => {
+  return axiosInstance.post(reclamationsUrl, data);
+};
+
+export const updateReclamationService = (params) => {
+  return axiosInstance.put(`${reclamationsUrl}${params.id}/`, params);
+};
+
+export const deleteReclamationService = (id) => {
+  return axiosInstance.delete(`${reclamationsUrl}${id}/`);
+};
 export const signUpEmployeurService = (parametres) => {
   return axiosInstance.post(signupEmployeurUrl, {
     ...parametres,

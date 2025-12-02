@@ -100,6 +100,28 @@ const initialState = {
     isError: false,
     loading: false,
   },
+
+   // Reclamations
+  getListeReclamations: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
+  addReclamation: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
+  updateReclamation: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
+  deleteReclamation: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
@@ -376,6 +398,93 @@ export const gestionUtilisateursSlice = createSlice({
       state.listeFreelancers.isError = true;
       state.listeFreelancers.success = false;
     },
+
+    // Get Liste Notifications
+    getListeNotificationsPending: (state) => {
+      state.getListeNotifications.loading = true;
+      state.getListeNotifications.isError = false;
+    },
+    getListeNotificationsFulfilled: (state, action) => {
+      state.getListeNotifications.data = action.payload;
+      state.getListeNotifications.loading = false;
+      state.getListeNotifications.isError = false;
+    },
+    getListeNotificationsRejected: (state, action) => {
+      state.getListeNotifications.loading = false;
+      state.getListeNotifications.isError = true;
+    },
+
+    // Mark Notification As Read
+    markNotificationAsReadPending: (state) => {
+      state.markNotificationAsRead.loading = true;
+      state.markNotificationAsRead.isError = false;
+    },
+    markNotificationAsReadFulfilled: (state, action) => {
+      state.markNotificationAsRead.data = action.payload;
+      state.markNotificationAsRead.loading = false;
+      state.markNotificationAsRead.isError = false;
+    },
+    markNotificationAsReadRejected: (state, action) => {
+      state.markNotificationAsRead.loading = false;
+      state.markNotificationAsRead.isError = true;
+    },
+
+    addReclamationPending: (state) => {
+      state.addReclamation.loading = true;
+      state.addReclamation.isError = false;
+    },
+    addReclamationFulfilled: (state, action) => {
+      state.addReclamation.data = action.payload;
+      state.addReclamation.loading = false;
+      state.addReclamation.isError = false;
+    },
+    addReclamationRejected: (state, action) => {
+      state.addReclamation.loading = false;
+      state.addReclamation.isError = true;
+    },
+    getListeReclamationsPending: (state) => {
+      state.getListeReclamations.loading = true;
+      state.getListeReclamations.isError = false;
+    },
+    getListeReclamationsFulfilled: (state, action) => {
+      state.getListeReclamations.data = action.payload;
+      state.getListeReclamations.loading = false;
+      state.getListeReclamations.isError = false;
+    },
+    getListeReclamationsRejected: (state, action) => {
+      state.getListeReclamations.loading = false;
+      state.getListeReclamations.isError = true;
+    },
+
+    // Update Reclamation
+    updateReclamationPending: (state) => {
+      state.updateReclamation.loading = true;
+      state.updateReclamation.isError = false;
+    },
+    updateReclamationFulfilled: (state, action) => {
+      state.updateReclamation.data = action.payload;
+      state.updateReclamation.loading = false;
+      state.updateReclamation.isError = false;
+    },
+    updateReclamationRejected: (state, action) => {
+      state.updateReclamation.loading = false;
+      state.updateReclamation.isError = true;
+    },
+
+    // Delete Reclamation
+    deleteReclamationPending: (state) => {
+      state.deleteReclamation.loading = true;
+      state.deleteReclamation.isError = false;
+    },
+    deleteReclamationFulfilled: (state, action) => {
+      state.deleteReclamation.data = action.payload;
+      state.deleteReclamation.loading = false;
+      state.deleteReclamation.isError = false;
+    },
+    deleteReclamationRejected: (state, action) => {
+      state.deleteReclamation.loading = false;
+      state.deleteReclamation.isError = true;
+    },
   },
 });
 
@@ -440,10 +549,41 @@ export const {
   listeFreelancersPending,
   listeFreelancersFulfilled,
   listeFreelancersRejected,
+
+  getListeNotificationsPending,
+  getListeNotificationsFulfilled,
+  getListeNotificationsRejected,
+
+  markNotificationAsReadPending,
+  markNotificationAsReadFulfilled,
+  markNotificationAsReadRejected,
+
+  addReclamationPending,
+  addReclamationFulfilled,
+  addReclamationRejected,
+
+  getListeReclamationsPending,
+  getListeReclamationsFulfilled,
+  getListeReclamationsRejected,
+
+  updateReclamationPending,
+  updateReclamationFulfilled,
+  updateReclamationRejected,
+  
+  deleteReclamationPending,
+  deleteReclamationFulfilled,
+  deleteReclamationRejected,
 } = gestionUtilisateursSlice.actions;
 
 export const selectGetListFreelancers = (state) =>
   state.gestionUtilisateurs.listeFreelancers;
+
+ export const selectGetListeReclamations = (state) =>
+  state.gestionUtilisateurs.getListeReclamations;
+export const selectUpdateReclamation = (state) =>
+  state.gestionUtilisateurs.updateReclamation;
+export const selectDeleteReclamation = (state) =>
+  state.gestionUtilisateurs.deleteReclamation;
 
 export const selectsignUpEmployeur = (state) =>
   state.gestionUtilisateurs.signUpEmployeur;
@@ -482,5 +622,10 @@ export const selectCreateCv = (state) => state.gestionUtilisateurs.createCv;
 export const selectListeCv = (state) => state.gestionUtilisateurs.listeCv;
 
 export const selectUpdateCv = (state) => state.gestionUtilisateurs.updateCv;
+
+export const selectGetListeNotifications = (state) =>
+  state.gestionUtilisateurs.getListeNotifications;
+export const selectMarkNotificationAsRead = (state) =>
+  state.gestionUtilisateurs.markNotificationAsRead;
 
 export default gestionUtilisateursSlice.reducer;

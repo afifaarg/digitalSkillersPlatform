@@ -124,7 +124,7 @@ const CVIDS = () => {
   );
 
   return (
-    <div style={{ padding: "24px", maxWidth: 1200, margin: "0 auto" }}>
+    <div className="w-full mx-auto ">
       <div
         style={{
           display: "flex",

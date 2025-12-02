@@ -20,4 +20,4 @@ export const updateCvUrl = "/cv-skillers";
 export const ratingUrl = "/freelancer-ratings/";
 export const offerApplicationsUrl = "/offer-applicants/";
 export const getListeNotificationsUrl = "/platform-notifications";
-export const reclamationsUrl = "/reclamations";
+export const reclamationsUrl = "/reclamations/";

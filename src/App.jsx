@@ -30,6 +30,7 @@ import { axiosInstance } from "./store/axiosConfig";
 import CVIDS from "./pages/FreelancerProfile/CVIDS";
 import FreelancerDataBase from "./pages/EmployeurProfile/FreelancerDataBase";
 import CvIdMaker from "./pages/FreelancerProfile/CVIDS/CvIdMaker";
+import Reclamations from "./pages/FreelancerProfile/Reclamations";
 
 const App = () => {
   const [isTokenValid, setIsTokenValid] = useState(true);
@@ -207,6 +208,12 @@ const App = () => {
               element={<PrivateRoute role="freelancer" element={<CVIDS />} />}
             />
             <Route
+              path="/freelancer/reclamations"
+              element={
+                <PrivateRoute role="freelancer" element={<Reclamations />} />
+              }
+            />
+            <Route
               path="/freelancer/dashboard"
               element={
                 <PrivateRoute
@@ -273,6 +280,12 @@ const App = () => {
               path="employer/offers/:id"
               element={
                 <PrivateRoute role="employer" element={<DetailsOffre />} />
+              }
+            />
+            <Route
+              path="/employer/reclamations"
+              element={
+                <PrivateRoute role="freelancer" element={<Reclamations />} />
               }
             />
             <Route

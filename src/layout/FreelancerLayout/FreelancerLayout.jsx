@@ -15,7 +15,7 @@ const FreelancerLayout = ({ children }) => {
     <Layout className="min-h-screen">
       <AppSidebar />
       <Layout>
-        <Navbar />
+        <AppHeader />
         <Card bordered style={{ margin: "14px" }}>
           <Content className="">
             <Outlet />

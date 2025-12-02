@@ -17,6 +17,10 @@ import {
   getListeFreelancers,
   getListeNotificationsService,
   markNotificationAsReadService,
+  getListeReclamationsService,
+  addReclamationService,
+  updateReclamationService,
+  deleteReclamationService,
 } from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
@@ -72,7 +76,84 @@ import {
   markNotificationAsReadFulfilled,
   markNotificationAsReadPending,
   markNotificationAsReadRejected,
+
+  addReclamationPending,
+  addReclamationFulfilled,
+  addReclamationRejected,
+  getListeReclamationsPending,
+  getListeReclamationsFulfilled,
+  getListeReclamationsRejected,
+  updateReclamationPending,
+  updateReclamationFulfilled,
+  updateReclamationRejected,
+  deleteReclamationPending,
+  deleteReclamationFulfilled,
+  deleteReclamationRejected,
 } from "./gestionUsersSlice";
+
+
+export const addReclamationAsync = (payload, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(addReclamationPending());
+    try {
+      const response = await  addReclamationService(payload);
+      const data = await response.data;
+      dispatch(addReclamationFulfilled(data));
+      if (handleResponse) handleResponse(false);
+    } catch (error) {
+      dispatch(addReclamationRejected(error));
+      if (handleResponse) handleResponse(true);
+    }
+  };
+};
+
+
+export const getListeReclamationsAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(getListeReclamationsPending());
+    try {
+      const response = await getListeReclamationsService(params);
+      const data = await response.data;
+      dispatch(getListeReclamationsFulfilled(data));
+      if (handleResponse) handleResponse(false);
+    } catch (error) {
+      dispatch(getListeReclamationsRejected(error));
+      if (handleResponse) handleResponse(true);
+    }
+  };
+};
+
+
+export const updateReclamationAsync = (id, payload, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(updateReclamationPending());
+    try {
+      const response = await updateReclamationService(id, payload);
+      const data = await response.data;
+      dispatch(updateReclamationFulfilled(data));
+      if (handleResponse) handleResponse(false);
+    } catch (error) {
+      dispatch(updateReclamationRejected(error));
+      if (handleResponse) handleResponse(true);
+    }
+  };
+};
+
+
+export const deleteReclamationAsync = (id, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(deleteReclamationPending());
+    try {
+      const response = await deleteReclamationService(id);
+      const data = await response.data;
+      dispatch(deleteReclamationFulfilled(data));
+      if (handleResponse) handleResponse(false);
+    } catch (error) {
+      dispatch(deleteReclamationRejected(error));
+      if (handleResponse) handleResponse(true);
+    }
+  };
+};
 
 export const getListeFreelancersAsync = (params, handleResponse = false) => {
   return async (dispatch) => {

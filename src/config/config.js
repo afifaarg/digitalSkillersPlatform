@@ -8,11 +8,11 @@ const dev = {
 
 const prod = {
   api: {
-    API_ROOT_URL: "http://127.0.0.1:8000/api/",
+    API_ROOT_URL: "https://dspreprodapi.thedigitalskillers.com/api/",
   },
 };
 
-const envConfig = process.env.NODE_ENV === "production" ? prod : dev;
+const envConfig = process.env.NODE_ENV === "production" ? prod : prod;
 const config = {
   MAX_ATTACHMENT_SIZE: 5000,
   ...envConfig,

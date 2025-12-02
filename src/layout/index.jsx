@@ -4,8 +4,9 @@ import { Breadcrumb, Layout } from "antd";
 import { Content, Header } from "antd/es/layout/layout";
 import { Outlet } from "react-router-dom";
 
-import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
+import AppHeader from "./FreelancerLayout/Header";
+import Navbar from "../components/NavBar";
 
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
