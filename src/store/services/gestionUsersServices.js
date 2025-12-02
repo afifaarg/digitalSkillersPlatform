@@ -12,7 +12,8 @@ import {
   savePaiementHistoryUrl,
   createCvUrl,
   getListCvUrl,
-  updateCvUrl
+  updateCvUrl,
+  getListeNotificationsUrl,
 } from "../appUrls/gestionUsersUrls";
 import { axiosInstance } from "../axiosConfig";
 
@@ -36,7 +37,6 @@ export const getListeFreelancers = (freelancerId) => {
   return axiosInstance.get(`${profileFreelancerUrl}`);
 };
 
-
 export const updateProfileFreelancerService = (params) => {
   return axiosInstance.put(
     `${updateProfileFreelancerUrl}${params.id}/`,
@@ -49,10 +49,7 @@ export const profileEmployeurService = (EmployeurId) => {
 };
 
 export const updateProfileEmployeurService = (params) => {
-  return axiosInstance.put(
-    `${profileEmployeurUrl}${params.id}/`,
-    params
-  );
+  return axiosInstance.put(`${profileEmployeurUrl}${params.id}/`, params);
 };
 
 export const signInService = (parametres) => {
@@ -91,13 +88,22 @@ export const createCvService = (parametres) => {
   });
 };
 
-export const getListCvService = (idCv="") => {
-  return axiosInstance.get(`${getListCvUrl}/${idCv? idCv : "" }`);
+export const getListCvService = (idCv = "") => {
+  return axiosInstance.get(`${getListCvUrl}/${idCv ? idCv : ""}`);
 };
 
 export const updateCvService = (params) => {
-  return axiosInstance.put(
-    `${updateCvUrl}${params.id}/`,
-    params
-  );
+  return axiosInstance.put(`${updateCvUrl}${params.id}/`, params);
+};
+
+export const getListeNotificationsService = (parametres) => {
+  return axiosInstance.get(getListeNotificationsUrl, {
+    params: parametres,
+  });
+};
+
+export const markNotificationAsReadService = (id) => {
+  return axiosInstance.put(`${getListeNotificationsUrl}${id}/`, {
+    read: true,
+  });
 };

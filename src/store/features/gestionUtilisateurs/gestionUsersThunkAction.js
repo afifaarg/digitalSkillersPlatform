@@ -14,7 +14,9 @@ import {
   createCvService,
   getListCvService,
   updateCvService,
-  getListeFreelancers
+  getListeFreelancers,
+  getListeNotificationsService,
+  markNotificationAsReadService,
 } from "../../services/gestionUsersServices";
 import {
   signUpEmployeurFulfilled,
@@ -35,11 +37,9 @@ import {
   updateProfileFreelancerPending,
   updateProfileFreelancerFulfilled,
   updateProfileFreelancerRejected,
-
   profileEmployeurPending,
   profileEmployeurFulfilled,
   profileEmployeurRejected,
-
   updateProfileEmployeurPending,
   updateProfileEmployeurFulfilled,
   updateProfileEmployeurRejected,
@@ -48,30 +48,30 @@ import {
   getListeSubscriptionPlansPending,
   getListeSubscriptionPlansFulfilled,
   getListeSubscriptionPlansRejected,
-
   subscribeToPlanPending,
   subscribeToPlanFulfilled,
   subscribeToPlanRejected,
-
   savePaiementHistoryPending,
   savePaiementHistoryFulfilled,
   savePaiementHistoryRejected,
-
   createCvPending,
   createCvFulfilled,
   createCvRejected,
-
   getListCvPending,
   getListCvFulfilled,
   getListCvRejected,
-
   updateCvPending,
   updateCvFulfilled,
   updateCvRejected,
-
   listeFreelancersPending,
   listeFreelancersFulfilled,
-  listeFreelancersRejected
+  listeFreelancersRejected,
+  getListeNotificationsFulfilled,
+  getListeNotificationsPending,
+  getListeNotificationsRejected,
+  markNotificationAsReadFulfilled,
+  markNotificationAsReadPending,
+  markNotificationAsReadRejected,
 } from "./gestionUsersSlice";
 
 export const getListeFreelancersAsync = (params, handleResponse = false) => {
@@ -197,10 +197,7 @@ export const updateProfileFreelancerAsync = (
   };
 };
 
-export const profileEmployeurAsync = (
-  EmployeurId,
-  handleResponse = false
-) => {
+export const profileEmployeurAsync = (EmployeurId, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(profileEmployeurPending());
     try {
@@ -219,10 +216,7 @@ export const profileEmployeurAsync = (
   };
 };
 
-export const updateProfileEmployeurAsync = (
-  params,
-  handleResponse = false
-) => {
+export const updateProfileEmployeurAsync = (params, handleResponse = false) => {
   return async (dispatch) => {
     dispatch(updateProfileEmployeurPending());
     try {
@@ -376,6 +370,48 @@ export const updateCvAsync = (params, handleResponse = false) => {
       dispatch(updateCvRejected(error));
       if (handleResponse) {
         handleResponse(true, error?.response?.data?.detail);
+      }
+    }
+  };
+};
+
+// Get Liste Notifications Thunk
+export const getListeNotificationsAsync = (params, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(getListeNotificationsPending());
+    try {
+      const response = await getListeNotificationsService(params);
+      const data = await response.data;
+      dispatch(getListeNotificationsFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(getListeNotificationsRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
+      }
+    }
+  };
+};
+
+// Mark Notification As Read Thunk
+export const markNotificationAsReadAsync = (id, handleResponse = false) => {
+  return async (dispatch) => {
+    dispatch(markNotificationAsReadPending());
+    try {
+      const response = await markNotificationAsReadService(id);
+      const data = await response.data;
+      dispatch(markNotificationAsReadFulfilled(data));
+      if (handleResponse) {
+        handleResponse(false);
+      }
+    } catch (error) {
+      console.log("error", error);
+      dispatch(markNotificationAsReadRejected(error));
+      if (handleResponse) {
+        handleResponse(true);
       }
     }
   };

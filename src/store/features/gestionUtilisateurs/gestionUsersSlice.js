@@ -90,6 +90,16 @@ const initialState = {
     loading: false,
     success: false,
   },
+  getListeNotifications: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
+  markNotificationAsRead: {
+    data: null,
+    isError: false,
+    loading: false,
+  },
 };
 
 export const gestionUtilisateursSlice = createSlice({
