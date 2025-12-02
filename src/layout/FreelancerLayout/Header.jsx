@@ -61,7 +61,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 
     // Navigate based on notification type
     if (notification.type === "reclamation") {
-      navigate("/reclamations");
+      navigate("/freelancer/reclamations");
     }
     // Add more navigation logic for other notification types
   };
@@ -171,13 +171,8 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 
   const userItems = [
     {
-      key: "profile",
+      key: "/freelancer/profile",
       label: "My Profile",
-      icon: <UserOutlined />,
-    },
-    {
-      key: "settings",
-      label: "Settings",
       icon: <UserOutlined />,
     },
     {
@@ -196,7 +191,6 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
         </Button>
       ),
       icon: <LogoutOutlined />,
-      onClick: () => navigate("/login"),
     },
   ];
 
@@ -240,7 +234,9 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
               icon={<UserOutlined />}
               className="bg-primary"
             />
-            <span className="hidden md:inline font-medium">Admin</span>
+            <span className="hidden md:inline font-medium">
+              {getUserDisplayName()}
+            </span>
           </Space>
         </Dropdown>
       </Space>

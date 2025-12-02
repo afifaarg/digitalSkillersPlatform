@@ -158,7 +158,7 @@ const Reclamations = () => {
       sorter: (a, b) => a.titre.localeCompare(b.titre),
     },
     {
-      title: "Employer Concerned",
+      title: "Name of person Concerned",
       dataIndex: "employeur_concerne",
       key: "employeur_concerne",
     },
@@ -337,8 +337,11 @@ const Reclamations = () => {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="employeur_concerne" label="Employer Concerned">
-                  <Input placeholder="Enter employer name (optional)" />
+                <Form.Item
+                  name="employeur_concerne"
+                  label="Name of person Concerned"
+                >
+                  <Input placeholder="Enter Name of person Concerned (optional)" />
                 </Form.Item>
               </Col>
             </Row>

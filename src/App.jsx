@@ -285,7 +285,7 @@ const App = () => {
             <Route
               path="/employer/reclamations"
               element={
-                <PrivateRoute role="freelancer" element={<Reclamations />} />
+                <PrivateRoute role="employer" element={<Reclamations />} />
               }
             />
             <Route
