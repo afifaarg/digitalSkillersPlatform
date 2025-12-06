@@ -9,6 +9,9 @@ const axiosInstance = axios.create({
   timeout: 500000,
   headers: {
     accept: "*/*",
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    Pragma: "no-cache",
+    Expires: "0",
   },
 });
 
@@ -16,20 +19,32 @@ const axiosInstancePublic = axios.create({
   baseURL: config.api.API_ROOT_URL,
   timeout: 500000,
   withCredentials: true,
+  headers: {
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    Pragma: "no-cache",
+    Expires: "0",
+  },
 });
 
+// Always retrieve a fresh Authorization token + prevent cached GETs
 axiosInstance.interceptors.request.use(
   (config) => {
-    // Get token fresh from localStorage on every request
     const accessToken = localStorage.getItem("accessToken");
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
+
+    // FORCE all GET requests to bypass cache
+    if (config.method === "get") {
+      config.params = {
+        ...(config.params || {}),
+        _t: Date.now(), // Add timestamp
+      };
+    }
+
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 export { axiosInstance, axiosInstancePublic };
