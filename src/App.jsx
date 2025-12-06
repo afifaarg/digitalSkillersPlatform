@@ -31,6 +31,7 @@ import CVIDS from "./pages/FreelancerProfile/CVIDS";
 import FreelancerDataBase from "./pages/EmployeurProfile/FreelancerDataBase";
 import CvIdMaker from "./pages/FreelancerProfile/CVIDS/CvIdMaker";
 import Reclamations from "./pages/FreelancerProfile/Reclamations";
+import CVBuilder from "./pages/CVBuilder";
 
 const App = () => {
   const [isTokenValid, setIsTokenValid] = useState(true);
@@ -181,6 +182,7 @@ const App = () => {
             />
             <Route path="EmployerSignUp" element={<EmployerSignup />} />
             <Route path="FreelancerSignUp" element={<FreelancerSignup />} />
+            <Route path="SkillId" element={<CVBuilder />} />
             <Route path="pricing" element={<PricingPage />} />
             <Route path="login" element={<LoginPage />} />
           </Route>

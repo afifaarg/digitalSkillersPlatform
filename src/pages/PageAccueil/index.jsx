@@ -28,6 +28,7 @@ import {
   SettingOutlined,
   SolutionOutlined,
 } from "@ant-design/icons";
+import { NavLink } from "react-router-dom";
 
 const PageAccueil = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -84,12 +85,12 @@ const PageAccueil = () => {
 
                 {/* CTA Buttons */}
                 <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                  <a
-                    href="./cvMaker.html"
+                  <NavLink
+                    to="/SkillId"
                     className="bg-cyan border-none py-3 px-6 rounded-full text-base font-bold cursor-pointer transition-all duration-300 hover:opacity-80 hover:shadow-lg text-center text-darkblue w-full sm:w-auto"
                   >
                     Create Your Skill ID
-                  </a>
+                  </NavLink>
 
                   <a
                     href="https://docs.google.com/forms/d/e/1FAIpQLSeqJ1vxwi2K1fDJFnaOf4gR0Q32qZQzhrnGjKXxcvvJa-AxpQ/viewform?usp=header"
@@ -181,12 +182,12 @@ const PageAccueil = () => {
               </p>
 
               <div className="mt-8">
-                <a
-                  href="./cvMaker.html"
+                <NavLink
+                  to="/SkillId"
                   className="bg-cyan text-darkblue py-3 px-6 rounded-full font-medium inline-block transition-all duration-300 hover:opacity-80 hover:shadow-lg"
                 >
                   Create my Skill ID
-                </a>
+                </NavLink>
               </div>
             </div>
 
