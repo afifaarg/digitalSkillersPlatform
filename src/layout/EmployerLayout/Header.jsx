@@ -25,6 +25,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getListeNotificationsAsync,
+  logoutAsync,
   markNotificationAsReadAsync,
 } from "../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import {

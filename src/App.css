@@ -37,3 +37,217 @@
   color: #831843 !important;
   font-weight: 500;
 }
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+.font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Main Section Styles */
+.main-section {
+  background: linear-gradient(135deg, #161349 0%, #1e3a8a 100%);
+}
+
+.mobile-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: #1a202c;
+  z-index: 50;
+  padding: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.mobile-menu.active {
+  display: block;
+}
+
+/* Hide desktop nav on mobile */
+@media (max-width: 1023px) {
+  .desktop-nav {
+    display: none;
+  }
+}
+
+/* Show desktop nav on larger screens */
+@media (min-width: 1024px) {
+  .mobile-menu-button {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: none !important;
+  }
+}
+
+/* Language dropdown positioning */
+.language-dropdown {
+  position: relative;
+}
+
+.language-panel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.5rem;
+}
+
+/* Custom styles for new sections */
+.feature-card {
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #0ff4ed;
+  color: #161349;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin: 0 auto 1rem;
+}
+
+.section-title {
+  position: relative;
+  display: inline-block;
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background-color: #0ff4ed;
+}
+
+.section-title.center::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.benefit-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background-color: rgba(15, 244, 237, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+/* Additional styles from your CSS */
+body {
+  font-family: "Poppins", sans-serif;
+  scroll-behavior: smooth;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mobile-menu-button {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .main-section {
+    background-position: 70% center;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu-button {
+    display: block;
+  }
+
+  .auth-buttons {
+    margin-left: auto;
+    margin-right: 1rem;
+  }
+
+  .hero-section h1 {
+    font-size: 1.75rem;
+  }
+
+  .hero-section p {
+    font-size: 0.9rem;
+  }
+
+  .features-content h2 {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-buttons {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+  }
+
+  .auth-buttons a {
+    padding: 0 0.5rem;
+  }
+
+  .skill-id-text {
+    font-size: 0.9rem;
+  }
+
+  .hero-section h1 {
+    font-size: 1.5rem;
+  }
+
+  .features-content h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Tailwind-like utility classes */
+.bg-darkblue {
+  background-color: #161349;
+}
+
+.bg-cyan {
+  background-color: #0ff4ed;
+}
+
+.text-cyan {
+  color: #0ff4ed;
+}
+
+.text-darkblue {
+  color: #161349;
+}
+
+.border-cyan {
+  border-color: #0ff4ed;
+}

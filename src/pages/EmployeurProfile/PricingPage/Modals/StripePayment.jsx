@@ -115,7 +115,8 @@ const StripePayment = ({
       onCancel={() => !loading && setStripeModalVisible(false)}
       footer={null}
       width={500}
-      closable={!loading}>
+      closable={!loading}
+    >
       {paymentResult ? (
         <div style={{ textAlign: "center", padding: "20px" }}>
           <Alert
@@ -138,20 +139,23 @@ const StripePayment = ({
         <Form
           form={paymentForm}
           layout="vertical"
-          onFinish={handleSubmitStripePayment}>
+          onFinish={handleSubmitStripePayment}
+        >
           <div
             style={{
               marginBottom: "16px",
               padding: "12px",
               backgroundColor: "#f5f5f5",
               borderRadius: "6px",
-            }}>
+            }}
+          >
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 marginBottom: "8px",
-              }}>
+              }}
+            >
               <span>Plan:</span>
               <strong>{selectedPlan?.name_plan}</strong>
             </div>
@@ -160,7 +164,8 @@ const StripePayment = ({
                 display: "flex",
                 justifyContent: "space-between",
                 marginBottom: "8px",
-              }}>
+              }}
+            >
               <span>Amount:</span>
               <strong>{formatPrice(selectedPlan)}</strong>
             </div>
@@ -179,7 +184,8 @@ const StripePayment = ({
                 pattern: /^[0-9]{16}$/,
                 message: "Please enter a valid 16-digit card number",
               },
-            ]}>
+            ]}
+          >
             <Input
               placeholder="1234 5678 9012 3456"
               maxLength={16}
@@ -198,7 +204,8 @@ const StripePayment = ({
                   message: "Format: MM/YY",
                 },
               ]}
-              style={{ flex: 1 }}>
+              style={{ flex: 1 }}
+            >
               <Input placeholder="MM/YY" maxLength={5} />
             </Form.Item>
 
@@ -209,7 +216,8 @@ const StripePayment = ({
                 { required: true, message: "Please enter CVV" },
                 { pattern: /^[0-9]{3,4}$/, message: "3 or 4 digits" },
               ]}
-              style={{ flex: 1 }}>
+              style={{ flex: 1 }}
+            >
               <Input placeholder="123" maxLength={4} />
             </Form.Item>
           </div>
@@ -219,7 +227,8 @@ const StripePayment = ({
             name="cardholderName"
             rules={[
               { required: true, message: "Please enter cardholder name" },
-            ]}>
+            ]}
+          >
             <Input placeholder="John Doe" />
           </Form.Item>
 
@@ -229,7 +238,8 @@ const StripePayment = ({
               htmlType="submit"
               loading={loading}
               disabled={loading}
-              style={{ width: "100%", height: "45px", fontSize: "16px" }}>
+              style={{ width: "100%", height: "45px", fontSize: "16px" }}
+            >
               {loading
                 ? "Processing Payment..."
                 : `Pay ${formatPrice(selectedPlan)}`}
