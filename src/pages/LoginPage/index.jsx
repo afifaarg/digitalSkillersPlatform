@@ -19,6 +19,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signInAuthAsync } from "../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { selectSignInAuth } from "../../store/features/gestionUtilisateurs/gestionUsersSlice";
+import { axiosInstance, axiosInstanceAuth } from "../../store/axiosConfig";
 
 const { Option } = Select;
 
@@ -90,12 +91,24 @@ const LoginPage = () => {
   const handleForgotPassword = () => {
     setForgotPasswordModalVisible(true);
   };
+  const handleForgotPasswordSubmit = async (values) => {
+    try {
+      const response = await axiosInstanceAuth.post("/request_password/", {
+        email: values.email,
+      });
 
-  const handleForgotPasswordSubmit = (values) => {
-    message.success(`A reset link has been sent to ${values.email}`);
-    setForgotPasswordModalVisible(false);
-    forgotPasswordForm.resetFields();
-    setModalFieldsDisabled(true);
+      // Show success message
+      alert("Password reset link has been sent to your email!");
+
+      // Close modal
+      // setForgotPasswordModalVisible(false);
+      // forgotPasswordForm.resetFields();
+    } catch (error) {
+      console.error(error);
+      message.error(
+        error.response?.data?.detail || "Failed to send password reset link."
+      );
+    }
   };
 
   const handleCancelForgotPassword = () => {
@@ -130,8 +143,7 @@ const LoginPage = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            layout="vertical"
-          >
+            layout="vertical">
             <Form.Item
               name="username"
               label="Username"
@@ -140,8 +152,7 @@ const LoginPage = () => {
                   required: true,
                   message: "Please enter your username!",
                 },
-              ]}
-            >
+              ]}>
               <Input
                 prefix={<MailOutlined className="text-gray-400" />}
                 placeholder="your username"
@@ -157,8 +168,7 @@ const LoginPage = () => {
                   required: true,
                   message: "Please enter your password!",
                 },
-              ]}
-            >
+              ]}>
               <Input.Password
                 prefix={<LockOutlined className="text-gray-400" />}
                 placeholder="••••••••"
@@ -174,8 +184,7 @@ const LoginPage = () => {
               <button
                 type="button"
                 onClick={handleForgotPassword}
-                className="text-primary hover:underline text-sm font-medium cursor-pointer"
-              >
+                className="text-primary hover:underline text-sm font-medium cursor-pointer">
                 Forgot password?
               </button>
             </div>
@@ -187,8 +196,7 @@ const LoginPage = () => {
                 size="large"
                 block
                 loading={loading}
-                style={{ backgroundColor: "#004792", borderColor: "#004792" }}
-              >
+                style={{ backgroundColor: "#004792", borderColor: "#004792" }}>
                 Login
               </Button>
             </Form.Item>
@@ -200,8 +208,7 @@ const LoginPage = () => {
                 Don’t have an account?{" "}
                 <Link
                   to="/signup"
-                  className="text-primary hover:text-[#003366] font-medium"
-                >
+                  className="text-primary hover:text-[#003366] font-medium">
                   Sign up
                 </Link>
               </p>
@@ -227,14 +234,12 @@ const LoginPage = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+                xmlns="http://www.w3.org/2000/svg">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                ></path>
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
               </svg>
             </div>
           </div>
@@ -244,15 +249,13 @@ const LoginPage = () => {
       {/* Forgot Password Modal */}
       <Modal
         title="Password Reset"
-        visible={forgotPasswordModalVisible}
+        open={forgotPasswordModalVisible}
         onCancel={handleCancelForgotPassword}
-        footer={null}
-      >
+        footer={null}>
         <Form
           form={forgotPasswordForm}
           layout="vertical"
-          onFinish={handleForgotPasswordSubmit}
-        >
+          onFinish={handleForgotPasswordSubmit}>
           <p className="mb-4">
             Please enter your email address. We will send you a link to reset
             your password.
@@ -270,8 +273,7 @@ const LoginPage = () => {
                 type: "email",
                 message: "Please enter a valid email!",
               },
-            ]}
-          >
+            ]}>
             <Input
               prefix={<MailOutlined className="text-gray-400" />}
               placeholder="your@email.com"
@@ -297,8 +299,7 @@ const LoginPage = () => {
         }
         okText={modalType === "success" ? "OK" : "Try Again"}
         closable={false}
-        maskClosable={false}
-      >
+        maskClosable={false}>
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           {modalType === "success" ? (
             <CheckCircleOutlined

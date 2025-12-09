@@ -14,6 +14,33 @@ const axiosInstance = axios.create({
     Expires: "0",
   },
 });
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let cookie of cookies) {
+      const c = cookie.trim();
+      if (c.startsWith(name + "=")) {
+        cookieValue = decodeURIComponent(c.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+const csrftoken = getCookie("csrftoken");
+const axiosInstanceAuth = axios.create({
+  baseURL: config.api.APIAUTH_ROOT_URL,
+  timeout: 500000,
+  headers: {
+    accept: "*/*",
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    Pragma: "no-cache",
+    "X-CSRFToken": csrftoken,
+    Expires: "0",
+  },
+});
 
 const axiosInstancePublic = axios.create({
   baseURL: config.api.API_ROOT_URL,
@@ -47,4 +74,4 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-export { axiosInstance, axiosInstancePublic };
+export { axiosInstance, axiosInstancePublic, axiosInstanceAuth };
