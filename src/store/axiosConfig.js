@@ -14,6 +14,7 @@ const axiosInstance = axios.create({
     Expires: "0",
   },
 });
+
 function getCookie(name) {
   let cookieValue = null;
   if (document.cookie && document.cookie !== "") {
@@ -66,6 +67,26 @@ axiosInstance.interceptors.request.use(
       config.params = {
         ...(config.params || {}),
         _t: Date.now(), // Add timestamp
+      };
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+axiosInstanceAuth.interceptors.request.use(
+  (config) => {
+    const accessToken = localStorage.getItem("accessToken");
+
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    if (config.method === "get") {
+      config.params = {
+        ...(config.params || {}),
+        _t: Date.now(),
       };
     }
 

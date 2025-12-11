@@ -33,6 +33,7 @@ import {
   selectLogOut,
 } from "../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import useToken from "../../customHooks/useToken";
+import EmailValidationAlert from "../../components/EmailValidationAlert";
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -103,8 +104,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
             <Button
               type="link"
               size="small"
-              onClick={() => navigate("/reclamations")}
-            >
+              onClick={() => navigate("/reclamations")}>
               View All
             </Button>
           </div>
@@ -130,8 +130,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
                   className={`cursor-pointer hover:bg-gray-50 px-2 ${
                     !notification.read ? "bg-blue-50" : ""
                   }`}
-                  onClick={() => handleNotificationClick(notification)}
-                >
+                  onClick={() => handleNotificationClick(notification)}>
                   <List.Item.Meta
                     avatar={
                       <Avatar
@@ -186,8 +185,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
           type="text"
           className="w-full text-left"
           onClick={handleLogout}
-          loading={logoutLoading}
-        >
+          loading={logoutLoading}>
           {logoutLoading ? "Logging out..." : "Logout"}
         </Button>
       ),
@@ -198,8 +196,7 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
   return (
     <Header
       className="bg-white z-10 w-full flex items-center shadow-2xl justify-between px-4"
-      style={{ backgroundColor: "white" }}
-    >
+      style={{ backgroundColor: "white" }}>
       <div className="flex items-center">
         <Button
           type="text"
@@ -211,14 +208,13 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
           DigitalSkillers
         </h1>
       </div>
-
+      <EmailValidationAlert />
       <Space size="large">
         <Dropdown
           menu={{ items: notificationItems }}
           placement="bottomRight"
           trigger={["click"]}
-          overlayClassName="notification-dropdown"
-        >
+          overlayClassName="notification-dropdown">
           <Badge count={unreadCount} className="cursor-pointer">
             <BellOutlined className="text-gray-500 text-xl" />
           </Badge>
