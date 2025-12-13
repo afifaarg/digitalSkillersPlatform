@@ -14,12 +14,15 @@ import {
   Modal,
   message,
   Select,
+  Dropdown,
+  Menu,
 } from "antd";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, NavLink } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signInAuthAsync } from "../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { selectSignInAuth } from "../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import { axiosInstance, axiosInstanceAuth } from "../../store/axiosConfig";
+import ForgotPassowrd from "./ForgotPassowrd";
 
 const { Option } = Select;
 
@@ -87,35 +90,26 @@ const LoginPage = () => {
     };
     dispatch(signInAuthAsync(payload, handleResponse));
   };
-
-  const handleForgotPassword = () => {
-    setForgotPasswordModalVisible(true);
-  };
-  const handleForgotPasswordSubmit = async (values) => {
-    try {
-      const response = await axiosInstanceAuth.post("/request_password/", {
-        email: values.email,
-      });
-
-      // Show success message
-      alert("Password reset link has been sent to your email!");
-
-      // Close modal
-      // setForgotPasswordModalVisible(false);
-      // forgotPasswordForm.resetFields();
-    } catch (error) {
-      console.error(error);
-      message.error(
-        error.response?.data?.detail || "Failed to send password reset link."
-      );
-    }
-  };
-
-  const handleCancelForgotPassword = () => {
-    setForgotPasswordModalVisible(false);
-    forgotPasswordForm.resetFields();
-    setModalFieldsDisabled(true);
-  };
+  const signUpMenu = (
+    <Menu className="bg-white shadow-xl rounded-xl py-2 min-w-[200px] border border-gray-200">
+      <Menu.Item key="freelancer" className="hover:bg-gray-50 px-4 py-3">
+        <NavLink
+          to="/FreelancerSignUp"
+          className="text-gray-800 font-medium text-sm hover:text-primary transition-colors"
+        >
+          I am a Service Provider
+        </NavLink>
+      </Menu.Item>
+      <Menu.Item key="employer" className="hover:bg-gray-50 px-4 py-3">
+        <NavLink
+          to="/EmployerSignUp"
+          className="text-gray-800 font-medium text-sm hover:text-primary transition-colors"
+        >
+          I am a Service Seeker
+        </NavLink>
+      </Menu.Item>
+    </Menu>
+  );
 
   const handleUserTypeChange = () => {
     setFieldsDisabled(false);
@@ -143,7 +137,8 @@ const LoginPage = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            layout="vertical">
+            layout="vertical"
+          >
             <Form.Item
               name="username"
               label="Username"
@@ -152,7 +147,8 @@ const LoginPage = () => {
                   required: true,
                   message: "Please enter your username!",
                 },
-              ]}>
+              ]}
+            >
               <Input
                 prefix={<MailOutlined className="text-gray-400" />}
                 placeholder="your username"
@@ -168,7 +164,8 @@ const LoginPage = () => {
                   required: true,
                   message: "Please enter your password!",
                 },
-              ]}>
+              ]}
+            >
               <Input.Password
                 prefix={<LockOutlined className="text-gray-400" />}
                 placeholder="••••••••"
@@ -180,13 +177,7 @@ const LoginPage = () => {
               <Form.Item name="remember" valuePropName="checked" noStyle>
                 <Checkbox>Remember me</Checkbox>
               </Form.Item>
-
-              <button
-                type="button"
-                onClick={handleForgotPassword}
-                className="text-primary hover:underline text-sm font-medium cursor-pointer">
-                Forgot password?
-              </button>
+              <ForgotPassowrd />
             </div>
 
             <Form.Item>
@@ -196,7 +187,8 @@ const LoginPage = () => {
                 size="large"
                 block
                 loading={loading}
-                style={{ backgroundColor: "#004792", borderColor: "#004792" }}>
+                style={{ backgroundColor: "#004792", borderColor: "#004792" }}
+              >
                 Login
               </Button>
             </Form.Item>
@@ -206,11 +198,14 @@ const LoginPage = () => {
             <div className="text-center">
               <p className="text-gray-600">
                 Don’t have an account?{" "}
-                <Link
-                  to="/signup"
-                  className="text-primary hover:text-[#003366] font-medium">
-                  Sign up
-                </Link>
+                <Dropdown overlay={signUpMenu} trigger={["click"]}>
+                  <span
+                    type="link"
+                    className="text-blue-500 font-semibold  mx-1  transition-opacity cursor-pointer  duration-300 hover:opacity-70"
+                  >
+                    Sign Up
+                  </span>
+                </Dropdown>
               </p>
             </div>
           </Form>
@@ -234,60 +229,19 @@ const LoginPage = () => {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg">
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                ></path>
               </svg>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Forgot Password Modal */}
-      <Modal
-        title="Password Reset"
-        open={forgotPasswordModalVisible}
-        onCancel={handleCancelForgotPassword}
-        footer={null}>
-        <Form
-          form={forgotPasswordForm}
-          layout="vertical"
-          onFinish={handleForgotPasswordSubmit}>
-          <p className="mb-4">
-            Please enter your email address. We will send you a link to reset
-            your password.
-          </p>
-
-          <Form.Item
-            name="email"
-            label="Email Address"
-            rules={[
-              {
-                required: true,
-                message: "Please enter your email address!",
-              },
-              {
-                type: "email",
-                message: "Please enter a valid email!",
-              },
-            ]}>
-            <Input
-              prefix={<MailOutlined className="text-gray-400" />}
-              placeholder="your@email.com"
-              size="large"
-            />
-          </Form.Item>
-
-          <Form.Item>
-            <Button type="primary" htmlType="submit" size="large" block>
-              Send Reset Link
-            </Button>
-          </Form.Item>
-        </Form>
-      </Modal>
 
       {/* Success/Error Modal */}
       <Modal
@@ -299,7 +253,8 @@ const LoginPage = () => {
         }
         okText={modalType === "success" ? "OK" : "Try Again"}
         closable={false}
-        maskClosable={false}>
+        maskClosable={false}
+      >
         <div style={{ textAlign: "center", padding: "20px 0" }}>
           {modalType === "success" ? (
             <CheckCircleOutlined

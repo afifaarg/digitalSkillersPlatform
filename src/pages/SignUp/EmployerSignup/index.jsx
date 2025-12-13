@@ -41,7 +41,7 @@ const EmployerSignup = () => {
     email: "",
     phone: "",
     address: "",
-    website: "",
+    // website: "",
     username: "",
     password: "",
     terms: false,

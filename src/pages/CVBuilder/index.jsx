@@ -201,7 +201,7 @@ const CVBuilder = () => {
         {/* Header */}
         <header className="flex flex-col mb-8 p-4 bg-white rounded-xl shadow-sm">
           <a
-            href="./index.html"
+            href="/"
             className="text-[#161349] flex gap-2 items-center font-medium hover:underline"
           >
             <svg

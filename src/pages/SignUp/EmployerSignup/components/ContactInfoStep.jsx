@@ -119,7 +119,7 @@ const ContactInfoStep = ({
         />
       </Form.Item>
 
-      <Form.Item
+      {/* <Form.Item
         name="website"
         label="Website (Optional)"
         rules={[{ type: "url", message: "Please enter a valid URL!" }]}
@@ -135,7 +135,7 @@ const ContactInfoStep = ({
             )
           }
         />
-      </Form.Item>
+      </Form.Item> */}
     </Card>
   );
 };
