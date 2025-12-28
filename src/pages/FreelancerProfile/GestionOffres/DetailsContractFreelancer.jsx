@@ -50,6 +50,7 @@ import { selectDetailsContract } from "../../../store/features/gestionProfileFre
 import InvoiceModal from "./GestionDevis/CreateDevis/InvoiceModal";
 import DetailsContractSide from "./DetailsContractSide";
 import HistoriqueInvoices from "./GestionDevis/HistoriqueInvoices";
+import NDASignatureVerification from "./NDASignatureVerification";
 
 const DetailsContractFreelancer = () => {
   const [messageText, setMessageText] = useState("");
@@ -216,7 +217,8 @@ const DetailsContractFreelancer = () => {
         <Button
           icon={<ArrowLeftOutlined />}
           onClick={() => navigate("/MesOffres")}
-          className="mt-4">
+          className="mt-4"
+        >
           Back to Offers
         </Button>
       </div>
@@ -226,6 +228,12 @@ const DetailsContractFreelancer = () => {
   const stepItems = getStepItems(contract.status);
   const currentStep = getStepStatus(contract.status_display);
   const progressPercent = getProgressPercent(contract.status);
+  if (
+    !contract.contract_nda_signed_by_employer ||
+    !contract.contract_nda_signed_by_freelancer
+  ) {
+    return <NDASignatureVerification contract={contract} />;
+  }
 
   return (
     <>
@@ -236,7 +244,8 @@ const DetailsContractFreelancer = () => {
             <Button
               icon={<ArrowLeftOutlined />}
               onClick={() => navigate("/MesOffres")}
-              className="flex items-center">
+              className="flex items-center"
+            >
               Back to Contracts
             </Button>
 
@@ -320,7 +329,8 @@ const DetailsContractFreelancer = () => {
                           <Tag
                             color={getStatusColor(contract.status)}
                             icon={getStatusIcon(contract.status)}
-                            className="text-sm px-3 py-1">
+                            className="text-sm px-3 py-1"
+                          >
                             {contract.status_display}
                           </Tag>
                         </div>
@@ -330,7 +340,8 @@ const DetailsContractFreelancer = () => {
                           <Col xs={24} sm={8}>
                             <Card
                               size="small"
-                              className="text-center border-0 bg-blue-50">
+                              className="text-center border-0 bg-blue-50"
+                            >
                               <Statistic
                                 title="Payment Type"
                                 value={contract.payment_type_display}
@@ -342,7 +353,8 @@ const DetailsContractFreelancer = () => {
                           <Col xs={24} sm={8}>
                             <Card
                               size="small"
-                              className="text-center border-0 bg-green-50">
+                              className="text-center border-0 bg-green-50"
+                            >
                               <Statistic
                                 title="Hourly Rate"
                                 value={contract.hourly_rate}
@@ -355,7 +367,8 @@ const DetailsContractFreelancer = () => {
                           <Col xs={24} sm={8}>
                             <Card
                               size="small"
-                              className="text-center border-0 bg-purple-50">
+                              className="text-center border-0 bg-purple-50"
+                            >
                               <Statistic
                                 title="Estimated Total"
                                 value={calculateEstimatedTotal()}
@@ -372,7 +385,8 @@ const DetailsContractFreelancer = () => {
                           column={{ xs: 1, sm: 2 }}
                           bordered
                           size="small"
-                          className="custom-descriptions">
+                          className="custom-descriptions"
+                        >
                           <Descriptions.Item label="Contract Title" span={2}>
                             <Text strong>{contract.title}</Text>
                           </Descriptions.Item>
@@ -432,7 +446,8 @@ const DetailsContractFreelancer = () => {
                                           ) : (
                                             <ClockCircleOutlined />
                                           )
-                                        }>
+                                        }
+                                      >
                                         {milestone.completed
                                           ? "Completed"
                                           : "Pending"}
@@ -440,7 +455,8 @@ const DetailsContractFreelancer = () => {
                                       milestone.amount && (
                                         <Text strong>${milestone.amount}</Text>
                                       ),
-                                    ]}>
+                                    ]}
+                                  >
                                     <List.Item.Meta
                                       avatar={
                                         <Avatar
@@ -502,7 +518,8 @@ const DetailsContractFreelancer = () => {
                                   avatar={
                                     <Badge
                                       dot={item.sender === "employer"}
-                                      color="#52c41a">
+                                      color="#52c41a"
+                                    >
                                       <Avatar src={item.avatar} />
                                     </Badge>
                                   }
@@ -513,7 +530,8 @@ const DetailsContractFreelancer = () => {
                                           item.sender === "me"
                                             ? "text-blue-600"
                                             : "text-gray-900"
-                                        }>
+                                        }
+                                      >
                                         {item.name}
                                       </span>
                                       <span className="text-xs text-gray-500">
@@ -527,7 +545,8 @@ const DetailsContractFreelancer = () => {
                                         item.sender === "me"
                                           ? "bg-blue-50 p-3 rounded-lg"
                                           : "bg-white p-3 rounded-lg border"
-                                      }>
+                                      }
+                                    >
                                       {item.content}
                                     </div>
                                   }
@@ -550,7 +569,8 @@ const DetailsContractFreelancer = () => {
                             onClick={handleSendMessage}
                             icon={<MessageOutlined />}
                             className="self-end"
-                            disabled={!messageText.trim()}>
+                            disabled={!messageText.trim()}
+                          >
                             Send
                           </Button>
                         </div>

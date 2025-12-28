@@ -59,6 +59,7 @@ export const mesContractsService = (freelancerId) => {
 export const detailsContractService = (contractId) => {
   return axiosInstance.get(`${freelancerContractUrl}${contractId}`);
 };
+
 export const offresPostulablesService = () => {
   return axiosInstance.get(`${offresPostualblesUrl}`);
 };
