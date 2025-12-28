@@ -63,6 +63,7 @@ const CreateOfferForm = () => {
 
     // Step 3: Description
     description: "",
+    cahier_charge: "",
     work_preference: [],
   });
 
@@ -349,8 +350,7 @@ const CreateOfferForm = () => {
                 }
                 rules={[
                   { required: true, message: "Please select job category!" },
-                ]}
-              >
+                ]}>
                 <Select
                   size="large"
                   placeholder="Select a category"
@@ -362,8 +362,7 @@ const CreateOfferForm = () => {
                     option.children
                       .toLowerCase()
                       .indexOf(input.toLowerCase()) >= 0
-                  }
-                >
+                  }>
                   {jobCategories.map((category) => (
                     <Option key={category} value={category}>
                       {category}
@@ -383,8 +382,7 @@ const CreateOfferForm = () => {
                 }
                 rules={[
                   { required: true, message: "Please select job field!" },
-                ]}
-              >
+                ]}>
                 <Select
                   size="large"
                   placeholder="Select a specific role"
@@ -397,8 +395,7 @@ const CreateOfferForm = () => {
                     option.children
                       .toLowerCase()
                       .indexOf(input.toLowerCase()) >= 0
-                  }
-                >
+                  }>
                   {jobFields.map((field) => (
                     <Option key={field} value={field}>
                       {field}
@@ -418,8 +415,7 @@ const CreateOfferForm = () => {
                 }
                 rules={[
                   { required: true, message: "Please input the job title!" },
-                ]}
-              >
+                ]}>
                 <Input
                   size="large"
                   placeholder="e.g. Senior React Developer, UX Designer, etc."
@@ -439,13 +435,11 @@ const CreateOfferForm = () => {
                 }
                 rules={[
                   { required: true, message: "Please select project type!" },
-                ]}
-              >
+                ]}>
                 <Select
                   size="large"
                   className="rounded-lg"
-                  value={formData.project_type}
-                >
+                  value={formData.project_type}>
                   <Option value="short-term">Short Term</Option>
                   <Option value="long-term">Long Term</Option>
                   <Option value="one-time">One Time</Option>
@@ -466,13 +460,11 @@ const CreateOfferForm = () => {
                     required: true,
                     message: "Please select experience level!",
                   },
-                ]}
-              >
+                ]}>
                 <Select
                   size="large"
                   className="rounded-lg"
-                  value={formData.experience_level}
-                >
+                  value={formData.experience_level}>
                   <Option value="entry-level">Entry Level (0-2 years)</Option>
                   <Option value="mid-level">Mid Level (2-5 years)</Option>
                   <Option value="senior-level">Senior Level (5+ years)</Option>
@@ -503,13 +495,11 @@ const CreateOfferForm = () => {
                   }
                   rules={[
                     { required: true, message: "Please select budget type!" },
-                  ]}
-                >
+                  ]}>
                   <Select
                     size="large"
                     className="rounded-lg"
-                    value={formData.budget_type}
-                  >
+                    value={formData.budget_type}>
                     <Option value="fixed">Fixed Price</Option>
                     <Option value="hourly">Hourly Rate</Option>
                   </Select>
@@ -525,8 +515,7 @@ const CreateOfferForm = () => {
                   }
                   rules={[
                     { required: true, message: "Please enter minimum budget!" },
-                  ]}
-                >
+                  ]}>
                   <InputNumber
                     min={0}
                     size="large"
@@ -551,8 +540,7 @@ const CreateOfferForm = () => {
                   }
                   rules={[
                     { required: true, message: "Please enter maximum budget!" },
-                  ]}
-                >
+                  ]}>
                   <InputNumber
                     min={0}
                     size="large"
@@ -599,8 +587,7 @@ const CreateOfferForm = () => {
                           }));
                           form.setFieldsValue({ skills: updatedSkills });
                         }
-                      }}
-                    >
+                      }}>
                       {skill} +
                     </Tag>
                   ))}
@@ -622,8 +609,7 @@ const CreateOfferForm = () => {
                       required: true,
                       message: "Please add at least one skill!",
                     },
-                  ]}
-                >
+                  ]}>
                   <Select
                     mode="multiple"
                     size="large"
@@ -646,8 +632,7 @@ const CreateOfferForm = () => {
                     <Text strong className="text-gray-700">
                       Languages
                     </Text>
-                  }
-                >
+                  }>
                   <Select
                     mode="multiple"
                     size="large"
@@ -680,8 +665,7 @@ const CreateOfferForm = () => {
             }
             rules={[
               { required: true, message: "Please enter job description!" },
-            ]}
-          >
+            ]}>
             <TextArea
               rows={8}
               placeholder="Describe the job responsibilities, requirements, project details, and what makes this opportunity special..."
@@ -701,20 +685,45 @@ const CreateOfferForm = () => {
             }
             rules={[
               { required: true, message: "Please select work preference!" },
-            ]}
-          >
+            ]}>
             <Select
               mode="multiple"
               placeholder="Select work preferences"
               size="large"
               className="rounded-lg"
-              value={formData.work_preference}
-            >
+              value={formData.work_preference}>
               <Option value="remote">Remote</Option>
               <Option value="on-site">On-site</Option>
               <Option value="hybrid">Hybrid</Option>
               <Option value="flexible">Flexible Hours</Option>
             </Select>
+          </Form.Item>
+        </div>
+      ),
+    },
+    {
+      title: "Scope of Work (detailed)",
+      icon: <ToolOutlined />,
+      content: (
+        <div className="space-y-6">
+          <Form.Item
+            name="cahier_charge"
+            label={
+              <Text strong className="text-gray-700">
+                Scope of Work
+              </Text>
+            }
+            rules={[
+              { required: true, message: "Please enter the Scope of Work!" },
+            ]}>
+            <TextArea
+              rows={8}
+              placeholder="Scope of Work"
+              className="rounded-lg resize-none"
+              value={formData.cahier_charge}
+              showCount
+              maxLength={2000}
+            />
           </Form.Item>
         </div>
       ),
@@ -860,8 +869,7 @@ const CreateOfferForm = () => {
                   <Tag
                     key={i}
                     color="orange"
-                    className="rounded-full px-3 py-1 border-0"
-                  >
+                    className="rounded-full px-3 py-1 border-0">
                     {pref}
                   </Tag>
                 ))}
@@ -878,8 +886,7 @@ const CreateOfferForm = () => {
                   <Tag
                     key={i}
                     color="green"
-                    className="rounded-full px-3 py-1 border-0"
-                  >
+                    className="rounded-full px-3 py-1 border-0">
                     {lang}
                   </Tag>
                 ))}
@@ -897,8 +904,7 @@ const CreateOfferForm = () => {
               <Tag
                 key={i}
                 color="blue"
-                className="rounded-full px-3 py-1 border-0"
-              >
+                className="rounded-full px-3 py-1 border-0">
                 {skill}
               </Tag>
             ))}
@@ -943,8 +949,7 @@ const CreateOfferForm = () => {
           form={form}
           layout="vertical"
           onFieldsChange={handleFormChange}
-          className="mb-6"
-        >
+          className="mb-6">
           <div className="min-h-[400px]">{steps[currentStep].content}</div>
 
           <Divider />
@@ -956,8 +961,7 @@ const CreateOfferForm = () => {
                   onClick={prev}
                   icon={<ArrowLeftOutlined />}
                   size="large"
-                  className="rounded-lg px-6"
-                >
+                  className="rounded-lg px-6">
                   Previous
                 </Button>
               )}
@@ -970,8 +974,7 @@ const CreateOfferForm = () => {
                   onClick={next}
                   icon={<ArrowRightOutlined />}
                   size="large"
-                  className="rounded-lg px-6"
-                >
+                  className="rounded-lg px-6">
                   Next
                 </Button>
               )}
@@ -982,8 +985,7 @@ const CreateOfferForm = () => {
                     onClick={showPreview}
                     icon={<EyeOutlined />}
                     size="large"
-                    className="rounded-lg px-6"
-                  >
+                    className="rounded-lg px-6">
                     Preview
                   </Button>
                   <Popconfirm
@@ -991,15 +993,13 @@ const CreateOfferForm = () => {
                     description="Are you sure you want to publish this job offer?"
                     onConfirm={handleSubmit}
                     okText="Create Offer"
-                    cancelText="Cancel"
-                  >
+                    cancelText="Cancel">
                     <Button
                       type="primary"
                       loading={loading}
                       icon={<RocketOutlined />}
                       size="large"
-                      className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600"
-                    >
+                      className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600">
                       Create Offer
                     </Button>
                   </Popconfirm>
@@ -1021,8 +1021,7 @@ const CreateOfferForm = () => {
             key="back"
             onClick={() => setPreviewVisible(false)}
             size="large"
-            className="rounded-lg px-6"
-          >
+            className="rounded-lg px-6">
             Back to Edit
           </Button>,
           <Popconfirm
@@ -1030,19 +1029,16 @@ const CreateOfferForm = () => {
             title="Confirm offer creation?"
             onConfirm={handleSubmit}
             okText="Create Offer"
-            cancelText="Cancel"
-          >
+            cancelText="Cancel">
             <Button
               type="primary"
               loading={loading}
               size="large"
-              className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600"
-            >
+              className="rounded-lg px-6 bg-green-600 hover:bg-green-700 border-green-600">
               Confirm & Create
             </Button>
           </Popconfirm>,
-        ]}
-      >
+        ]}>
         {renderPreview()}
       </Modal>
       {modalVisible && (
