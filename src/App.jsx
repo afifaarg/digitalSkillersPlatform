@@ -17,7 +17,6 @@ import OfferList from "./pages/EmployeurProfile/gestionOffres/ListeOffres/OfferL
 import ContractWorkSpace from "./pages/EmployeurProfile/gestionOffres/ContractWorkSpace";
 import DetailsOffre from "./pages/EmployeurProfile/gestionOffres/DetailsOffre/DetailsOffre";
 import DetailsOffreFreelancer from "./pages/FreelancerProfile/GestionOffres/DetailsContractFreelancer";
-import FreelancerDashboard from "./pages/FreelancerProfile/FreelancerDashboard";
 import FreelancerLayout from "./layout/FreelancerLayout/FreelancerLayout";
 import FreelancerProfile from "./pages/FreelancerProfile/Profile";
 import EmployerProfile from "./pages/EmployeurProfile/ProfilePage";
@@ -29,9 +28,9 @@ import { useEffect, useState } from "react";
 import { axiosInstance } from "./store/axiosConfig";
 import CVIDS from "./pages/FreelancerProfile/CVIDS";
 import FreelancerDataBase from "./pages/EmployeurProfile/FreelancerDataBase";
-import CvIdMaker from "./pages/FreelancerProfile/CVIDS/CvIdMaker";
 import Reclamations from "./pages/FreelancerProfile/Reclamations";
 import CVBuilder from "./pages/CVBuilder";
+import CvIdMaker from "./pages/FreelancerProfile/CVIDS/CvIdMaker";
 
 const App = () => {
   const [isTokenValid, setIsTokenValid] = useState(true);

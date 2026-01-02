@@ -50,7 +50,6 @@ import {
   FileTextOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { freelancerOffers } from "../mockData";
 import { useDispatch, useSelector } from "react-redux";
 import {
   selectMesContracts,

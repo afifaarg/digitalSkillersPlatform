@@ -5,11 +5,7 @@ import {
   SolutionOutlined,
   BookOutlined,
   DollarOutlined,
-  GlobalOutlined,
   LockOutlined,
-  CheckCircleOutlined,
-  ExclamationCircleOutlined,
-  WomanOutlined,
 } from "@ant-design/icons";
 import PersonalInfoStep from "./components/PersonalInfoStep";
 import ProfessionalProfileStep from "./components/ProfessionalProfileStep";
@@ -19,9 +15,10 @@ import AccountStep from "./components/AccountStep";
 import ProgressControls from "./components/ProgressControls";
 import { useDispatch, useSelector } from "react-redux";
 import { signUpFreelancerAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import { selectSignUpFreelancer } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
+import ResultModal from "../../../components/ResultModal";
 
 const { Step } = Steps;
 const { Title, Text } = Typography;
@@ -33,23 +30,10 @@ const FreelancerSignup = () => {
   const [modalType, setModalType] = useState("");
   const [modalMessage, setModalMessage] = useState("");
   const [portfolioFiles, setPortfolioFiles] = useState([]);
-  const [isFemaleTheme, setIsFemaleTheme] = useState(false);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const { isError, loading, success } = useSelector(selectSignUpFreelancer);
-
-  // Check for gender parameter on component mount
-  useEffect(() => {
-    const gender = location.state?.gender;
-    if (gender === "female") {
-      setIsFemaleTheme(true);
-      // You can also pre-fill gender in the form if you have that field
-      form.setFieldsValue({ gender: "female" });
-    }
-  }, [location]);
 
   const initialValues = {
     // Personal Info
@@ -58,7 +42,7 @@ const FreelancerSignup = () => {
     email: "",
     phone: "",
     location: "",
-    gender: "", // Add gender field if not already present
+    gender: "",
 
     // Professional Profile
     jobTitle: "",
@@ -92,15 +76,6 @@ const FreelancerSignup = () => {
 
   const [form] = Form.useForm();
 
-  // Theme configuration based on gender
-  const themeConfig = {
-    primaryColor: isFemaleTheme ? "#e91e63" : "#1890ff", // Pink for female, Blue default
-    backgroundColor: isFemaleTheme ? "#fdf2f8" : "#f0f2f5", // Light pink for female
-    textColor: isFemaleTheme ? "#831843" : "#000000", // Dark pink for female
-    titlePrefix: isFemaleTheme ? "HER " : "",
-  };
-
-  // Handle form field changes
   const handleFormChange = (changedFields, allFields) => {
     const updatedValues = {};
     allFields.forEach((field) => {
@@ -186,8 +161,6 @@ const FreelancerSignup = () => {
           ? dayjs(work.end_date).format("YYYY-MM-DD")
           : null,
       })),
-      // Include gender information
-      gender: isFemaleTheme ? "female" : finalValues.gender,
     };
 
     dispatch(
@@ -202,15 +175,29 @@ const FreelancerSignup = () => {
     );
   };
 
-  const handleResponseSignUp = (isError) => {
+  const handleResponseSignUp = (isError, error) => {
     if (isError) {
-      showModal("error", "Registration failed. Please check your information.");
-    } else {
-      const successMessage = isFemaleTheme
-        ? "HER Skills registration successful! Welcome to our community of talented women."
-        : "Registration successful! You can now login with your credentials.";
+      const errorData = error.response?.data;
+      const errorMessage = errorData
+        ? `Registration failed: ${
+            errorData.email?.[0] ||
+            errorData.phone?.[0] ||
+            errorData.username?.[0] ||
+            errorData.detail ||
+            errorData.message ||
+            Object.values(errorData)[0]?.[0] ||
+            "Invalid data"
+          }`
+        : `Registration failed: ${
+            error.message || "Please check your information."
+          }`;
 
-      showModal("success", successMessage);
+      showModal("error", errorMessage);
+    } else {
+      showModal(
+        "success",
+        "Registration successful! You can now login with your credentials."
+      );
     }
   };
 
@@ -219,18 +206,15 @@ const FreelancerSignup = () => {
     setModalMessage(message);
     setModalVisible(true);
   };
-
-  const handleModalOk = () => {
+  const closeModal = () => {
     setModalVisible(false);
-    if (modalType === "success") {
-      navigate("/login");
-    }
+    if (modalType === "success") navigate("/login");
   };
 
   const steps = [
     {
       title: "Personal Info",
-      icon: isFemaleTheme ? <WomanOutlined /> : <UserOutlined />,
+      icon: <UserOutlined />,
       content: (
         <PersonalInfoStep
           form={form}
@@ -238,7 +222,6 @@ const FreelancerSignup = () => {
           onFormChange={handleFormChange}
           formValues={formValues}
           onValuesChange={onValuesChange}
-          isFemaleTheme={isFemaleTheme}
         />
       ),
     },
@@ -251,7 +234,6 @@ const FreelancerSignup = () => {
           initialValues={initialValues}
           onFormChange={handleFormChange}
           formValues={formValues}
-          isFemaleTheme={isFemaleTheme}
         />
       ),
     },
@@ -264,7 +246,6 @@ const FreelancerSignup = () => {
           initialValues={initialValues}
           onFormChange={handleFormChange}
           formValues={formValues}
-          isFemaleTheme={isFemaleTheme}
         />
       ),
     },
@@ -277,7 +258,6 @@ const FreelancerSignup = () => {
           initialValues={initialValues}
           onFormChange={handleFormChange}
           formValues={formValues}
-          isFemaleTheme={isFemaleTheme}
         />
       ),
     },
@@ -290,46 +270,26 @@ const FreelancerSignup = () => {
           initialValues={initialValues}
           onFormChange={handleFormChange}
           formValues={formValues}
-          isFemaleTheme={isFemaleTheme}
         />
       ),
     },
   ];
 
   return (
-    <div
-      className="min-h-screen py-12 px-4"
-      style={{ backgroundColor: themeConfig.backgroundColor }}>
+    <div className="min-h-screen py-12 px-4 bg-gray-50">
       <div className="max-w-5xl mx-auto bg-white rounded-xl shadow-sm p-6">
         <div className="text-center mb-8">
-          <Title
-            level={2}
-            className="mb-2"
-            style={{ color: themeConfig.primaryColor }}>
-            {themeConfig.titlePrefix}Freelancer Registration
+          <Title level={2} className="mb-2 text-blue-600">
+            Freelancer Registration
           </Title>
           <Text type="secondary">
-            {isFemaleTheme
-              ? "Join our community of talented women professionals"
-              : "Complete your profile to start getting projects"}
+            Complete your profile to start getting projects
           </Text>
-          {isFemaleTheme && (
-            <div className="mt-2">
-              <WomanOutlined
-                style={{ color: themeConfig.primaryColor, fontSize: "24px" }}
-              />
-            </div>
-          )}
         </div>
 
         <Steps current={current} className="mb-8" labelPlacement="vertical">
           {steps.map((item) => (
-            <Step
-              key={item.title}
-              title={item.title}
-              icon={item.icon}
-              className={isFemaleTheme ? "custom-pink-steps" : ""}
-            />
+            <Step key={item.title} title={item.title} icon={item.icon} />
           ))}
         </Steps>
 
@@ -340,7 +300,8 @@ const FreelancerSignup = () => {
           preserve={false}
           initialValues={{ ...initialValues, ...formValues }}
           onFieldsChange={handleFormChange}
-          onValuesChange={onValuesChange}>
+          onValuesChange={onValuesChange}
+        >
           {steps[current].content}
 
           <ProgressControls
@@ -350,51 +311,17 @@ const FreelancerSignup = () => {
             next={next}
             onFinish={onFinish}
             loading={loading}
-            isFemaleTheme={isFemaleTheme}
           />
         </Form>
-
-        <Modal
-          visible={modalVisible}
-          onOk={handleModalOk}
-          onCancel={() => setModalVisible(false)}
-          cancelButtonProps={
-            modalType === "success" ? { style: { display: "none" } } : {}
-          }
-          okText={modalType === "success" ? "Go to Login" : "Try Again"}
-          closable={false}
-          maskClosable={false}
-          okButtonProps={
-            isFemaleTheme
-              ? {
-                  style: {
-                    backgroundColor: themeConfig.primaryColor,
-                    borderColor: themeConfig.primaryColor,
-                  },
-                }
-              : {}
-          }>
-          <div style={{ textAlign: "center", padding: "20px 0" }}>
-            {modalType === "success" ? (
-              <CheckCircleOutlined
-                style={{
-                  fontSize: "48px",
-                  color: isFemaleTheme ? themeConfig.primaryColor : "#52c41a",
-                  marginBottom: "16px",
-                }}
-              />
-            ) : (
-              <ExclamationCircleOutlined
-                style={{
-                  fontSize: "48px",
-                  color: "#ff4d4f",
-                  marginBottom: "16px",
-                }}
-              />
-            )}
-            <p>{modalMessage}</p>
-          </div>
-        </Modal>
+        {modalVisible && (
+          <ResultModal
+            modalVisible={modalVisible}
+            modalMessage={modalMessage}
+            closeModal={closeModal}
+            setModalVisible={setModalVisible}
+            modalType={modalType}
+          />
+        )}
       </div>
     </div>
   );
