@@ -3,8 +3,12 @@ import { Card, Button, Modal, message, Spin, Alert } from "antd";
 import { CreditCardOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { selectSubscribeToPlan } from "../../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import {
+	selectConfirmPaiement,
+	selectSubscribeToPlan,
+} from "../../../../store/features/gestionUtilisateurs/gestionUsersSlice";
+import {
+	confirmPaiementAsync,
 	logoutAsync,
 	subscribeToPlanAsync,
 } from "../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
@@ -19,9 +23,8 @@ import {
 	useElements,
 } from "@stripe/react-stripe-js";
 
-// Load your publishable key
 const stripePromise = loadStripe(
-	"pk_test_51T7LgGKyL855nmIlMRgreRGEI9gwOjTI22nBRlhDGNTYf25xdOqVdYdBF9FCVmmBfwuF77bn6nlValKaQFLdYPDp00wOpFS3PB",
+	"pk_test_51SQnv6JCipn1apbebWrChb47Fk4xGE2oWQO1FZDNvx5jNBdtY3mcu7NaHcuN3p6Wo58XDUVG8NcryEL9AEaboWMp00vUXhdJMi",
 );
 
 const StripePaymentForm = ({
@@ -63,7 +66,6 @@ const StripePaymentForm = ({
 			return;
 		}
 
-		// Build subscription payload
 		const startDate = new Date().toISOString();
 		const endDate = new Date();
 		endDate.setDate(endDate.getDate() + selectedPlan.duration_days);
@@ -72,87 +74,116 @@ const StripePaymentForm = ({
 			plan: selectedPlan.id,
 			start_date: startDate,
 			end_date: endDate.toISOString(),
-			payment_method_id: paymentMethod.id, // send payment method id to backend
+			payment_method_id: paymentMethod.id,
 			is_active: false,
 		};
 
-		// Dispatch backend payment action
-		dispatch(
-			subscribeToPlanAsync(subscriptionPayload, (isError) => {
-				setProcessing(false);
-				if (isError) onPaymentError("Payment failed. Please try again.");
-				else onPaymentSuccess();
-			}),
-		);
+		dispatch(subscribeToPlanAsync(subscriptionPayload, handleResponse));
 	};
 
+	const handleResponse = async (isError, result) => {
+		console.log("Payment response from backend:", { isError, result });
+		setProcessing(false);
+		if (isError) onPaymentError("Payment failed. Please try again.");
+		else if (result.requires_action) {
+			let payment_intent_id = result.payment_intent_id;
+			let plan_id = result.plan_id;
+			const resultStripe = await stripe.confirmCardPayment(
+				result.client_secret,
+			);
+
+			if (resultStripe.error) {
+				onPaymentError(resultStripe.error.message);
+			} else if (resultStripe.paymentIntent.status === "succeeded") {
+				dispatch(
+					confirmPaiementAsync(
+						{ payment_intent_id: payment_intent_id, plan_id: plan_id },
+						(isError, result) => {
+							if (!isError) {
+								onPaymentSuccess();
+							} else {
+								onPaymentError("Failed to confirm payment.");
+							}
+						},
+					),
+				);
+			}
+		} else onPaymentSuccess();
+	};
+	const { loading: loadingConfirmation } = useSelector(selectConfirmPaiement);
 	return (
-		<form onSubmit={handleSubmit}>
-			<div
-				style={{
-					marginBottom: "16px",
-					padding: "12px",
-					backgroundColor: "#f5f5f5",
-					borderRadius: "6px",
-				}}
-			>
+		<Spin
+			spinning={loadingConfirmation || loading}
+			size='large'
+			tip='Processing payment...'
+		>
+			<form onSubmit={handleSubmit}>
 				<div
 					style={{
-						display: "flex",
-						justifyContent: "space-between",
-						marginBottom: "8px",
-					}}
-				>
-					<span>Plan:</span>
-					<strong>{selectedPlan?.name_plan}</strong>
-				</div>
-				<div
-					style={{
-						display: "flex",
-						justifyContent: "space-between",
-						marginBottom: "8px",
-					}}
-				>
-					<span>Amount:</span>
-					<strong>{formatPrice(selectedPlan)}</strong>
-				</div>
-				<div style={{ display: "flex", justifyContent: "space-between" }}>
-					<span>Duration:</span>
-					<strong>{selectedPlan?.duration_days} days</strong>
-				</div>
-			</div>
-
-			<div style={{ marginBottom: "16px" }}>
-				<label>Card Details</label>
-				<div
-					style={{
+						marginBottom: "16px",
 						padding: "12px",
-						border: "1px solid #d9d9d9",
-						borderRadius: "4px",
+						backgroundColor: "#f5f5f5",
+						borderRadius: "6px",
 					}}
 				>
-					<CardElement options={{ hidePostalCode: true }} />
+					<div
+						style={{
+							display: "flex",
+							justifyContent: "space-between",
+							marginBottom: "8px",
+						}}
+					>
+						<span>Plan:</span>
+						<strong>{selectedPlan?.name_plan}</strong>
+					</div>
+					<div
+						style={{
+							display: "flex",
+							justifyContent: "space-between",
+							marginBottom: "8px",
+						}}
+					>
+						<span>Amount:</span>
+						<strong>{formatPrice(selectedPlan)}</strong>
+					</div>
+					<div style={{ display: "flex", justifyContent: "space-between" }}>
+						<span>Duration:</span>
+						<strong>{selectedPlan?.duration_days} days</strong>
+					</div>
 				</div>
-			</div>
 
-			<Button
-				type='primary'
-				htmlType='submit'
-				loading={processing}
-				disabled={processing}
-				style={{ width: "100%", height: "45px", fontSize: "16px" }}
-			>
-				{processing
-					? "Processing Payment..."
-					: `Pay ${formatPrice(selectedPlan)}`}
-			</Button>
+				<div style={{ marginBottom: "16px" }}>
+					<label>Card Details</label>
+					<div
+						style={{
+							padding: "12px",
+							border: "1px solid #d9d9d9",
+							borderRadius: "4px",
+						}}
+					>
+						<CardElement options={{ hidePostalCode: true }} />
+					</div>
+				</div>
 
-			<div style={{ textAlign: "center", marginTop: "12px" }}>
-				<p style={{ fontSize: "12px", color: "#999", marginTop: "8px" }}>
-					Your payment is secure and encrypted
-				</p>
-			</div>
-		</form>
+				<Button
+					type='primary'
+					htmlType='submit'
+					loading={processing}
+					disabled={processing}
+					style={{ width: "100%", height: "45px", fontSize: "16px" }}
+				>
+					{processing
+						? "Processing Payment..."
+						: `Pay ${formatPrice(selectedPlan)}`}
+				</Button>
+
+				<div style={{ textAlign: "center", marginTop: "12px" }}>
+					<p style={{ fontSize: "12px", color: "#999", marginTop: "8px" }}>
+						Your payment is secure and encrypted
+					</p>
+				</div>
+			</form>
+		</Spin>
 	);
 };
 
@@ -180,7 +211,6 @@ const StripePayment = ({
 			message.success(
 				`Congratulations! You are now subscribed to ${selectedPlan.name_plan}`,
 			);
-			// Optional logout flow
 			dispatch(
 				logoutAsync(refreshToken, () => {
 					localStorage.clear();

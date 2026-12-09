@@ -1,50 +1,54 @@
 import React, { useEffect, useState } from "react";
 import {
-  Card,
-  Avatar,
-  Steps,
-  Button,
-  Divider,
-  Tag,
-  List,
-  Input,
-  Descriptions,
-  Tabs,
-  Alert,
-  Row,
-  Col,
-  Statistic,
-  Badge,
-  Progress,
-  Spin,
+	Card,
+	Avatar,
+	Steps,
+	Button,
+	Divider,
+	Tag,
+	List,
+	Input,
+	Descriptions,
+	Tabs,
+	Alert,
+	Row,
+	Col,
+	Statistic,
+	Badge,
+	Progress,
+	Spin,
+	Flex,
+	Typography,
+	Space,
+	Tooltip,
+	Empty,
 } from "antd";
 import {
-  ArrowLeftOutlined,
-  MessageOutlined,
-  DollarOutlined,
-  FileTextOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  UserOutlined,
-  CloseCircleFilled,
-  CalendarOutlined,
-  DollarCircleOutlined,
-  FileDoneOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
-  CheckCircleFilled,
-  CloseCircleOutlined,
-  EyeOutlined,
-  FolderAddFilled,
+	ArrowLeftOutlined,
+	MessageOutlined,
+	DollarOutlined,
+	FileTextOutlined,
+	CheckCircleOutlined,
+	ClockCircleOutlined,
+	UserOutlined,
+	CloseCircleFilled,
+	CalendarOutlined,
+	DollarCircleOutlined,
+	FileDoneOutlined,
+	PlayCircleOutlined,
+	PauseCircleOutlined,
+	CheckCircleFilled,
+	CloseCircleOutlined,
+	EyeOutlined,
+	FolderAddFilled,
+	MailOutlined,
+	StarOutlined,
+	SafetyOutlined,
+	ThunderboltOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useDispatch, useSelector } from "react-redux";
-
-const { TextArea } = Input;
-const { Step } = Steps;
-const { Text } = Typography;
-import Typography from "antd/es/typography/Typography";
 import { detailsContractAsync } from "../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
 import { selectDetailsContract } from "../../../store/features/gestionProfileFreelancer/profileFreelancerSlice";
 import InvoiceModal from "./GestionDevis/CreateDevis/InvoiceModal";
@@ -52,550 +56,456 @@ import DetailsContractSide from "./DetailsContractSide";
 import HistoriqueInvoices from "./GestionDevis/HistoriqueInvoices";
 import NDASignatureVerification from "./NDASignatureVerification";
 
+const { Text, Title, Paragraph } = Typography;
+const { TextArea } = Input;
+
 const DetailsContractFreelancer = () => {
-  const [messageText, setMessageText] = useState("");
-  const [showDevisModal, setShowDevisModal] = useState(false);
+	const [messageText, setMessageText] = useState("");
+	const [showDevisModal, setShowDevisModal] = useState(false);
+	const [activeTab, setActiveTab] = useState("details");
 
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { id } = useParams();
+	const navigate = useNavigate();
+	const dispatch = useDispatch();
+	const { id } = useParams();
 
-  const {
-    loading,
-    isError,
-    data: contract,
-  } = useSelector(selectDetailsContract);
+	const {
+		loading,
+		isError,
+		data: contract,
+	} = useSelector(selectDetailsContract);
 
-  useEffect(() => {
-    dispatch(detailsContractAsync(id));
-  }, [dispatch, id]);
+	useEffect(() => {
+		dispatch(detailsContractAsync(id));
+	}, [dispatch, id]);
 
-  const handleSendMessage = () => {
-    if (messageText.trim()) {
-      console.log("Sending message:", messageText);
-      setMessageText("");
-    }
-  };
-  const handleCreateInvoice = () => {
-    console.log("Creating invoice...");
-    setShowDevisModal(true);
-  };
-  const getStepStatus = (contractStatus) => {
-    const statusMap = {
-      active: 0,
-      inprogress: 1,
-      accepted: 2,
-      rejected: -1,
-      in_progress: 3,
-      completed: 4,
-      terminated: -1,
-    };
-    return statusMap[contractStatus] || 0;
-  };
+	const handleCreateInvoice = () => {
+		console.log("Creating invoice...");
+		setShowDevisModal(true);
+	};
 
-  const getStatusColor = (status) => {
-    const colorMap = {
-      active: "default",
-      under_review: "orange",
-      accepted: "blue",
-      rejected: "red",
-      in_progress: "processing",
-      completed: "success",
-      terminated: "error",
-    };
-    return colorMap[status] || "default";
-  };
+	const getStatusColor = (status) => {
+		const colorMap = {
+			active: "default",
+			under_review: "orange",
+			accepted: "blue",
+			rejected: "red",
+			in_progress: "processing",
+			completed: "success",
+			terminated: "error",
+		};
+		return colorMap[status] || "default";
+	};
 
-  const getStatusIcon = (status) => {
-    const iconMap = {
-      active: <FileTextOutlined />,
-      under_review: <EyeOutlined />,
-      accepted: <CheckCircleOutlined />,
-      rejected: <CloseCircleOutlined />,
-      in_progress: <PlayCircleOutlined />,
-      completed: <CheckCircleFilled />,
-      terminated: <CloseCircleFilled />,
-    };
-    return iconMap[status];
-  };
+	const getStatusIcon = (status) => {
+		const iconMap = {
+			active: <FileTextOutlined />,
+			under_review: <EyeOutlined />,
+			accepted: <CheckCircleOutlined />,
+			rejected: <CloseCircleOutlined />,
+			in_progress: <PlayCircleOutlined />,
+			completed: <CheckCircleFilled />,
+			terminated: <CloseCircleFilled />,
+		};
+		return iconMap[status];
+	};
 
-  const getStepItems = (currentStatus) => {
-    const steps = [
-      {
-        title: "Active",
-        description: "Contract created",
-        icon: <FileTextOutlined />,
-      },
-      {
-        title: "Under Review",
-        description: "Client reviewing",
-        icon: <EyeOutlined />,
-      },
-      {
-        title: "Accepted",
-        description: "Contract accepted",
-        icon: <CheckCircleOutlined />,
-      },
-      {
-        title: "In Progress",
-        description: "Work started",
-        icon: <PlayCircleOutlined />,
-      },
-      {
-        title: "Completed",
-        description: "Work delivered",
-        icon: <CheckCircleFilled />,
-      },
-    ];
+	const calculateEstimatedTotal = () => {
+		if (
+			contract?.payment_type === "hourly" &&
+			contract?.hourly_rate &&
+			contract?.estimated_hours
+		) {
+			return (
+				parseFloat(contract.hourly_rate) * parseInt(contract.estimated_hours)
+			).toFixed(2);
+		}
+		return contract?.total_amount || "0.00";
+	};
 
-    // Handle rejected/terminated states
-    if (currentStatus === "cancelled" || currentStatus === "terminated") {
-      return steps.map((step) => ({
-        ...step,
-        status: "wait",
-      }));
-    }
+	const getProgressPercent = (status) => {
+		const progressMap = {
+			active: 10,
+			under_review: 30,
+			in_progress: 75,
+			completed: 100,
+			cancelled: 0,
+			terminated: 0,
+		};
+		return progressMap[status] || 0;
+	};
 
-    return steps;
-  };
+	if (isError || !contract) {
+		return (
+			<div className='p-6 max-w-7xl mx-auto'>
+				<Alert
+					message='Unable to Load Contract'
+					description="We couldn't retrieve the contract details. Please try again later."
+					type='error'
+					showIcon
+				/>
+				<Button
+					icon={<ArrowLeftOutlined />}
+					onClick={() => navigate("/MesOffres")}
+					className='mt-4'
+					type='primary'
+					ghost
+				>
+					Back to Contracts
+				</Button>
+			</div>
+		);
+	}
 
-  const calculateEstimatedTotal = () => {
-    if (
-      contract?.payment_type === "hourly" &&
-      contract?.hourly_rate &&
-      contract?.estimated_hours
-    ) {
-      return (
-        parseFloat(contract.hourly_rate) * parseInt(contract.estimated_hours)
-      ).toFixed(2);
-    }
-    return contract?.total_amount || "0.00";
-  };
+	const progressPercent = getProgressPercent(contract.status);
 
-  const getProgressPercent = (status) => {
-    const progressMap = {
-      active: 10,
-      under_review: 30,
-      in_progress: 75,
-      completed: 100,
-      cancelled: 0,
-      terminated: 0,
-    };
-    return progressMap[status] || 0;
-  };
+	return (
+		<>
+			<Spin spinning={loading} tip='Loading contract details...'>
+				<div className='p-4'>
+					{/* Navigation Header */}
+					<Flex justify='space-between' align='center' className='mb-6'>
+						<Button
+							icon={<ArrowLeftOutlined />}
+							onClick={() => navigate("/MesOffres")}
+							type='text'
+							size='large'
+						>
+							Back to Contracts
+						</Button>
 
-  const messages = [
-    {
-      id: 1,
-      sender: "employer",
-      name: contract?.employer_username || "Client",
-      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-      content:
-        "We're impressed with your profile. Let's discuss the project details.",
-      time: "2 hours ago",
-    },
-    {
-      id: 2,
-      sender: "me",
-      name: "You",
-      avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-      content:
-        "I'm available to start working on this project. Looking forward to our collaboration!",
-      time: "1 hour ago",
-    },
-  ];
+						<Space size='middle'>
+							<Badge
+								count={contract.status_display}
+								color={
+									getStatusColor(contract.status) === "processing"
+										? "blue"
+										: getStatusColor(contract.status)
+								}
+								style={{ fontWeight: 500 }}
+							/>
+							<Tooltip title='Contract Progress'>
+								<Progress
+									percent={progressPercent}
+									size='small'
+									style={{ width: 100 }}
+									strokeColor={{
+										"0%": "#108ee9",
+										"100%": "#87d068",
+									}}
+								/>
+							</Tooltip>
+						</Space>
+					</Flex>
 
-  if (isError || !contract) {
-    return (
-      <div className="p-6">
-        <Alert
-          message="Error"
-          description="Failed to load contract details."
-          type="error"
-          showIcon
-        />
-        <Button
-          icon={<ArrowLeftOutlined />}
-          onClick={() => navigate("/MesOffres")}
-          className="mt-4"
-        >
-          Back to Offers
-        </Button>
-      </div>
-    );
-  }
+					{/* Contract Header Card */}
+					<Card
+						className='mb-6 shadow-sm rounded-xl border-0'
+						style={{
+							background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+						}}
+					>
+						<Flex
+							justify='space-between'
+							align='center'
+							wrap='wrap'
+							gap='middle'
+						>
+							<Space size='large'>
+								<Avatar
+									size={64}
+									icon={<UserOutlined />}
+									style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+								/>
+								<div>
+									<Title level={4} style={{ color: "white", margin: 0 }}>
+										{contract.title}
+									</Title>
+									<Text style={{ color: "rgba(255,255,255,0.85)" }}>
+										Contract with {contract.employer_username}
+									</Text>
+								</div>
+							</Space>
 
-  const stepItems = getStepItems(contract.status);
-  const currentStep = getStepStatus(contract.status_display);
-  const progressPercent = getProgressPercent(contract.status);
-  if (
-    !contract.contract_nda_signed_by_employer ||
-    !contract.contract_nda_signed_by_freelancer
-  ) {
-    return <NDASignatureVerification contract={contract} />;
-  }
+							<Space direction='vertical' align='end' size='small'>
+								<Tag
+									color='gold'
+									icon={getStatusIcon(contract.status)}
+									style={{ padding: "4px 12px", borderRadius: "20px" }}
+								>
+									{contract.status_display}
+								</Tag>
+								<Text style={{ color: "rgba(255,255,255,0.75)" }}>
+									<CalendarOutlined /> Started{" "}
+									{dayjs(contract.created_at).format("MMM D, YYYY")}
+								</Text>
+							</Space>
+						</Flex>
+					</Card>
 
-  return (
-    <>
-      <Spin spinning={loading}>
-        <div className="p-6 max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <Button
-              icon={<ArrowLeftOutlined />}
-              onClick={() => navigate("/MesOffres")}
-              className="flex items-center"
-            >
-              Back to Contracts
-            </Button>
+					{!contract.contract_nda_signed_by_employer ||
+					!contract.contract_nda_signed_by_freelancer ? (
+						<NDASignatureVerification contract={contract} />
+					) : (
+						<Flex gap='large' vertical={false} wrap='wrap'>
+							<div style={{ flex: 2, minWidth: 280 }}>
+								<Tabs
+									activeKey={activeTab}
+									onChange={setActiveTab}
+									type='line'
+									size='large'
+									items={[
+										{
+											key: "details",
+											label: (
+												<Space>
+													<FileTextOutlined />
+													Contract Details
+												</Space>
+											),
+											children: (
+												<Card className='shadow-sm rounded-xl'>
+													{/* Key Metrics Grid */}
+													<Row gutter={[16, 16]} className='mb-8'>
+														<Col xs={24} sm={8}>
+															<div className='p-4 bg-blue-50 rounded-xl text-center'>
+																<DollarCircleOutlined className='text-2xl text-blue-600 mb-2' />
+																<div className='text-sm text-gray-600'>
+																	Payment Type
+																</div>
+																<div className='font-semibold text-gray-900'>
+																	{contract.payment_type_display}
+																</div>
+															</div>
+														</Col>
+														<Col xs={24} sm={8}>
+															<div className='p-4 bg-green-50 rounded-xl text-center'>
+																<ThunderboltOutlined className='text-2xl text-green-600 mb-2' />
+																<div className='text-sm text-gray-600'>
+																	Hourly Rate
+																</div>
+																<div className='font-semibold text-gray-900'>
+																	${parseFloat(contract.hourly_rate).toFixed(2)}
+																</div>
+															</div>
+														</Col>
+														<Col xs={24} sm={8}>
+															<div className='p-4 bg-purple-50 rounded-xl text-center'>
+																<SafetyOutlined className='text-2xl text-purple-600 mb-2' />
+																<div className='text-sm text-gray-600'>
+																	Estimated Total
+																</div>
+																<div className='font-semibold text-gray-900'>
+																	${calculateEstimatedTotal()}
+																</div>
+															</div>
+														</Col>
+													</Row>
 
-            <div className="flex items-center gap-4">
-              <Badge
-                count={contract.status_display}
-                style={{
-                  backgroundColor:
-                    getStatusColor(contract.status) === "processing"
-                      ? "#1890ff"
-                      : undefined,
-                }}
-              />
-              <Progress
-                percent={progressPercent}
-                size="small"
-                style={{ width: 120 }}
-                showInfo={false}
-              />
-            </div>
-          </div>
+													{/* Contract Details */}
+													<Divider orientation='left' className='text-gray-600'>
+														<Space>
+															<FileTextOutlined />
+															Contract Information
+														</Space>
+													</Divider>
 
-          {/* Progress Steps */}
-          <Card className="mb-6 shadow-sm">
-            <Steps
-              current={currentStep}
-              items={stepItems}
-              responsive
-              size="small"
-            />
+													<Descriptions
+														column={{ xs: 1, sm: 2, md: 2 }}
+														bordered
+														size='middle'
+														className='mb-6'
+													>
+														<Descriptions.Item label='Project Title' span={2}>
+															<Text strong>{contract.title}</Text>
+														</Descriptions.Item>
+														<Descriptions.Item label='Description' span={2}>
+															<Paragraph className='mb-0'>
+																{contract.description ||
+																	"No description provided"}
+															</Paragraph>
+														</Descriptions.Item>
+														<Descriptions.Item label='Freelancer'>
+															<Space direction='vertical' size={0}>
+																<Text strong>
+																	{contract.freelancer_username}
+																</Text>
+																<Text type='secondary'>
+																	{contract.freelancer_job_title}
+																</Text>
+															</Space>
+														</Descriptions.Item>
+														<Descriptions.Item label='Client'>
+															<Text strong>{contract.employer_username}</Text>
+														</Descriptions.Item>
+														<Descriptions.Item label='Start Date'>
+															{contract.start_date
+																? dayjs(contract.start_date).format(
+																		"MMM D, YYYY",
+																	)
+																: "Not started"}
+														</Descriptions.Item>
+														<Descriptions.Item label='Created On'>
+															{dayjs(contract.created_at).format("MMM D, YYYY")}
+														</Descriptions.Item>
+														{contract.estimated_hours && (
+															<Descriptions.Item label='Estimated Hours'>
+																{contract.estimated_hours} hours
+															</Descriptions.Item>
+														)}
+														{contract.total_amount && (
+															<Descriptions.Item label='Total Amount'>
+																<Text strong className='text-green-600'>
+																	$
+																	{parseFloat(contract.total_amount).toFixed(2)}
+																</Text>
+															</Descriptions.Item>
+														)}
+													</Descriptions>
 
-            {/* Status Alert */}
-            {(contract.status === "rejected" ||
-              contract.status === "terminated") && (
-              <Alert
-                message={
-                  contract.status === "rejected"
-                    ? "Contract Rejected"
-                    : "Contract Terminated"
-                }
-                description={
-                  contract.status === "rejected"
-                    ? "The client has rejected this contract offer."
-                    : "This contract has been terminated."
-                }
-                type="error"
-                showIcon
-                icon={getStatusIcon(contract.status)}
-                className="mt-4"
-              />
-            )}
-          </Card>
+													{/* Milestones */}
+													{contract.milestones &&
+														contract.milestones.length > 0 && (
+															<>
+																<Divider orientation='left'>
+																	<Space>
+																		<CheckCircleOutlined />
+																		Project Milestones
+																	</Space>
+																</Divider>
+																<List
+																	dataSource={contract.milestones}
+																	className='milestones-list'
+																	renderItem={(milestone, index) => (
+																		<List.Item className='hover:bg-gray-50 rounded-lg p-4 transition-all'>
+																			<List.Item.Meta
+																				avatar={
+																					<div
+																						className={`w-8 h-8 rounded-full flex items-center justify-center ${
+																							milestone.completed
+																								? "bg-green-100"
+																								: "bg-blue-100"
+																						}`}
+																					>
+																						{milestone.completed ? (
+																							<CheckCircleOutlined className='text-green-600' />
+																						) : (
+																							<ClockCircleOutlined className='text-blue-600' />
+																						)}
+																					</div>
+																				}
+																				title={
+																					<Flex
+																						justify='space-between'
+																						align='center'
+																					>
+																						<Text strong>
+																							Milestone {index + 1}
+																						</Text>
+																						{milestone.amount && (
+																							<Tag
+																								color={
+																									milestone.completed
+																										? "green"
+																										: "blue"
+																								}
+																							>
+																								$
+																								{parseFloat(
+																									milestone.amount,
+																								).toFixed(2)}
+																							</Tag>
+																						)}
+																					</Flex>
+																				}
+																				description={
+																					milestone.description ||
+																					`Milestone ${index + 1} description`
+																				}
+																			/>
+																		</List.Item>
+																	)}
+																/>
+															</>
+														)}
+												</Card>
+											),
+										},
+										{
+											key: "invoices",
+											label: (
+												<Space>
+													<FolderAddFilled />
+													Invoices
+												</Space>
+											),
+											children: (
+												<Card className='shadow-sm rounded-xl'>
+													<HistoriqueInvoices />
+												</Card>
+											),
+										},
+										{
+											key: "communication",
+											label: (
+												<Space>
+													<MessageOutlined />
+													Messages
+												</Space>
+											),
+											children: (
+												<Card className='shadow-sm rounded-xl'>
+													<Empty
+														image={Empty.PRESENTED_IMAGE_SIMPLE}
+														description={
+															<div>
+																<Text strong>Messaging Coming Soon</Text>
+																<br />
+																<Text type='secondary'>
+																	Stay tuned for real-time communication
+																	features
+																</Text>
+															</div>
+														}
+													>
+														<Button type='primary' disabled>
+															Coming Soon
+														</Button>
+													</Empty>
+												</Card>
+											),
+										},
+									]}
+								/>
+							</div>
 
-          <div className="flex flex-col lg:flex-row gap-6 py-8">
-            {/* Main Content */}
-            <div className="flex-1">
-              <Tabs
-                defaultActiveKey="details"
-                type="card"
-                items={[
-                  {
-                    key: "details",
-                    label: (
-                      <span>
-                        <FileTextOutlined className="mr-2" />
-                        Contract Details
-                      </span>
-                    ),
-                    children: (
-                      <Card className="shadow-sm">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
-                          <Avatar size={64} icon={<UserOutlined />} />
-                          <div className="flex-1">
-                            <h3 className="text-xl font-semibold text-gray-900">
-                              {contract.title}
-                            </h3>
-                            <p className="text-gray-600">
-                              Contract with {contract.employer_username}
-                            </p>
-                          </div>
-                          <Tag
-                            color={getStatusColor(contract.status)}
-                            icon={getStatusIcon(contract.status)}
-                            className="text-sm px-3 py-1"
-                          >
-                            {contract.status_display}
-                          </Tag>
-                        </div>
+							<div style={{ flex: 1, minWidth: 280 }}>
+								<DetailsContractSide
+									contract={contract}
+									handleCreateInvoice={handleCreateInvoice}
+								/>
+							</div>
+						</Flex>
+					)}
+				</div>
+			</Spin>
 
-                        {/* Key Metrics */}
-                        <Row gutter={[16, 16]} className="mb-6">
-                          <Col xs={24} sm={8}>
-                            <Card
-                              size="small"
-                              className="text-center border-0 bg-blue-50"
-                            >
-                              <Statistic
-                                title="Payment Type"
-                                value={contract.payment_type_display}
-                                prefix={<DollarCircleOutlined />}
-                                valueStyle={{ fontSize: "14px" }}
-                              />
-                            </Card>
-                          </Col>
-                          <Col xs={24} sm={8}>
-                            <Card
-                              size="small"
-                              className="text-center border-0 bg-green-50"
-                            >
-                              <Statistic
-                                title="Hourly Rate"
-                                value={contract.hourly_rate}
-                                precision={2}
-                                prefix="$"
-                                valueStyle={{ fontSize: "14px" }}
-                              />
-                            </Card>
-                          </Col>
-                          <Col xs={24} sm={8}>
-                            <Card
-                              size="small"
-                              className="text-center border-0 bg-purple-50"
-                            >
-                              <Statistic
-                                title="Estimated Total"
-                                value={calculateEstimatedTotal()}
-                                precision={2}
-                                prefix="$"
-                                valueStyle={{ fontSize: "14px" }}
-                              />
-                            </Card>
-                          </Col>
-                        </Row>
+			{showDevisModal && (
+				<InvoiceModal
+					showDevisModal={showDevisModal}
+					setShowDevisModal={setShowDevisModal}
+				/>
+			)}
 
-                        {/* Contract Details */}
-                        <Descriptions
-                          column={{ xs: 1, sm: 2 }}
-                          bordered
-                          size="small"
-                          className="custom-descriptions"
-                        >
-                          <Descriptions.Item label="Contract Title" span={2}>
-                            <Text strong>{contract.title}</Text>
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Description" span={2}>
-                            {contract.description || "No description provided"}
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Freelancer">
-                            <div>
-                              <Text strong>{contract.freelancer_username}</Text>
-                              <br />
-                              <Text type="secondary">
-                                {contract.freelancer_job_title}
-                              </Text>
-                            </div>
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Client">
-                            <Text strong>{contract.employer_username}</Text>
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Start Date">
-                            {contract.start_date
-                              ? dayjs(contract.start_date).format("MMM D, YYYY")
-                              : "Not started"}
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Created">
-                            {dayjs(contract.created_at).format("MMM D, YYYY")}
-                          </Descriptions.Item>
-                          {contract.estimated_hours && (
-                            <Descriptions.Item label="Estimated Hours">
-                              {contract.estimated_hours} hours
-                            </Descriptions.Item>
-                          )}
-                          {contract.total_amount && (
-                            <Descriptions.Item label="Total Amount">
-                              <Text strong>${contract.total_amount}</Text>
-                            </Descriptions.Item>
-                          )}
-                        </Descriptions>
-
-                        {/* Milestones */}
-                        {contract.milestones &&
-                          contract.milestones.length > 0 && (
-                            <>
-                              <Divider orientation="left">Milestones</Divider>
-                              <List
-                                dataSource={contract.milestones}
-                                renderItem={(milestone, index) => (
-                                  <List.Item
-                                    className="hover:bg-gray-50 rounded-lg p-3"
-                                    actions={[
-                                      <Tag
-                                        color={
-                                          milestone.completed ? "green" : "blue"
-                                        }
-                                        icon={
-                                          milestone.completed ? (
-                                            <CheckCircleOutlined />
-                                          ) : (
-                                            <ClockCircleOutlined />
-                                          )
-                                        }
-                                      >
-                                        {milestone.completed
-                                          ? "Completed"
-                                          : "Pending"}
-                                      </Tag>,
-                                      milestone.amount && (
-                                        <Text strong>${milestone.amount}</Text>
-                                      ),
-                                    ]}
-                                  >
-                                    <List.Item.Meta
-                                      avatar={
-                                        <Avatar
-                                          size="small"
-                                          style={{
-                                            backgroundColor: milestone.completed
-                                              ? "#52c41a"
-                                              : "#1890ff",
-                                          }}
-                                          icon={
-                                            milestone.completed ? (
-                                              <CheckCircleOutlined />
-                                            ) : (
-                                              <ClockCircleOutlined />
-                                            )
-                                          }
-                                        />
-                                      }
-                                      title={`Milestone ${index + 1}`}
-                                      description={
-                                        milestone.description ||
-                                        `Milestone ${index + 1}`
-                                      }
-                                    />
-                                  </List.Item>
-                                )}
-                              />
-                            </>
-                          )}
-                      </Card>
-                    ),
-                  },
-                  {
-                    key: "invoices",
-                    label: (
-                      <span>
-                        <FolderAddFilled className="mr-2" />
-                        Invoices
-                      </span>
-                    ),
-                    children: <HistoriqueInvoices />,
-                  },
-                  {
-                    key: "communication",
-                    label: (
-                      <span>
-                        <MessageOutlined className="mr-2" />
-                        Communication
-                      </span>
-                    ),
-                    children: (
-                      <Card className="shadow-sm">
-                        <div className="h-96 overflow-y-auto mb-4 border rounded-lg p-4 bg-gray-50">
-                          <List
-                            dataSource={messages}
-                            renderItem={(item) => (
-                              <List.Item className="border-0 p-3">
-                                <List.Item.Meta
-                                  avatar={
-                                    <Badge
-                                      dot={item.sender === "employer"}
-                                      color="#52c41a"
-                                    >
-                                      <Avatar src={item.avatar} />
-                                    </Badge>
-                                  }
-                                  title={
-                                    <div className="flex justify-between items-center">
-                                      <span
-                                        className={
-                                          item.sender === "me"
-                                            ? "text-blue-600"
-                                            : "text-gray-900"
-                                        }
-                                      >
-                                        {item.name}
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        {item.time}
-                                      </span>
-                                    </div>
-                                  }
-                                  description={
-                                    <div
-                                      className={
-                                        item.sender === "me"
-                                          ? "bg-blue-50 p-3 rounded-lg"
-                                          : "bg-white p-3 rounded-lg border"
-                                      }
-                                    >
-                                      {item.content}
-                                    </div>
-                                  }
-                                />
-                              </List.Item>
-                            )}
-                          />
-                        </div>
-
-                        <div className="flex gap-2">
-                          <TextArea
-                            rows={3}
-                            value={messageText}
-                            onChange={(e) => setMessageText(e.target.value)}
-                            placeholder="Type your message here..."
-                            className="flex-1"
-                          />
-                          <Button
-                            type="primary"
-                            onClick={handleSendMessage}
-                            icon={<MessageOutlined />}
-                            className="self-end"
-                            disabled={!messageText.trim()}
-                          >
-                            Send
-                          </Button>
-                        </div>
-                      </Card>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-
-            <DetailsContractSide
-              contract={contract}
-              handleCreateInvoice={handleCreateInvoice}
-            />
-          </div>
-        </div>
-      </Spin>
-      {showDevisModal && (
-        <InvoiceModal
-          showDevisModal={showDevisModal}
-          setShowDevisModal={setShowDevisModal}
-        />
-      )}
-    </>
-  );
+			<style jsx>{`
+				.custom-steps .ant-steps-item-process .ant-steps-item-icon {
+					background-color: #1890ff;
+				}
+				.milestones-list .ant-list-item {
+					padding: 0;
+				}
+			`}</style>
+		</>
+	);
 };
 
 export default DetailsContractFreelancer;

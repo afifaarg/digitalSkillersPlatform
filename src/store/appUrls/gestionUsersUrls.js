@@ -13,6 +13,7 @@ export const freelancerContractUrl = "/work-contracts/";
 export const offresPostualblesUrl = "/offers/";
 export const listeSubscriptionPlansUrl = "/subscription-plans/";
 export const subscribeToPlanUrl = "/employer-subscriptions/";
+export const confirmPaiementUrl = "/employer-subscriptions/confirm-payment/";
 export const savePaiementHistoryUrl = "/employer-subscriptions/my-history/";
 export const createCvUrl = "/cv-skillers/";
 export const getListCvUrl = "/cv-skillers";

@@ -1,359 +1,255 @@
 import { useEffect, useState } from "react";
+import { Avatar, Button, Empty, Spin, Tabs, message } from "antd";
 import {
-  Avatar,
-  Button,
-  Card,
-  Col,
-  Row,
-  Space,
-  Tag,
-  Typography,
-  Tabs,
-  Badge,
-  Spin,
-  Rate,
-  Progress,
-  message,
-} from "antd";
-import {
-  EditOutlined,
-  UserOutlined,
-  BookOutlined,
-  FolderOutlined,
-  BulbOutlined,
-  EnvironmentOutlined,
-  DollarOutlined,
-  ClockCircleOutlined,
-  SafetyCertificateOutlined,
+	BookOutlined,
+	ClockCircleOutlined,
+	DollarOutlined,
+	EditOutlined,
+	EnvironmentOutlined,
+	FolderOutlined,
+	SafetyCertificateOutlined,
+	UserOutlined,
 } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  profileFreelancerAsync,
-  updateProfileFreelancerAsync,
+	profileFreelancerAsync,
+	updateProfileFreelancerAsync,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { selectFreelancerProfile } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
-
-import ExperienceEditModal from "./Modals/ExperienceEditModal";
-import CertificationEditModal from "./Modals/CertificationEditModal";
-import ProfileEditModal from "./Modals/ProfileEditModal";
-import Education from "./Education";
 import useToken from "../../../customHooks/useToken";
+import ProfileEditModal from "./Modals/ProfileEditModal";
 import Experience from "./Experience";
+import Education from "./Education";
 import Certifications from "./Certifications";
 
-const { Title, Text, Paragraph } = Typography;
-const { TabPane } = Tabs;
+const Panel = ({ title, action, children, className = "" }) => (
+	<div
+		className={`rounded-xl border border-slate-200 bg-white p-6 ${className}`}
+	>
+		<div className='mb-4 flex items-center justify-between'>
+			<h3 className='m-0 text-base font-semibold text-slate-900'>{title}</h3>
+			{action}
+		</div>
+		{children}
+	</div>
+);
+
+const TagList = ({ items, emptyText }) =>
+	items.length > 0 ? (
+		<div className='flex flex-wrap gap-2'>
+			{items.map((item) => (
+				<span
+					key={item}
+					className='rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-sm capitalize text-slate-700'
+				>
+					{item}
+				</span>
+			))}
+		</div>
+	) : (
+		<span className='text-sm text-slate-400'>{emptyText}</span>
+	);
+
+const InfoItem = ({ icon, children }) =>
+	children ? (
+		<span className='inline-flex items-center gap-1.5 text-sm text-slate-600'>
+			<span className='text-slate-400'>{icon}</span>
+			{children}
+		</span>
+	) : null;
 
 const FreelancerProfile = () => {
-  const dispatch = useDispatch();
-  const { getIdUser , getUserId} = useToken();
-  const {
-    isError,
-    loading,
-    data: profileData,
-  } = useSelector(selectFreelancerProfile);
+	const dispatch = useDispatch();
+	const { getIdUser, getUserId } = useToken();
+	const {
+		isError,
+		loading,
+		data: profile,
+	} = useSelector(selectFreelancerProfile);
+	const [editOpen, setEditOpen] = useState(false);
 
-  // Modal states
-  const [modals, setModals] = useState({
-    profile: false,
-    education: false,
-    experience: false,
-    certification: false,
-  });
+	useEffect(() => {
+		if (getIdUser()) dispatch(profileFreelancerAsync(getIdUser()));
+	}, []);
 
-  // Editing states
-  const [editingItem, setEditingItem] = useState(null);
+	const handleProfileUpdate = (values) => {
+		const payload = {
+			id: getIdUser(),
+			user_profile: {
+				id: getUserId(),
+				first_name: values.user_profile.first_name,
+				last_name: values.user_profile.last_name,
+				email: values.user_profile.email,
+				phone: values.user_profile.phone,
+			},
+			...values,
+		};
 
-  useEffect(() => {
-    if (getIdUser()) {
-      dispatch(profileFreelancerAsync(getIdUser()));
-    }
-  }, []);
+		dispatch(
+			updateProfileFreelancerAsync(payload, (isError) => {
+				setEditOpen(false);
+				isError
+					? message.error("Something went wrong. Please try again.")
+					: message.success("Profile updated successfully");
+			}),
+		);
+	};
 
-  // Modal handlers
-  const openModal = (modalName, item = null) => {
-    setEditingItem(item);
-    setModals((prev) => ({ ...prev, [modalName]: true }));
-  };
+	if (loading) {
+		return (
+			<div className='flex h-[60vh] items-center justify-center'>
+				<Spin size='large' />
+			</div>
+		);
+	}
 
-  const closeModal = (modalName) => {
-    setModals((prev) => ({ ...prev, [modalName]: false }));
-    setEditingItem(null);
-  };
+	if (isError || !profile) {
+		return (
+			<div className='rounded-xl border border-slate-200 bg-white py-16'>
+				<Empty description='Could not load your profile' />
+			</div>
+		);
+	}
 
-  // Update handlers
-  const handleProfileUpdate = (values) => {
-    const payload = {
-      id: getIdUser(),
-      user_profile: {
-        id: getUserId(),
-        first_name: values.user_profile.first_name,
-        last_name: values.user_profile.last_name,
-        email: values.user_profile.email,
-        phone: values.user_profile.phone,
-      },
-      ...values
-    };
+	const username = profile.user_profile?.username;
+	const editButton = (
+		<Button
+			type='text'
+			icon={<EditOutlined />}
+			onClick={() => setEditOpen(true)}
+		/>
+	);
 
-    dispatch(
-      updateProfileFreelancerAsync(payload, handleResponse)
-    );
-  };
+	const overview = (
+		<div className='grid gap-6 lg:grid-cols-2'>
+			<Panel title='Skills' action={editButton}>
+				<TagList items={profile.skills || []} emptyText='No skills added yet' />
+			</Panel>
 
-  const handleResponse = (isError) => {
-    if (isError) {
-      closeModal("profile");
-      message.error("Erreur");
-    } else {
-      message.success("Profil mis à jour avec succès");
-    }
-  };
+			<Panel title='Languages'>
+				<TagList
+					items={profile.languages || []}
+					emptyText='No languages added yet'
+				/>
+			</Panel>
 
-  
-  if (loading) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "50vh",
-        }}>
-        <Spin size="large" />
-      </div>
-    );
-  }
+			<Panel title='Work preferences' className='lg:col-span-2'>
+				<div className='grid gap-6 sm:grid-cols-2'>
+					<div>
+						<p className='mb-2 text-sm font-medium text-slate-500'>
+							Preferred work type
+						</p>
+						<TagList
+							items={profile.work_preference || []}
+							emptyText='Not specified'
+						/>
+					</div>
+					<div>
+						<p className='mb-2 text-sm font-medium text-slate-500'>
+							Preferred project length
+						</p>
+						<TagList
+							items={profile.preferred_projects || []}
+							emptyText='Not specified'
+						/>
+					</div>
+				</div>
+			</Panel>
+		</div>
+	);
 
-  if (isError || !profileData) {
-    return (
-      <div style={{ textAlign: "center", padding: "50px" }}>
-        <Text type="danger">Erreur lors du chargement du profil</Text>
-      </div>
-    );
-  }
+	const tabs = [
+		{
+			key: "overview",
+			label: "Overview",
+			icon: <UserOutlined />,
+			children: overview,
+		},
+		{
+			key: "experience",
+			label: "Experience",
+			icon: <FolderOutlined />,
+			children: <Experience />,
+		},
+		{
+			key: "education",
+			label: "Education",
+			icon: <BookOutlined />,
+			children: <Education />,
+		},
+		{
+			key: "certifications",
+			label: "Certifications",
+			icon: <SafetyCertificateOutlined />,
+			children: <Certifications />,
+		},
+	];
 
-  return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
-      {/* Header Section */}
-      <Card
-        bordered={false}
-        style={{
-          marginBottom: 24,
-          borderRadius: 12,
-          border: "1px solid #f0f0f0",
-        }}
-        bodyStyle={{ padding: "32px" }}>
-        <Row gutter={[32, 32]} align="middle">
-          <Col xs={24} sm={8} style={{ textAlign: "center" }}>
-            <Badge
-              count={
-                <EditOutlined style={{ color: "#fff", fontSize: "12px" }} />
-              }
-              offset={[-10, 10]}>
-              <Avatar
-                size={120}
-                icon={<UserOutlined />}
-                style={{
-                  backgroundColor: "#1890ff",
-                  fontSize: "48px",
-                }}>
-                {profileData.user_profile?.username?.charAt(0).toUpperCase()}
-              </Avatar>
-            </Badge>
-            <div style={{ marginTop: 16 }}>
-              <Rate disabled defaultValue={4.5} allowHalf />
-              <Text
-                style={{
-                  display: "block",
-                  marginTop: 8,
-                  color: "rgba(0,0,0,0.45)",
-                }}>
-                12 avis clients
-              </Text>
-            </div>
-          </Col>
+	return (
+		<div className='space-y-6 p-1'>
+			<div className='rounded-xl border border-slate-200 bg-white p-6 md:p-8'>
+				<div className='flex flex-col gap-6 sm:flex-row sm:items-start'>
+					<Avatar
+						size={88}
+						className='!bg-blue-600 !text-3xl !font-semibold shrink-0'
+					>
+						{username?.charAt(0).toUpperCase()}
+					</Avatar>
 
-          <Col xs={24} sm={16}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: 16,
-              }}>
-              <div>
-                <Title level={2} style={{ marginBottom: 8 }}>
-                  {profileData?.user_profile?.username}
-                </Title>
-                <Title level={4} type="secondary" style={{ marginTop: 0 }}>
-                  {profileData.job_title}
-                </Title>
-              </div>
+					<div className='min-w-0 flex-1'>
+						<div className='flex flex-wrap items-start justify-between gap-3'>
+							<div>
+								<h1 className='m-0 text-2xl font-semibold text-slate-900'>
+									{username}
+								</h1>
+								<p className='m-0 mt-0.5 text-slate-600'>{profile.job_title}</p>
+							</div>
+							<Button icon={<EditOutlined />} onClick={() => setEditOpen(true)}>
+								Edit profile
+							</Button>
+						</div>
 
-              <Button
-                type="primary"
-                icon={<EditOutlined />}
-                onClick={() => openModal("profile")}
-                style={{ borderRadius: 6 }}>
-                Modifier le profil
-              </Button>
-            </div>
+						<div className='mt-3 flex flex-wrap gap-x-5 gap-y-1'>
+							<InfoItem icon={<EnvironmentOutlined />}>
+								{profile.location}
+							</InfoItem>
+							<InfoItem icon={<DollarOutlined />}>
+								{profile.hourly_rate ? `$${profile.hourly_rate}/h` : null}
+							</InfoItem>
+							<InfoItem icon={<ClockCircleOutlined />}>
+								{profile.experience_level}
+							</InfoItem>
+						</div>
 
-            <Space size={[8, 8]} wrap style={{ marginBottom: 16 }}>
-              <Tag icon={<EnvironmentOutlined />} color="blue">
-                {profileData.location}
-              </Tag>
-              <Tag icon={<DollarOutlined />} color="green">
-                ${profileData.hourly_rate}/h
-              </Tag>
-              <Tag icon={<ClockCircleOutlined />} color="orange">
-                {profileData.experience_level}
-              </Tag>
-            </Space>
+						<p className='mb-0 mt-4 max-w-2xl text-sm leading-relaxed text-slate-600'>
+							{profile.summary || "No description provided."}
+						</p>
+					</div>
+				</div>
+			</div>
+			<Tabs
+				defaultActiveKey='overview'
+				items={tabs.map(({ key, label, icon, children }) => ({
+					key,
+					children,
+					label: (
+						<span className='flex items-center gap-2'>
+							{icon}
+							{label}
+						</span>
+					),
+				}))}
+			/>
 
-            <Paragraph style={{ fontSize: 16, margin: 0 }}>
-              {profileData.summary || "Aucune description fournie"}
-            </Paragraph>
-          </Col>
-        </Row>
-      </Card>
-
-      {/* Main Content Tabs */}
-      <Tabs defaultActiveKey="overview" size="large">
-        <TabPane
-          tab={
-            <span>
-              <BulbOutlined />
-              Aperçu
-            </span>
-          }
-          key="overview">
-          <Row gutter={[24, 24]}>
-            {/* Skills Section */}
-            <Col xs={24} lg={12}>
-              <Card
-                title="Compétences"
-                extra={
-                  <Button
-                    type="text"
-                    icon={<EditOutlined />}
-                    onClick={() => openModal("profile")}
-                  />
-                }
-                style={{ borderRadius: 8 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {profileData.skills?.map((skill, index) => (
-                    <Tag
-                      key={index}
-                      color="blue"
-                      style={{ padding: "4px 12px", borderRadius: 16 }}>
-                      {skill}
-                    </Tag>
-                  ))}
-                </div>
-              </Card>
-            </Col>
-
-            {/* Languages Section */}
-            <Col xs={24} lg={12}>
-              <Card title="Langues" style={{ borderRadius: 8 }}>
-                {profileData.languages?.map((lang) => (
-                  <div key={lang} style={{ marginBottom: 16 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        marginBottom: 4,
-                      }}>
-                      <Text strong style={{ textTransform: "capitalize" }}>
-                        {lang}
-                      </Text>
-                      <Text type="secondary">80%</Text>
-                    </div>
-                    <Progress percent={80} showInfo={false} size="small" />
-                  </div>
-                ))}
-              </Card>
-            </Col>
-
-            {/* Work Preferences */}
-            <Col xs={24}>
-              <Card title="Préférences de travail" style={{ borderRadius: 8 }}>
-                <Row gutter={[16, 16]}>
-                  <Col xs={24} sm={12}>
-                    <Text strong>Type de travail préféré: </Text>
-                    <br />
-                    {profileData.work_preference?.map((pref) => (
-                      <Tag key={pref} color="green" style={{ marginTop: 8 }}>
-                        {pref}
-                      </Tag>
-                    ))}
-                  </Col>
-                  <Col xs={24} sm={12}>
-                    <Text strong>Durée de projet préférée: </Text>
-                    <br />
-                    {profileData.preferred_projects?.map((project) => (
-                      <Tag
-                        key={project}
-                        color="orange"
-                        style={{ marginTop: 8 }}>
-                        {project}
-                      </Tag>
-                    ))}
-                  </Col>
-                </Row>
-              </Card>
-            </Col>
-          </Row>
-        </TabPane>
-
-        <TabPane
-          tab={
-            <span>
-              <FolderOutlined />
-              Expérience
-            </span>
-          }
-          key="experience">
-          <Experience />
-        </TabPane>
-
-        <TabPane
-          tab={
-            <span>
-              <BookOutlined />
-              Formation
-            </span>
-          }
-          key="education">
-          <Education />
-        </TabPane>
-
-        <TabPane
-          tab={
-            <span>
-              <SafetyCertificateOutlined />
-              Certifications
-            </span>
-          }
-          key="certifications">
-          <Certifications />
-        </TabPane>
-      </Tabs>
-
-      {/* Modal Components */}
-
-      <ProfileEditModal
-        visible={modals.profile}
-        onCancel={() => closeModal("profile")}
-        onSave={handleProfileUpdate}
-        initialData={profileData}
-        loading={loading}
-      />
-
-     
-    </div>
-  );
+			<ProfileEditModal
+				visible={editOpen}
+				onCancel={() => setEditOpen(false)}
+				onSave={handleProfileUpdate}
+				initialData={profile}
+				loading={loading}
+			/>
+		</div>
+	);
 };
 
 export default FreelancerProfile;

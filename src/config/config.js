@@ -12,7 +12,7 @@ const prod = {
 	},
 };
 
-const envConfig = process.env.NODE_ENV === "production" ? dev : dev;
+const envConfig = process.env.NODE_ENV === "production" ? prod : dev;
 const config = {
 	MAX_ATTACHMENT_SIZE: 5000,
 	...envConfig,

@@ -1,204 +1,99 @@
-import React, { useState } from "react";
-import {
-  Button,
-  Card,
-  Col,
-  Row,
-  Typography,
-  Form,
-  Input,
-  DatePicker,
-  Select,
-  Modal,
-} from "antd";
-import {
-  EditOutlined,
-  PlusOutlined,
-  DeleteOutlined,
-  CalendarOutlined,
-  SafetyCertificateOutlined,
-} from "@ant-design/icons";
+import { useState } from "react";
+import { Col, Row } from "antd";
+import { SafetyCertificateOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { selectFreelancerProfile } from "../../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import useToken from "../../../../customHooks/useToken";
 import {
-  addCertificationAsync,
-  deleteCertificationAsync,
-  updateCertificationAsync,
+	addCertificationAsync,
+	deleteCertificationAsync,
+	updateCertificationAsync,
 } from "../../../../store/features/gestionProfileFreelancer/profileFreelancerThunkAction";
-import ResultModal from "../../../../components/ResultModal";
-import dayjs from "dayjs";
 import { formatDateOnly } from "../../../../global/Utils/helperFunctions";
-import { profileFreelancerAsync } from "../../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import CertificationFormModal from "./components/CertificationFormModal";
-
-const { Text } = Typography;
-const { Option } = Select;
-
-
+import { ItemCard, ProfileSection, formatMonth } from "../ProfileSection";
+import { useResultModal } from "../useResultModal";
 
 const Certifications = () => {
-  const [openEditModal, setOpenEditModal] = useState(false);
-  const [currentCertification, setCurrentCertification] = useState(null);
-  const { data: profileData } = useSelector(selectFreelancerProfile);
-  const dispatch = useDispatch();
-  const { getIdUser } = useToken();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalType, setModalType] = useState("");
-  const [modalMessage, setModalMessage] = useState("");
+	const dispatch = useDispatch();
+	const { getIdUser } = useToken();
+	const { data: profileData } = useSelector(selectFreelancerProfile);
+	const { handleResponse, resultModal } = useResultModal();
 
-  const handleResponse = (isError, error) => {
-    if (isError) {
-      showModal(
-        "error",
-        error || "Error occurred. Please check your information."
-      );
-    } else {
-      showModal("success", "Operation completed successfully!");
-    }
-  };
+	const [form, setForm] = useState({ open: false, item: null });
+	const openForm = (item = null) => setForm({ open: true, item });
+	const closeForm = () => setForm({ open: false, item: null });
 
-  const showModal = (type, message) => {
-    setModalType(type);
-    setModalMessage(message);
-    setModalVisible(true);
-  };
+	const handleSubmit = (values) => {
+		const payload = {
+			freelancer: getIdUser(),
+			...(form.item && { id: form.item.id }),
+			...values,
+			issue_date: formatDateOnly(values.issue_date),
+		};
+		dispatch(
+			(form.item ? updateCertificationAsync : addCertificationAsync)(
+				payload,
+				handleResponse,
+			),
+		);
+		closeForm();
+	};
 
-  const closeModal = () => {
-    setModalVisible(false);
-    dispatch(profileFreelancerAsync(getIdUser()));
-  };
+	const certifications = profileData.certifications || [];
 
-  const handleAdd = (values) => {
-    const user_id = getIdUser();
-    const payload = {
-      freelancer: user_id,
-      ...values,
-      issue_date: formatDateOnly(values.issue_date),
-    };
-    dispatch(addCertificationAsync(payload, handleResponse));
-    setOpenEditModal(false);
-  };
+	return (
+		<>
+			<ProfileSection
+				title='Certifications'
+				addLabel='Add certification'
+				emptyText='No certifications added yet'
+				isEmpty={certifications.length === 0}
+				onAdd={() => openForm()}
+			>
+				<Row gutter={[16, 16]}>
+					{certifications.map((cert) => (
+						<Col xs={24} lg={12} key={cert.id}>
+							<ItemCard
+								icon={<SafetyCertificateOutlined />}
+								title={cert.name}
+								subtitle={cert.issuing_organization}
+								meta={`Issued ${formatMonth(cert.issue_date, "—")}`}
+								onEdit={() => openForm(cert)}
+								onDelete={() =>
+									dispatch(
+										deleteCertificationAsync({ id: cert.id }, handleResponse),
+									)
+								}
+							>
+								{cert.credential_url && (
+									<a
+										href={cert.credential_url}
+										target='_blank'
+										rel='noopener noreferrer'
+										className='mt-2 inline-block text-sm text-blue-600 hover:underline'
+									>
+										View credential
+									</a>
+								)}
+							</ItemCard>
+						</Col>
+					))}
+				</Row>
+			</ProfileSection>
 
-  const handleEdit = (values) => {
-    const user_id = getIdUser();
-    const payload = {
-      freelancer: user_id,
-      id: currentCertification.id,
-      ...values,
-      issue_date: formatDateOnly(values.issue_date),
-    };
-    dispatch(updateCertificationAsync(payload, handleResponse));
-    setOpenEditModal(false);
-    setCurrentCertification(null);
-  };
+			{resultModal}
 
-  const handleDelete = (id) => {
-    dispatch(deleteCertificationAsync({ id }, handleResponse));
-  };
-
-  const openModal = (certification) => {
-    setCurrentCertification(certification || null);
-    setOpenEditModal(true);
-  };
-
-  const formatDate = (date) => {
-    if (!date) return "Not specified";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-    });
-  };
-
-  return (
-    <Card
-      title="Certifications"
-      extra={
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => openModal(null)}>
-          Ajouter une certification
-        </Button>
-      }
-      style={{ borderRadius: 8 }}>
-      {profileData.certifications?.length > 0 ? (
-        <Row gutter={[16, 16]}>
-          {profileData.certifications.map((cert) => (
-            <Col xs={24} sm={12} lg={8} key={cert.id}>
-              <Card
-                size="small"
-                style={{ textAlign: "center" }}
-                actions={[
-                  <EditOutlined onClick={() => openModal(cert)} />,
-                  <DeleteOutlined onClick={() => handleDelete(cert.id)} />,
-                ]}>
-                <SafetyCertificateOutlined
-                  style={{
-                    fontSize: "32px",
-                    color: "#1890ff",
-                    marginBottom: 16,
-                  }}
-                />
-                <br />
-                <Text strong>{cert.name}</Text>
-                <br />
-                <Text type="secondary">{cert.issuing_organization}</Text>
-                <br />
-                <Text type="secondary">
-                  <CalendarOutlined /> {formatDate(cert.issue_date)}
-                </Text>
-                {cert.credential_url && (
-                  <>
-                    <br />
-                    <Text type="secondary" style={{ fontSize: "12px" }}>
-                      <a
-                        href={cert.credential_url}
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        View Credential
-                      </a>
-                    </Text>
-                  </>
-                )}
-              </Card>
-            </Col>
-          ))}
-        </Row>
-      ) : (
-        <div style={{ textAlign: "center", padding: "40px" }}>
-          <Text type="secondary">Aucune certification ajoutée</Text>
-          <br />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => openModal(null)}
-            style={{ marginTop: 16 }}>
-            Ajouter votre première certification
-          </Button>
-        </div>
-      )}
-
-      {modalVisible && (
-        <ResultModal
-          modalVisible={modalVisible}
-          modalMessage={modalMessage}
-          closeModal={closeModal}
-          setModalVisible={setModalVisible}
-          modalType={modalType}
-        />
-      )}
-
-      {openEditModal && (
-        <CertificationFormModal
-          visible={openEditModal}
-          onCancel={() => setOpenEditModal(false)}
-          onSubmit={currentCertification ? handleEdit : handleAdd}
-          initialValues={currentCertification || {}}
-        />
-      )}
-    </Card>
-  );
+			{form.open && (
+				<CertificationFormModal
+					visible={form.open}
+					onCancel={closeForm}
+					onSubmit={handleSubmit}
+					initialValues={form.item || {}}
+				/>
+			)}
+		</>
+	);
 };
 
 export default Certifications;

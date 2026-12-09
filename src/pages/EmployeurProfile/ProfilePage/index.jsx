@@ -1,577 +1,762 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  Card,
-  Button,
-  Modal,
-  Form,
-  Input,
-  Select,
-  Spin,
-  Tag,
-  Row,
-  Col,
-  Divider,
-  Radio,
-  Avatar,
-  message,
-  Tabs,
-  Progress,
-  Badge,
+	Button,
+	Modal,
+	Form,
+	Input,
+	Select,
+	Spin,
+	Tag,
+	Row,
+	Col,
+	Radio,
+	Avatar,
+	message,
+	Progress,
+	Empty,
+	Tooltip,
+	ConfigProvider,
 } from "antd";
 import {
-  EditOutlined,
-  UserOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  EnvironmentOutlined,
-  BankOutlined,
-  SafetyCertificateOutlined,
-  CheckCircleOutlined,
-  BarChartOutlined,
+	EditOutlined,
+	UserOutlined,
+	MailOutlined,
+	PhoneOutlined,
+	EnvironmentOutlined,
+	BankOutlined,
+	SafetyCertificateOutlined,
+	CheckCircleFilled,
+	ClockCircleOutlined,
+	IdcardOutlined,
+	RocketOutlined,
+	TeamOutlined,
+	FileTextOutlined,
+	EyeOutlined,
+	ThunderboltOutlined,
+	CrownOutlined,
+	AppstoreOutlined,
+	ContactsOutlined,
+	CalendarOutlined,
+	GlobalOutlined,
 } from "@ant-design/icons";
+import dayjs from "dayjs";
 
 import {
-  selectEmployeurProfile,
-  selectUpdateEmployeurProfile,
+	selectEmployeurProfile,
+	selectUpdateEmployeurProfile,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import {
-  profileEmployeurAsync,
-  updateProfileEmployeurAsync,
+	profileEmployeurAsync,
+	updateProfileEmployeurAsync,
 } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import useToken from "../../../customHooks/useToken";
-import ProfileTab from "./ProfileTab";
-import StatisticsTab from "./StatisticsTab";
 
-const { Option } = Select;
-const { TabPane } = Tabs;
+const INDUSTRY_OPTIONS = [
+	"Technology",
+	"Finance",
+	"Healthcare",
+	"Education",
+	"Retail",
+	"Construction",
+	"Manufacturing",
+	"Hospitality",
+	"Other",
+].map((label) => ({ label, value: label.toLowerCase() }));
+
+const COMPANY_SIZE_OPTIONS = ["1-10", "11-50", "51-200", "201-500", "501+"].map(
+	(size) => ({ label: `${size} employees`, value: size }),
+);
+
+const ACCOUNT_TYPES = {
+	company: { label: "Company", icon: <BankOutlined /> },
+	startup: { label: "Startup", icon: <RocketOutlined /> },
+	individual: { label: "Individual", icon: <UserOutlined /> },
+};
+
+const STATISTICS = [
+	{
+		key: "jobsPosted",
+		label: "Jobs posted",
+		value: 12,
+		icon: <FileTextOutlined />,
+	},
+	{
+		key: "activeJobs",
+		label: "Active jobs",
+		value: 3,
+		icon: <ThunderboltOutlined />,
+	},
+	{
+		key: "totalApplications",
+		label: "Applications",
+		value: 47,
+		icon: <ContactsOutlined />,
+	},
+	{
+		key: "freelancersHired",
+		label: "Freelancers hired",
+		value: 8,
+		icon: <TeamOutlined />,
+	},
+	{
+		key: "profileViews",
+		label: "Profile views",
+		value: 256,
+		icon: <EyeOutlined />,
+	},
+	{
+		key: "responseRate",
+		label: "Response rate",
+		value: "78%",
+		icon: <CheckCircleFilled />,
+	},
+];
+
+const isFilled = (value) =>
+	typeof value === "string" ? value.trim() !== "" : Boolean(value);
+
+const formatPlan = (plan) =>
+	plan ? plan.replace(/([a-z])([A-Z])/g, "$1 $2") : "No plan";
+
+const getInitials = (name) =>
+	(name || "E")
+		.split(" ")
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0].toUpperCase())
+		.join("");
+
+const SectionCard = ({ title, icon, extra, children }) => (
+	<section className='rounded-2xl border border-slate-200 bg-white p-5 md:p-6'>
+		<div className='mb-5 flex items-center justify-between'>
+			<h2 className='flex items-center gap-2 text-base font-semibold text-slate-900'>
+				<span className='text-blue-500'>{icon}</span>
+				{title}
+			</h2>
+			{extra}
+		</div>
+		{children}
+	</section>
+);
+
+const InfoItem = ({ icon, label, value }) => (
+	<div className='flex items-start gap-3'>
+		<div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500'>
+			{icon}
+		</div>
+		<div className='min-w-0'>
+			<p className='text-xs text-slate-500'>{label}</p>
+			{isFilled(value) ? (
+				<p className='truncate text-sm font-medium text-slate-900'>{value}</p>
+			) : (
+				<p className='text-sm text-slate-400'>Not provided</p>
+			)}
+		</div>
+	</div>
+);
+
+const StatTile = ({ label, value, icon }) => (
+	<div className='rounded-2xl border border-slate-200 bg-white p-4'>
+		<div className='mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-500'>
+			{icon}
+		</div>
+		<p className='text-2xl font-semibold leading-none text-slate-900'>
+			{value}
+		</p>
+		<p className='mt-1.5 text-xs text-slate-500'>{label}</p>
+	</div>
+);
+
+const FormSectionTitle = ({ icon, children }) => (
+	<div className='mb-3 mt-2 flex items-center gap-2 text-sm font-semibold text-slate-700'>
+		<span className='text-blue-500'>{icon}</span>
+		{children}
+	</div>
+);
 
 const EmployerProfile = () => {
-  const dispatch = useDispatch();
-  const { getIdUser } = useToken();
-  const {
-    data: profileData,
-    loading,
-    isError: error,
-  } = useSelector(selectEmployeurProfile);
-  const { loading: updateLoading, isError: updateError } = useSelector(
-    selectUpdateEmployeurProfile
-  );
+	const dispatch = useDispatch();
+	const { getIdUser } = useToken();
+	const { data: profileData, loading } = useSelector(selectEmployeurProfile);
+	const { loading: updateLoading } = useSelector(selectUpdateEmployeurProfile);
 
-  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState("statistics");
-  const [form] = Form.useForm();
+	const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+	const [form] = Form.useForm();
 
-  const [statistics, setStatistics] = useState({
-    jobsPosted: 12,
-    activeJobs: 3,
-    totalApplications: 47,
-    freelancersHired: 8,
-    profileViews: 256,
-    responseRate: 78,
-  });
+	const userId = getIdUser();
 
-  useEffect(() => {
-    const userId = getIdUser();
-    if (userId) {
-      dispatch(profileEmployeurAsync(userId));
-    }
-  }, [dispatch, getIdUser()]);
+	useEffect(() => {
+		if (userId) {
+			dispatch(profileEmployeurAsync(userId));
+		}
+	}, [dispatch, userId]);
 
-  useEffect(() => {
-    if (profileData && isEditModalVisible) {
-      const formValues = {
-        contactPerson: profileData.contact_person || "",
-        phone: profileData.phone || profileData.user_profile?.phone || "",
-        address: profileData.address || "",
-        accountType: profileData.account_type || "company",
-        commerceRegisterNumber: profileData.registre_commerce || "",
-        companyName: profileData.company_name || "",
-        industry: profileData.industry || "",
-        companySize: profileData.company_size || "",
-        email: profileData.user_profile?.email || "",
-        firstName: profileData.user_profile?.first_name || "",
-        lastName: profileData.user_profile?.last_name || "",
-      };
-      form.setFieldsValue(formValues);
-    }
-  }, [profileData, isEditModalVisible, form]);
+	useEffect(() => {
+		if (profileData && isEditModalVisible) {
+			form.setFieldsValue({
+				contactPerson: profileData.contact_person || "",
+				phone: profileData.phone || profileData.user_profile?.phone || "",
+				address: profileData.address || "",
+				accountType: profileData.account_type || "company",
+				commerceRegisterNumber: profileData.registre_commerce || "",
+				companyName: profileData.company_name || "",
+				industry: profileData.industry || undefined,
+				companySize: profileData.company_size || undefined,
+				email: profileData.user_profile?.email || "",
+				firstName: profileData.user_profile?.first_name || "",
+				lastName: profileData.user_profile?.last_name || "",
+			});
+		}
+	}, [profileData, isEditModalVisible, form]);
 
-  const handleEditClick = () => {
-    setIsEditModalVisible(true);
-  };
+	const completeness = useMemo(() => {
+		if (!profileData) return 0;
+		const fields = [
+			profileData.user_profile?.email,
+			profileData.phone || profileData.user_profile?.phone,
+			profileData.address,
+			profileData.industry,
+			profileData.account_type,
+			profileData.company_name,
+		];
+		return Math.round((fields.filter(isFilled).length / fields.length) * 100);
+	}, [profileData]);
 
-  const handleModalCancel = () => {
-    setIsEditModalVisible(false);
-    form.resetFields();
-  };
+	const subscription = useMemo(() => {
+		const sub = profileData?.active_subscription;
+		if (!sub) return null;
+		const start = dayjs(sub.start_date);
+		const end = dayjs(sub.end_date);
+		const totalDays = Math.max(end.diff(start, "day"), 1);
+		const daysLeft = Math.max(end.diff(dayjs(), "day"), 0);
+		return {
+			name: formatPlan(sub.plan),
+			isActive: sub.is_active,
+			startLabel: start.format("MMM D, YYYY"),
+			endLabel: end.format("MMM D, YYYY"),
+			daysLeft,
+			percentUsed: Math.min(
+				Math.round(((totalDays - daysLeft) / totalDays) * 100),
+				100,
+			),
+		};
+	}, [profileData]);
 
-  const handleSave = (values) => {
-    const payload = {
-      id: profileData.id,
-      contact_person: values.contactPerson,
-      phone: values.phone,
-      address: values.address,
-      account_type: values.accountType,
-      registre_commerce: values.commerceRegisterNumber,
-      company_name: values.companyName,
-      industry: values.industry,
-      company_size: values.companySize,
-      user_profile: {
-        id: profileData.user_profile?.id,
-        first_name: values.firstName,
-        last_name: values.lastName,
-        email: values.email,
-      },
-    };
+	const openEditModal = () => setIsEditModalVisible(true);
 
-    dispatch(updateProfileEmployeurAsync(payload, handleResponse));
-  };
+	const closeEditModal = () => {
+		setIsEditModalVisible(false);
+		form.resetFields();
+	};
 
-  const handleResponse = (isError, errorMsg) => {
-    if (isError) {
-      alert("Failed to update profile. Please try again.");
-    } else {
-      alert("Profile updated successfully!");
-      setIsEditModalVisible(false);
-    }
-  };
-  const industryOptions = [
-    "Technology",
-    "Finance",
-    "Healthcare",
-    "Education",
-    "Retail",
-    "Construction",
-    "Manufacturing",
-    "Hospitality",
-    "Other",
-  ];
+	const handleResponse = (isError) => {
+		if (isError) {
+			message.error("Could not update your profile. Please try again.");
+		} else {
+			message.success("Profile updated");
+			setIsEditModalVisible(false);
+		}
+	};
 
-  const companySizeOptions = ["1-10", "11-50", "51-200", "201-500", "501+"];
+	const handleSave = (values) => {
+		const payload = {
+			id: profileData.id,
+			contact_person: values.contactPerson,
+			phone: values.phone,
+			address: values.address,
+			account_type: values.accountType,
+			registre_commerce: values.commerceRegisterNumber,
+			company_name: values.companyName ?? profileData.company_name,
+			industry: values.industry,
+			company_size: values.companySize,
+			user_profile: {
+				id: profileData.user_profile?.id,
+				first_name: values.firstName ?? profileData.user_profile?.first_name,
+				last_name: values.lastName ?? profileData.user_profile?.last_name,
+				email: values.email,
+			},
+		};
 
-  const getAccountTypeDisplay = (type) => {
-    const types = {
-      company: "Company",
-      startup: "Startup",
-      individual: "Individual",
-    };
-    return types[type] || "Not set";
-  };
+		dispatch(updateProfileEmployeurAsync(payload, handleResponse));
+	};
 
-  const calculateProfileCompleteness = () => {
-    if (!profileData) return 0;
+	if (loading && !profileData) {
+		return (
+			<div className='flex min-h-[60vh] items-center justify-center'>
+				<Spin size='large' />
+			</div>
+		);
+	}
 
-    const fields = [
-      profileData.user_profile?.email,
-      profileData.phone || profileData.user_profile?.phone,
-      profileData.address,
-      profileData.industry,
-      profileData.account_type,
-      profileData.company_name,
-    ];
+	if (!profileData) {
+		return (
+			<div className='flex min-h-[60vh] items-center justify-center'>
+				<Empty description='We could not load your profile'>
+					<Button type='primary' onClick={() => window.location.reload()}>
+						Reload page
+					</Button>
+				</Empty>
+			</div>
+		);
+	}
 
-    const filledFields = fields.filter(
-      (field) => field && field.trim() !== ""
-    ).length;
-    return Math.round((filledFields / fields.length) * 100);
-  };
+	const accountType = ACCOUNT_TYPES[profileData.account_type];
+	const displayName =
+		profileData.company_name || profileData.contact_person || "Employer";
+	const industryLabel = INDUSTRY_OPTIONS.find(
+		(option) => option.value === profileData.industry,
+	)?.label;
 
-  const profileCompleteness = calculateProfileCompleteness();
+	return (
+		<ConfigProvider
+			theme={{
+				token: {
+					colorPrimary: "#3b82f6",
+					borderRadius: 10,
+					fontFamily: "inherit",
+				},
+			}}
+		>
+			<div className='w-full space-y-5'>
+				<section className='rounded-2xl border border-slate-200 bg-white p-5 md:p-6'>
+					<div className='flex flex-col gap-5 md:flex-row md:items-center md:justify-between'>
+						<div className='flex items-center gap-4'>
+							<Avatar
+								size={72}
+								shape='square'
+								className='!rounded-2xl !bg-blue-500 !text-2xl !font-semibold'
+							>
+								{getInitials(displayName)}
+							</Avatar>
+							<div className='min-w-0'>
+								<h1 className='truncate text-2xl font-semibold text-slate-900'>
+									{displayName}
+								</h1>
+								<div className='mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500'>
+									<span className='flex items-center gap-1.5'>
+										<MailOutlined />
+										{profileData.user_profile?.email}
+									</span>
+									{profileData.phone && (
+										<span className='flex items-center gap-1.5'>
+											<PhoneOutlined />
+											{profileData.phone}
+										</span>
+									)}
+								</div>
+								<div className='mt-3 flex flex-wrap gap-2'>
+									{accountType && (
+										<Tag bordered={false} color='blue' icon={accountType.icon}>
+											{accountType.label}
+										</Tag>
+									)}
+									{profileData.is_verified ? (
+										<Tag
+											bordered={false}
+											color='success'
+											icon={<SafetyCertificateOutlined />}
+										>
+											Verified
+										</Tag>
+									) : (
+										<Tag
+											bordered={false}
+											color='warning'
+											icon={<ClockCircleOutlined />}
+										>
+											Pending verification
+										</Tag>
+									)}
+									{subscription?.isActive && (
+										<Tag
+											bordered={false}
+											color='purple'
+											icon={<CrownOutlined />}
+										>
+											{subscription.name}
+										</Tag>
+									)}
+								</div>
+							</div>
+						</div>
 
-  if (loading && !profileData) {
-    return (
-      <div className="flex justify-center items-center h-96">
-        <Spin size="large" tip="Loading your dashboard..." />
-      </div>
-    );
-  }
+						<Button
+							type='primary'
+							size='large'
+							icon={<EditOutlined />}
+							onClick={openEditModal}
+						>
+							Edit profile
+						</Button>
+					</div>
+				</section>
 
-  if (!profileData) {
-    return (
-      <div className="flex justify-center items-center h-96">
-        <div className="text-center">
-          <div className="text-red-500 text-6xl mb-4">⚠️</div>
-          <p className="text-red-500 text-xl">Failed to load profile data</p>
-          <Button
-            type="primary"
-            onClick={() => window.location.reload()}
-            className="mt-4"
-          >
-            Try Again
-          </Button>
-        </div>
-      </div>
-    );
-  }
+				<div className='grid grid-cols-1 gap-5 lg:grid-cols-3'>
+					<div className='space-y-5 lg:col-span-2'>
+						<SectionCard title='Company details' icon={<BankOutlined />}>
+							<div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+								<InfoItem
+									icon={<BankOutlined />}
+									label='Company name'
+									value={profileData.company_name}
+								/>
+								<InfoItem
+									icon={<IdcardOutlined />}
+									label='Commerce register number'
+									value={profileData.registre_commerce}
+								/>
+								<InfoItem
+									icon={<AppstoreOutlined />}
+									label='Industry'
+									value={industryLabel || profileData.industry}
+								/>
+								<InfoItem
+									icon={<TeamOutlined />}
+									label='Company size'
+									value={
+										profileData.company_size
+											? `${profileData.company_size} employees`
+											: ""
+									}
+								/>
+								<InfoItem
+									icon={<GlobalOutlined />}
+									label='Country'
+									value={profileData.country}
+								/>
+								<InfoItem
+									icon={<EnvironmentOutlined />}
+									label='Address'
+									value={profileData.address}
+								/>
+							</div>
+						</SectionCard>
 
-  return (
-    <div className="max-w-7xl mx-auto p-4 md:p-6">
-      {/* Header Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-700 rounded-2xl p-6 md:p-8 text-white shadow-xl mb-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-          <div className="flex items-center mb-4 md:mb-0">
-            <Avatar
-              size={80}
-              icon={<UserOutlined />}
-              className="bg-white text-blue-600 mr-4 shadow-lg"
-              style={{ fontSize: "32px" }}
-            />
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold mb-1">
-                {profileData.company_name || "Employer Dashboard"}
-              </h1>
-              <p className="text-blue-100 opacity-90">
-                {profileData.user_profile?.email}
-              </p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                <Tag
-                  color="white"
-                  className="text-blue-600 font-semibold border-0"
-                >
-                  {getAccountTypeDisplay(profileData.account_type)}
-                </Tag>
-                <Badge
-                  status={profileData.is_verified ? "success" : "warning"}
-                  text={
-                    <span className="text-white">
-                      {profileData.is_verified
-                        ? "Verified"
-                        : "Pending Verification"}
-                    </span>
-                  }
-                />
-              </div>
-            </div>
-          </div>
+						<SectionCard title='Contact' icon={<ContactsOutlined />}>
+							<div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+								<InfoItem
+									icon={<UserOutlined />}
+									label='Contact person'
+									value={profileData.contact_person}
+								/>
+								<InfoItem
+									icon={<MailOutlined />}
+									label='Email'
+									value={profileData.user_profile?.email}
+								/>
+								<InfoItem
+									icon={<PhoneOutlined />}
+									label='Phone'
+									value={profileData.phone || profileData.user_profile?.phone}
+								/>
+								<InfoItem
+									icon={<CalendarOutlined />}
+									label='Member since'
+									value={dayjs(profileData.created_at).format("MMMM D, YYYY")}
+								/>
+							</div>
+						</SectionCard>
+					</div>
 
-          <div className="flex flex-col items-end">
-            <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3 mb-3 min-w-[200px]">
-              <div className="text-sm opacity-90 mb-1">
-                Profile Completeness
-              </div>
-              <Progress
-                percent={profileCompleteness}
-                strokeColor="#fff"
-                size="small"
-                showInfo
-                className="m-0"
-              />
-            </div>
-            <Button
-              type="primary"
-              icon={<EditOutlined />}
-              onClick={handleEditClick}
-              size="large"
-              className="bg-white text-blue-600 hover:bg-gray-100 border-0 font-semibold shadow-lg"
-            >
-              Edit Profile
-            </Button>
-          </div>
-        </div>
-      </div>
+					<div className='space-y-5'>
+						<SectionCard title='Subscription' icon={<CrownOutlined />}>
+							{subscription ? (
+								<div>
+									<div className='flex items-center justify-between'>
+										<p className='text-xl font-semibold text-slate-900'>
+											{subscription.name}
+										</p>
+										<Tag
+											bordered={false}
+											color={subscription.isActive ? "success" : "default"}
+										>
+											{subscription.isActive ? "Active" : "Inactive"}
+										</Tag>
+									</div>
+									<Progress
+										percent={subscription.percentUsed}
+										showInfo={false}
+										size='small'
+										className='!mb-1 !mt-4'
+									/>
+									<p className='text-sm text-slate-500'>
+										{subscription.daysLeft} days left
+									</p>
+									<div className='mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4'>
+										<div>
+											<p className='text-xs text-slate-500'>Started</p>
+											<p className='text-sm font-medium text-slate-900'>
+												{subscription.startLabel}
+											</p>
+										</div>
+										<div>
+											<p className='text-xs text-slate-500'>Renews on</p>
+											<p className='text-sm font-medium text-slate-900'>
+												{subscription.endLabel}
+											</p>
+										</div>
+									</div>
+								</div>
+							) : (
+								<Empty
+									image={Empty.PRESENTED_IMAGE_SIMPLE}
+									description='No active subscription'
+								/>
+							)}
+						</SectionCard>
 
-      {/* Main Content with Tabs */}
-      <Card
-        className="shadow-lg border-0 rounded-2xl overflow-hidden"
-        bodyStyle={{ padding: 0 }}
-      >
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          tabPosition="top"
-          type="card"
-          className="profile-tabs"
-        >
-          {/* Statistics Tab */}
-          <TabPane
-            tab={
-              <span className="flex items-center">
-                <BarChartOutlined className="mr-2" />
-                Statistics
-              </span>
-            }
-            key="statistics"
-          >
-            <StatisticsTab statistics={statistics} profileData={profileData} />
-          </TabPane>
+						<SectionCard
+							title='Profile strength'
+							icon={<SafetyCertificateOutlined />}
+						>
+							<div className='flex items-center gap-5'>
+								<Progress
+									type='circle'
+									percent={completeness}
+									size={84}
+									strokeWidth={9}
+								/>
+								<p className='text-sm text-slate-500'>
+									{completeness === 100
+										? "Your profile is complete."
+										: "Complete your profile to build trust with freelancers."}
+								</p>
+							</div>
+							{completeness < 100 && (
+								<Button className='mt-5' block onClick={openEditModal}>
+									Complete profile
+								</Button>
+							)}
+						</SectionCard>
+					</div>
+				</div>
 
-          {/* Profile Tab */}
-          <TabPane
-            tab={
-              <span className="flex items-center">
-                <UserOutlined className="mr-2" />
-                Profile
-              </span>
-            }
-            key="profile"
-          >
-            <ProfileTab
-              profileData={profileData}
-              onEditClick={handleEditClick}
-              completeness={profileCompleteness}
-            />
-          </TabPane>
-        </Tabs>
-      </Card>
+				<Modal
+					title={
+						<span className='text-lg font-semibold text-slate-900'>
+							Edit employer profile
+						</span>
+					}
+					open={isEditModalVisible}
+					onCancel={closeEditModal}
+					footer={null}
+					width={720}
+					destroyOnClose
+					styles={{
+						body: { maxHeight: "70vh", overflowY: "auto", paddingTop: 8 },
+					}}
+				>
+					<Form
+						form={form}
+						layout='vertical'
+						onFinish={handleSave}
+						requiredMark={false}
+					>
+						<Form.Item
+							name='accountType'
+							label='Account type'
+							rules={[{ required: true, message: "Select an account type" }]}
+						>
+							<Radio.Group buttonStyle='solid' className='flex w-full'>
+								{Object.entries(ACCOUNT_TYPES).map(
+									([value, { label, icon }]) => (
+										<Radio.Button
+											key={value}
+											value={value}
+											className='flex-1 text-center'
+										>
+											<span className='mr-1.5'>{icon}</span>
+											{label}
+										</Radio.Button>
+									),
+								)}
+							</Radio.Group>
+						</Form.Item>
 
-      {/* Edit Profile Modal */}
-      <Modal
-        title={
-          <div className="flex items-center text-xl">
-            <EditOutlined className="text-blue-600 mr-3" />
-            Edit Employer Profile
-          </div>
-        }
-        open={isEditModalVisible}
-        onCancel={handleModalCancel}
-        footer={null}
-        width={700}
-        className="edit-profile-modal"
-        styles={{
-          body: { padding: "24px", maxHeight: "70vh", overflowY: "auto" },
-        }}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSave}
-          className="mt-2"
-        >
-          <div className="bg-blue-50 p-4 rounded-lg mb-6">
-            <div className="flex items-center">
-              <SafetyCertificateOutlined className="text-blue-600 text-lg mr-2" />
-              <span className="text-blue-800 font-medium">
-                Complete your profile to increase visibility and trust
-              </span>
-            </div>
-            <Progress
-              percent={profileCompleteness}
-              size="small"
-              className="mt-2"
-            />
-          </div>
+						<Form.Item
+							noStyle
+							shouldUpdate={(prev, next) =>
+								prev.accountType !== next.accountType
+							}
+						>
+							{({ getFieldValue }) => {
+								const isIndividual =
+									getFieldValue("accountType") === "individual";
 
-          <Row gutter={16}>
-            <Col span={24}>
-              <Form.Item
-                name="accountType"
-                label="Account Type"
-                rules={[
-                  { required: true, message: "Please select account type" },
-                ]}
-              >
-                <Radio.Group buttonStyle="solid" className="w-full">
-                  <Radio.Button value="company" className="w-1/3 text-center">
-                    Company
-                  </Radio.Button>
-                  <Radio.Button value="startup" className="w-1/3 text-center">
-                    Startup
-                  </Radio.Button>
-                  <Radio.Button
-                    value="individual"
-                    className="w-1/3 text-center"
-                  >
-                    Individual
-                  </Radio.Button>
-                </Radio.Group>
-              </Form.Item>
-            </Col>
-          </Row>
+								return (
+									<>
+										<FormSectionTitle icon={<BankOutlined />}>
+											{isIndividual
+												? "Personal information"
+												: "Company information"}
+										</FormSectionTitle>
 
-          <Divider orientation="left">Basic Information</Divider>
+										{isIndividual ? (
+											<Row gutter={16}>
+												<Col xs={24} sm={12}>
+													<Form.Item
+														name='firstName'
+														label='First name'
+														rules={[
+															{
+																required: true,
+																message: "Enter your first name",
+															},
+														]}
+													>
+														<Input
+															prefix={
+																<UserOutlined className='text-slate-400' />
+															}
+														/>
+													</Form.Item>
+												</Col>
+												<Col xs={24} sm={12}>
+													<Form.Item
+														name='lastName'
+														label='Last name'
+														rules={[
+															{
+																required: true,
+																message: "Enter your last name",
+															},
+														]}
+													>
+														<Input
+															prefix={
+																<UserOutlined className='text-slate-400' />
+															}
+														/>
+													</Form.Item>
+												</Col>
+											</Row>
+										) : (
+											<>
+												<Row gutter={16}>
+													<Col xs={24} sm={12}>
+														<Form.Item
+															name='companyName'
+															label='Company name'
+															rules={[
+																{
+																	required: true,
+																	message: "Enter your company name",
+																},
+															]}
+														>
+															<Input
+																prefix={
+																	<BankOutlined className='text-slate-400' />
+																}
+															/>
+														</Form.Item>
+													</Col>
+													<Col xs={24} sm={12}>
+														<Form.Item
+															name='commerceRegisterNumber'
+															label={
+																<span>
+																	Commerce register number
+																	<Tooltip title='Your business registration number'>
+																		<SafetyCertificateOutlined className='ml-1.5 text-slate-400' />
+																	</Tooltip>
+																</span>
+															}
+														>
+															<Input
+																prefix={
+																	<IdcardOutlined className='text-slate-400' />
+																}
+															/>
+														</Form.Item>
+													</Col>
+												</Row>
+												<Row gutter={16}>
+													<Col xs={24} sm={12}>
+														<Form.Item
+															name='contactPerson'
+															label='Contact person'
+														>
+															<Input
+																prefix={
+																	<UserOutlined className='text-slate-400' />
+																}
+															/>
+														</Form.Item>
+													</Col>
+													<Col xs={24} sm={12}>
+														<Form.Item name='companySize' label='Company size'>
+															<Select
+																placeholder='Select company size'
+																options={COMPANY_SIZE_OPTIONS}
+															/>
+														</Form.Item>
+													</Col>
+												</Row>
+											</>
+										)}
+									</>
+								);
+							}}
+						</Form.Item>
 
-          <Form.Item noStyle shouldUpdate>
-            {({ getFieldValue }) => {
-              const accountType = getFieldValue("accountType");
+						<Form.Item
+							name='industry'
+							label='Industry'
+							rules={[{ required: true, message: "Select an industry" }]}
+						>
+							<Select
+								placeholder='Select an industry'
+								options={INDUSTRY_OPTIONS}
+							/>
+						</Form.Item>
 
-              return (
-                <>
-                  {accountType === "individual" ? (
-                    <Row gutter={16}>
-                      <Col span={12}>
-                        <Form.Item
-                          name="firstName"
-                          label="First Name"
-                          rules={[
-                            {
-                              required: true,
-                              message: "Please enter first name",
-                            },
-                          ]}
-                        >
-                          <Input
-                            prefix={<UserOutlined className="text-gray-400" />}
-                            placeholder="First name"
-                            size="large"
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col span={12}>
-                        <Form.Item
-                          name="lastName"
-                          label="Last Name"
-                          rules={[
-                            {
-                              required: true,
-                              message: "Please enter last name",
-                            },
-                          ]}
-                        >
-                          <Input
-                            prefix={<UserOutlined className="text-gray-400" />}
-                            placeholder="Last name"
-                            size="large"
-                          />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  ) : (
-                    <Row gutter={16}>
-                      <Col span={12}>
-                        <Form.Item
-                          name="companyName"
-                          label="Company Name"
-                          rules={[
-                            {
-                              required: true,
-                              message: "Please enter company name",
-                            },
-                          ]}
-                        >
-                          <Input
-                            prefix={<BankOutlined className="text-gray-400" />}
-                            placeholder="Company name"
-                            size="large"
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col span={12}>
-                        <Form.Item
-                          name="commerceRegisterNumber"
-                          label="Commerce Register Number"
-                        >
-                          <Input placeholder="RC number" size="large" />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  )}
+						<FormSectionTitle icon={<MailOutlined />}>
+							Contact information
+						</FormSectionTitle>
 
-                  {accountType !== "individual" && (
-                    <Row gutter={16}>
-                      <Col span={12}>
-                        <Form.Item name="contactPerson" label="Contact Person">
-                          <Input
-                            prefix={<UserOutlined className="text-gray-400" />}
-                            placeholder="Contact person"
-                            size="large"
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col span={12}>
-                        <Form.Item name="companySize" label="Company Size">
-                          <Select
-                            placeholder="Select company size"
-                            size="large"
-                          >
-                            {companySizeOptions.map((size) => (
-                              <Option key={size} value={size}>
-                                {size} employees
-                              </Option>
-                            ))}
-                          </Select>
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  )}
-                </>
-              );
-            }}
-          </Form.Item>
+						<Row gutter={16}>
+							<Col xs={24} sm={12}>
+								<Form.Item
+									name='email'
+									label='Email'
+									rules={[
+										{ required: true, message: "Enter your email" },
+										{ type: "email", message: "Enter a valid email" },
+									]}
+								>
+									<Input prefix={<MailOutlined className='text-slate-400' />} />
+								</Form.Item>
+							</Col>
+							<Col xs={24} sm={12}>
+								<Form.Item name='phone' label='Phone'>
+									<Input
+										prefix={<PhoneOutlined className='text-slate-400' />}
+									/>
+								</Form.Item>
+							</Col>
+						</Row>
 
-          <Row gutter={16}>
-            <Col span={24}>
-              <Form.Item
-                name="industry"
-                label="Industry Sector"
-                rules={[{ required: true, message: "Please select industry" }]}
-              >
-                <Select placeholder="Select your industry" size="large">
-                  {industryOptions.map((industry) => (
-                    <Option key={industry} value={industry.toLowerCase()}>
-                      {industry}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
+						<Form.Item name='address' label='Address'>
+							<Input
+								prefix={<EnvironmentOutlined className='text-slate-400' />}
+							/>
+						</Form.Item>
 
-          <Divider orientation="left">Contact Information</Divider>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="email"
-                label="Email Address"
-                rules={[
-                  { required: true, message: "Please enter email" },
-                  { type: "email", message: "Please enter valid email" },
-                ]}
-              >
-                <Input
-                  prefix={<MailOutlined className="text-gray-400" />}
-                  placeholder="Email address"
-                  size="large"
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="phone" label="Phone Number">
-                <Input
-                  prefix={<PhoneOutlined className="text-gray-400" />}
-                  placeholder="Phone number"
-                  size="large"
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={16}>
-            <Col span={24}>
-              <Form.Item name="address" label="Full Address">
-                <Input
-                  prefix={<EnvironmentOutlined className="text-gray-400" />}
-                  placeholder="Full address"
-                  size="large"
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <div className="flex justify-end space-x-3 pt-6 mt-6 border-t">
-            <Button
-              onClick={handleModalCancel}
-              disabled={updateLoading}
-              size="large"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={updateLoading}
-              size="large"
-              className="bg-blue-600 hover:bg-blue-700 border-0 font-semibold px-6"
-              icon={<CheckCircleOutlined />}
-            >
-              Update Profile
-            </Button>
-          </div>
-        </Form>
-      </Modal>
-    </div>
-  );
+						<div className='mt-2 flex justify-end gap-3 border-t border-slate-100 pt-4'>
+							<Button onClick={closeEditModal} disabled={updateLoading}>
+								Cancel
+							</Button>
+							<Button type='primary' htmlType='submit' loading={updateLoading}>
+								Save changes
+							</Button>
+						</div>
+					</Form>
+				</Modal>
+			</div>
+		</ConfigProvider>
+	);
 };
 
 export default EmployerProfile;
