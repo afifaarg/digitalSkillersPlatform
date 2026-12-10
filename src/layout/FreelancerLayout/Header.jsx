@@ -37,6 +37,7 @@ import {
 } from "../../store/features/gestionUtilisateurs/gestionUsersSlice";
 import useToken from "../../customHooks/useToken";
 import EmailValidationAlert from "../../components/EmailValidationAlert";
+import { formatDateOnly } from "../../global/Utils/helperFunctions";
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -64,11 +65,11 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 			dispatch(markNotificationAsReadAsync(notification.id));
 		}
 
-		// Navigate based on notification type
-		if (notification.type === "reclamation") {
-			navigate("/freelancer/reclamations");
+		if (/^https?:\/\//i.test(notification.lien)) {
+			window.open(notification.lien, "_blank", "noopener,noreferrer");
+		} else {
+			navigate(`/freelancer/${notification.lien}`);
 		}
-		// Add more navigation logic for other notification types
 	};
 
 	const getUserDisplayName = () => {
@@ -192,10 +193,10 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 										title={
 											<div className='flex justify-between items-start'>
 												<Text strong style={{ fontSize: "13px" }}>
-													{notification.title}
+													{notification.titre}
 												</Text>
 												<Text type='secondary' style={{ fontSize: "10px" }}>
-													{formatTimeAgo(notification.createdAt)}
+													{formatDateOnly(notification.created_at)}
 												</Text>
 											</div>
 										}
@@ -311,12 +312,9 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 				</div>
 			</div>
 
-			{/* Right Section - Actions */}
 			<div className='flex items-center gap-3'>
-				{/* Email Validation Alert */}
 				<EmailValidationAlert />
 
-				{/* Mail Icon */}
 				<NavLink to='/freelancer/reclamations'>
 					<div
 						style={{
@@ -361,47 +359,30 @@ const AppHeader = ({ collapsed, toggleCollapse }) => {
 					)}
 				>
 					<div
-						style={{
-							position: "relative",
-							cursor: "pointer",
-						}}
+						className='flex items-center cursor-pointer'
+						style={{ lineHeight: 1 }}
 					>
-						<div
-							style={{
-								width: "40px",
-								height: "40px",
-								borderRadius: "12px",
-								background: "white",
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								transition: "all 0.2s ease",
-								boxShadow: "0 2px 6px rgba(0, 71, 146, 0.08)",
-							}}
-							className='hover:shadow-md hover:bg-gray-50'
-						>
-							<BellOutlined
+						<Badge count={unreadCount} size='small' offset={[4, -4]}>
+							<div
 								style={{
-									fontSize: "18px",
-									color: "#004792",
+									width: "40px",
+									height: "40px",
+									borderRadius: "12px",
+									background: "white",
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									transition: "all 0.2s ease",
+									boxShadow: "0 2px 6px rgba(0, 71, 146, 0.08)",
 								}}
-							/>
-						</div>
-						{unreadCount > 0 && (
-							<Badge
-								count={unreadCount}
-								style={{
-									position: "absolute",
-									top: "-5px",
-									right: "-5px",
-									boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-								}}
-							/>
-						)}
+								className='hover:shadow-md hover:bg-gray-50'
+							>
+								<BellOutlined style={{ fontSize: "18px", color: "#004792" }} />
+							</div>
+						</Badge>
 					</div>
 				</Dropdown>
 
-				{/* User Dropdown */}
 				<Dropdown
 					menu={{ items: userItems }}
 					placement='bottomRight'

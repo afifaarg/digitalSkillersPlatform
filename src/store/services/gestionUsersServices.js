@@ -125,7 +125,7 @@ export const getListeNotificationsService = (parametres) => {
 };
 
 export const markNotificationAsReadService = (id) => {
-	return axiosInstance.put(`${getListeNotificationsUrl}${id}/`, {
+	return axiosInstance.put(`${getListeNotificationsUrl}/${id}/`, {
 		read: true,
 	});
 };
