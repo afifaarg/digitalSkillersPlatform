@@ -9,7 +9,6 @@ import {
 	Modal,
 	Descriptions,
 	Divider,
-	Rate,
 } from "antd";
 import {
 	SearchOutlined,
@@ -22,6 +21,9 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { getListeFreelancersAsync } from "../../../store/features/gestionUtilisateurs/gestionUsersThunkAction";
 import { selectGetListFreelancers } from "../../../store/features/gestionUtilisateurs/gestionUsersSlice";
+
+const formatDate = (date) =>
+	date ? new Date(date).toLocaleDateString() : "Present";
 
 const FreelancerDataBase = () => {
 	const [isModalVisible, setIsModalVisible] = useState(false);
@@ -96,6 +98,10 @@ const FreelancerDataBase = () => {
 			certifications: freelancer.certifications || [],
 			workExperiences: freelancer.work_experiences || [],
 			isVerified: true,
+			languages: freelancer.languages || [],
+			workPreferences: freelancer.work_preference || [],
+			preferredProjects: freelancer.preferred_projects || [],
+			timezone: freelancer.timezone,
 		}));
 
 	const tableData = transformFreelancerData(data || []);
@@ -282,6 +288,169 @@ const FreelancerDataBase = () => {
 						</div>
 					)}
 				</Card>
+
+				{/* Freelancer Details Modal */}
+				<Modal
+					title={
+						<Space>
+							<UserOutlined />
+							Freelancer Details
+						</Space>
+					}
+					open={isModalVisible}
+					onCancel={handleCancel}
+					footer={<Button onClick={handleCancel}>Close</Button>}
+					width={800}
+					destroyOnClose
+				>
+					{selectedFreelancer && (
+						<>
+							<Descriptions bordered size='small' column={2}>
+								<Descriptions.Item label='Name'>
+									{selectedFreelancer.name}
+								</Descriptions.Item>
+								<Descriptions.Item label='Job Title'>
+									{selectedFreelancer.jobTitle}
+								</Descriptions.Item>
+								<Descriptions.Item label='Email'>
+									{selectedFreelancer.email}
+								</Descriptions.Item>
+								<Descriptions.Item label='Phone'>
+									{selectedFreelancer.phone}
+								</Descriptions.Item>
+								<Descriptions.Item label='Specialty'>
+									{selectedFreelancer.specialty}
+								</Descriptions.Item>
+								<Descriptions.Item label='Experience'>
+									<Tag className='capitalize'>
+										{selectedFreelancer.experienceLevel}
+									</Tag>
+								</Descriptions.Item>
+								<Descriptions.Item label='Hourly Rate'>
+									<span className='font-semibold text-green-600'>
+										${selectedFreelancer.hourlyRate}/hr
+									</span>
+								</Descriptions.Item>
+								<Descriptions.Item label='Location'>
+									{selectedFreelancer.location}
+								</Descriptions.Item>
+								<Descriptions.Item label='Timezone'>
+									<span className='uppercase'>
+										{selectedFreelancer.timezone}
+									</span>
+								</Descriptions.Item>
+								<Descriptions.Item label='Joined'>
+									{selectedFreelancer.joinDate}
+								</Descriptions.Item>
+								<Descriptions.Item label='Work Preference'>
+									{selectedFreelancer.workPreferences.length
+										? selectedFreelancer.workPreferences.map((p) => (
+												<Tag key={p} className='capitalize'>
+													{p}
+												</Tag>
+											))
+										: "Not specified"}
+								</Descriptions.Item>
+								<Descriptions.Item label='Preferred Projects'>
+									{selectedFreelancer.preferredProjects.length
+										? selectedFreelancer.preferredProjects.map((p) => (
+												<Tag key={p} className='capitalize'>
+													{p}
+												</Tag>
+											))
+										: "Not specified"}
+								</Descriptions.Item>
+								<Descriptions.Item label='Languages' span={2}>
+									{selectedFreelancer.languages.map((l) => (
+										<Tag key={l} color='geekblue' className='capitalize'>
+											{l}
+										</Tag>
+									))}
+								</Descriptions.Item>
+								<Descriptions.Item label='Summary' span={2}>
+									{selectedFreelancer.summary || "No summary provided"}
+								</Descriptions.Item>
+							</Descriptions>
+
+							<Divider orientation='left'>Skills</Divider>
+							{selectedFreelancer.skills.length ? (
+								selectedFreelancer.skills.map((skill) => (
+									<Tag key={skill} color='blue' className='mb-1'>
+										{skill}
+									</Tag>
+								))
+							) : (
+								<span className='text-gray-400'>No skills listed</span>
+							)}
+
+							<Divider orientation='left'>Work Experience</Divider>
+							{selectedFreelancer.workExperiences.length ? (
+								selectedFreelancer.workExperiences.map((exp) => (
+									<div key={exp.id} className='mb-3'>
+										<div className='font-semibold'>
+											{exp.position} · {exp.company}
+										</div>
+										<div className='text-xs text-gray-500'>
+											{formatDate(exp.start_date)} – {formatDate(exp.end_date)}
+										</div>
+										{exp.description && (
+											<p className='mt-1'>{exp.description}</p>
+										)}
+									</div>
+								))
+							) : (
+								<span className='text-gray-400'>No work experience listed</span>
+							)}
+
+							<Divider orientation='left'>Education</Divider>
+							{selectedFreelancer.educations.length ? (
+								selectedFreelancer.educations.map((edu) => (
+									<div key={edu.id} className='mb-3'>
+										<div className='font-semibold'>
+											{edu.degree} in {edu.field_of_study}
+										</div>
+										<div className='text-xs text-gray-500'>
+											{edu.institution} · {formatDate(edu.start_date)} –{" "}
+											{formatDate(edu.end_date)}
+										</div>
+										{edu.description && (
+											<p className='mt-1'>{edu.description}</p>
+										)}
+									</div>
+								))
+							) : (
+								<span className='text-gray-400'>No education listed</span>
+							)}
+
+							<Divider orientation='left'>Certifications</Divider>
+							{selectedFreelancer.certifications.length ? (
+								selectedFreelancer.certifications.map((cert) => (
+									<div key={cert.id} className='mb-3'>
+										<div className='font-semibold'>
+											<SafetyCertificateOutlined className='mr-1 text-green-600' />
+											{cert.name}
+										</div>
+										<div className='text-xs text-gray-500'>
+											{cert.issuing_organization} · Issued{" "}
+											{formatDate(cert.issue_date)}
+										</div>
+										{cert.credential_url && (
+											<a
+												href={cert.credential_url}
+												target='_blank'
+												rel='noreferrer'
+											>
+												View credential
+											</a>
+										)}
+									</div>
+								))
+							) : (
+								<span className='text-gray-400'>No certifications listed</span>
+							)}
+						</>
+					)}
+				</Modal>
 			</div>
 		</div>
 	);

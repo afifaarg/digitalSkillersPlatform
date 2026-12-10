@@ -41,29 +41,35 @@ const StripePaymentForm = ({
 
 	const [processing, setProcessing] = useState(false);
 
+	const isFreeTrial = Boolean(selectedPlan?.freeTrial);
+
 	const formatPrice = (plan) => {
+		if (plan?.freeTrial) return "Free trial";
 		if (plan?.priceSurDevis) return "Custom quote";
 		return `${parseFloat(plan?.price).toLocaleString("en-US")} ${plan?.currency}/month`;
 	};
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		if (!stripe || !elements) return;
+		if (!isFreeTrial && (!stripe || !elements)) return;
 
 		setProcessing(true);
 
-		const cardElement = elements.getElement(CardElement);
+		let paymentMethodId;
 
-		// Create payment method using Stripe Elements
-		const { error, paymentMethod } = await stripe.createPaymentMethod({
-			type: "card",
-			card: cardElement,
-		});
+		// Free trial: skip Stripe and submit without a payment method
+		if (!isFreeTrial) {
+			const { error, paymentMethod } = await stripe.createPaymentMethod({
+				type: "card",
+				card: elements.getElement(CardElement),
+			});
 
-		if (error) {
-			setProcessing(false);
-			onPaymentError(error.message);
-			return;
+			if (error) {
+				setProcessing(false);
+				onPaymentError(error.message);
+				return;
+			}
+			paymentMethodId = paymentMethod.id;
 		}
 
 		const startDate = new Date().toISOString();
@@ -74,8 +80,8 @@ const StripePaymentForm = ({
 			plan: selectedPlan.id,
 			start_date: startDate,
 			end_date: endDate.toISOString(),
-			payment_method_id: paymentMethod.id,
 			is_active: false,
+			...(paymentMethodId && { payment_method_id: paymentMethodId }),
 		};
 
 		dispatch(subscribeToPlanAsync(subscriptionPayload, handleResponse));
@@ -115,7 +121,7 @@ const StripePaymentForm = ({
 		<Spin
 			spinning={loadingConfirmation || loading}
 			size='large'
-			tip='Processing payment...'
+			tip={isFreeTrial ? "Activating trial..." : "Processing payment..."}
 		>
 			<form onSubmit={handleSubmit}>
 				<div
@@ -152,18 +158,20 @@ const StripePaymentForm = ({
 					</div>
 				</div>
 
-				<div style={{ marginBottom: "16px" }}>
-					<label>Card Details</label>
-					<div
-						style={{
-							padding: "12px",
-							border: "1px solid #d9d9d9",
-							borderRadius: "4px",
-						}}
-					>
-						<CardElement options={{ hidePostalCode: true }} />
+				{!isFreeTrial && (
+					<div style={{ marginBottom: "16px" }}>
+						<label>Card Details</label>
+						<div
+							style={{
+								padding: "12px",
+								border: "1px solid #d9d9d9",
+								borderRadius: "4px",
+							}}
+						>
+							<CardElement options={{ hidePostalCode: true }} />
+						</div>
 					</div>
-				</div>
+				)}
 
 				<Button
 					type='primary'
@@ -173,15 +181,19 @@ const StripePaymentForm = ({
 					style={{ width: "100%", height: "45px", fontSize: "16px" }}
 				>
 					{processing
-						? "Processing Payment..."
-						: `Pay ${formatPrice(selectedPlan)}`}
+						? "Processing..."
+						: isFreeTrial
+							? "Start Free Trial"
+							: `Pay ${formatPrice(selectedPlan)}`}
 				</Button>
 
-				<div style={{ textAlign: "center", marginTop: "12px" }}>
-					<p style={{ fontSize: "12px", color: "#999", marginTop: "8px" }}>
-						Your payment is secure and encrypted
-					</p>
-				</div>
+				{!isFreeTrial && (
+					<div style={{ textAlign: "center", marginTop: "12px" }}>
+						<p style={{ fontSize: "12px", color: "#999", marginTop: "8px" }}>
+							Your payment is secure and encrypted
+						</p>
+					</div>
+				)}
 			</form>
 		</Spin>
 	);
@@ -201,7 +213,9 @@ const StripePayment = ({
 	const handlePaymentSuccess = () => {
 		setPaymentResult({
 			type: "success",
-			title: "Payment Successful!",
+			title: selectedPlan.freeTrial
+				? "Trial Activated!"
+				: "Payment Successful!",
 			message: `You have successfully subscribed to ${selectedPlan.name_plan}.`,
 		});
 
@@ -223,7 +237,7 @@ const StripePayment = ({
 	const handlePaymentError = (msg) => {
 		setPaymentResult({
 			type: "error",
-			title: "Payment Failed",
+			title: selectedPlan?.freeTrial ? "Activation Failed" : "Payment Failed",
 			message: msg,
 		});
 	};
@@ -233,7 +247,10 @@ const StripePayment = ({
 			title={
 				<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
 					<CreditCardOutlined />
-					<span>Secure Payment - {selectedPlan?.name_plan}</span>
+					<span>
+						{selectedPlan?.freeTrial ? "Free Trial" : "Secure Payment"} -{" "}
+						{selectedPlan?.name_plan}
+					</span>
 				</div>
 			}
 			open={stripeModalVisible}
